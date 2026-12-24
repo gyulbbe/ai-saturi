@@ -23,17 +23,45 @@ export const endsInNieun = (word) => finalOf(word.at(-1)) === FINAL.ㄴ;
 
 // ── 불규칙 용언. 어간의 끝소리만으로는 알 수 없어 적어 둔다.
 const DIEUT = /(?:듣|걷|싣|깨닫|묻|일컫|붇)$/;
-const BIEUP = /(?:돕|눕|줍|굽|깁|곱|맵|춥|덥|쉽|어렵|가깝|무겁|가볍|새롭|아름답|즐겁|고맙|반갑|두껍|차갑|뜨겁|부드럽|자연스럽)$/;
+const BIEUP = /(?:돕|눕|줍|굽|깁|곱|맵|춥|덥|쉽|렵|깝|겁|볍|롭|답|맙|갑|껍|럽|둡|귀엽|밉|싱겁)$/;
 const SIOT = /(?:짓|낫|붓|잇|긋|젓)$/;
 const REU_REGULAR = /(?:따르|치르|들르|우러르|잠그|담그)$/;
 /** "만드는"처럼 ㄹ 이 떨어져 나간 꼴. 두 가지로 읽히는 "사는, 파는, 가는"은 넣지 않았다. */
-const RIEUL_DROPPED = /(?:만드|곁드|이끄|떠드|머무|깃드|힘드|줄어드|스며드|파고드|잠드|^드|^아|^여|^노|^거|^버)$/;
+const RIEUL_DROPPED = /(?:만드|곁드|이끄|떠드|머무|깃드|힘드|줄어드|스며드|파고드|잠드|^드|^아|^여|^노|^거|^버|^써|^빠|^터|^푸|^무|^부|^우|^미|^떠|^도|^어)$/;
+/** "구운"은 굽다에서, "배운"은 배우다에서 왔다. */
+const BIEUP_VERB = /(?:구|누|도|주|기)운$/;
+const RIEUL_PAST = /(?:만든|곁든|이끈|떠든|머문|깃든|줄어든|스며든|파고든|잠든|^든|^연|^판|^건|^푼|^튼|^민|^썬|^돈|^논|^문|^분)$/;
+
+// ── 그림씨. "시원한"은 지금 시원하다는 말이고 "시작한"은 지난 일이라, 문장으로 풀 때 갈라야 한다.
+// "-하는, -한다"로 거의 쓰이지 않는 말을 답 원문과 사람 글에서 세어 골랐다.
+const ADJECTIVE_HA = new Set(
+  "다양 필요 중요 가능 강력 특별 저렴 유명 비슷 적합 정확 따뜻 화려 건강 독특 복잡 행복 우수 간단 거대 부족 완벽 적절 안전 심각 풍부 단순 훌륭 깔끔 동일 유일 소중 편안 위대 충분 탄탄 평범 무난 확실 시원 상당 유사 익숙 치열 가득 철저 신선 유용 방대 강렬 꾸준 깨끗 탁월 당연 과도 편리 유리 위험 민감 명확 투명 유쾌 불편 묵직 쾌적 활발 적당 뚜렷 원활 정당 순수 정교 조용 생생 엄격 달콤 섬세 넉넉 잔잔 사소 신속 친절 대단 공정 바람직 분명 풍성 궁금 웅장 소소 든든 상세 열악 간편 우아 취약 튼튼 은은 광범위 진지 단단 불안 특이 건조 선명 밀접 차분 유익 친숙 유연 세심 무한 세밀 과감 꼼꼼 고소 답답 치밀 현명 미세 솔직 긴밀 촉촉 충실 막강 다정 똑똑 예민 아기자기 짜릿 확고 심플 신기 포근 산뜻 딱딱 화사 어마어마 각별 담백 친근 푸짐 소박 정밀 상큼 따스 달달 훈훈 온전 한적 신중 경쾌 아늑 견고 기발 유능 정직 참신 모던 생소 신비 왕성 싱싱 찬란 굵직 스마트 진솔 성실 쫄깃 고즈넉 어색 당당 울창 서늘 바삭 양호 상쾌 광활 유효 간결 조속 지루 수려 여전 충만 매콤 합당 디테일 완만 슬림 화끈 청량 두툼 유니크 느긋 유망 구수 자상 굉장 통쾌 촘촘 고요 정갈 명쾌 안락 럭셔리 은밀 향긋 짭짤 원만 온화 아담 오묘 발랄 희귀 끈끈 미니멀 근사 절묘 유려 도톰 대담 매끈 날렵 시크 큼직 빈티지 균일 콤팩트 컴팩트 또렷 능숙 타당 평평 허름 개운 따끈 평온 쫀득 뜨끈 쏠쏠 아삭 얼큰 한산 청정 부지런 청결 월등 밋밋 심심 심오 만만 풍족 푹신 명료 온순 협소 수월 용이 상이 혼잡 풋풋 애틋 자유분방 느슨 빽빽 알싸 칼칼 새콤 새콤달콤 준수 저조 빡빡 되직 단출 타이트 드라이 미흡 영리 걸쭉 두둑 극심 축축 우세 미약 애매 한가 무관심 지저분 순탄 무뚝뚝 조촐 부진 명랑 즐비 허약 강직 평이 미미 울퉁불퉁 인색 불안정".split(" "),
+);
+/** "편한, 심한"처럼 홑음절에 "하다"가 붙은 그림씨. "조심한, 불편한"의 뒤 토막과 헷갈리지 않게 낱말 전체가 두 글자일 때만 본다. */
+const ADJECTIVE_ONE = /^[강편약덜심과순진연험뜸친박흔급독착귀환훤선악추천묘딱못]한$/;
+const ADJECTIVE_N = /(?:[좋높많싫괜찮]은|낮은|적은|작은|넓은|좁은|얇은|밝은|짙은|옅은|깊은|얕은|짧은|젊은|늙은|붉은|검은|굵은|묽은|맑은|같은|알맞은|걸맞은|잦은|늦은|옳은|않은|싶은|스러운|로운|려운|까운|거운|벼운|다운|쉬운|러운|서운|꺼운|라운|타까운|두운|터운|가운|매운|더운|추운|귀여운|고마운|미운|고운|큰|싼|느린|빠른|다른|기쁜|슬픈|바쁜|예쁜|나쁜|아픈|고픈|흐린|여린|알찬|기름진|게으른|이른|나은|질긴|긴|힘든|어린|뛰어난|빼어난|거친|멋진|푸른|먼|둥근|더딘|드문|낯선|값진|엄청난|별난|네모난|센|짠)$/;
+/** 꾸미는 꼴(-ㄴ)이 그림씨인지. "시원한"은 그렇고 "시작한"은 아니다. */
+export const isAdjective = (word) => (word.endsWith("한") ? ADJECTIVE_ONE.test(word) || [2, 3, 4, 5].some((n) => ADJECTIVE_HA.has(word.slice(-1 - n, -1))) : ADJECTIVE_N.test(word));
+/** "-면" 앞의 꼴(가까우, 넓으, 편하, 길)이 그림씨인지 */
+export const isAdjectiveBody = (body) => isAdjective(body.slice(0, -1) + withFinal(body.at(-1), "ㄴ"));
 
 /** "확인하는" → "확인하", "만드는" → "만들", "듣는" → "듣" */
 export function stemFromNeun(word) {
   const stem = word.replace(/는$/, "");
   if (stem === word || !stem) return null;
+  if (stem.endsWith("여쭙")) return stem.slice(0, -1) + "쭈";
   return RIEUL_DROPPED.test(stem) ? stem.slice(0, -1) + withFinal(stem.at(-1), "ㄹ") : stem;
+}
+
+/** 지난 일을 꾸미는 꼴 "구운" → "굽", "배운" → "배우", "받은" → "받", "만든" → "만들" */
+function stemFromPast(word) {
+  const last = word.at(-1);
+  if (!last || finalOf(last) !== FINAL.ㄴ) return null;
+  const body = word.slice(0, -1);
+  if (BIEUP_VERB.test(word)) return body.slice(0, -1) + withFinal(body.at(-1), "ㅂ");
+  if (RIEUL_PAST.test(word)) return body + withFinal(last, "ㄹ");
+  if (last === "은" && body) return hasFinal(body) || !/[지나이부그저]$/.test(body) ? stemFromL(body + "을") : body.slice(0, -1) + withFinal(body.at(-1), "ㅅ");
+  return body + withFinal(last, "");
 }
 
 /** 꾸미는 꼴 "고소한" → "고소하", "좋은" → "좋", "가까운" → "가깝", "큰" → "크" */
@@ -41,9 +69,10 @@ export function stemFromN(word) {
   const last = word.at(-1);
   if (!last || finalOf(last) !== FINAL.ㄴ) return null;
   const body = word.slice(0, -1);
+  if (word === "나은") return "낫";
   if (last === "은" && body && hasFinal(body)) return body;
   if (last === "운" && body) return body.slice(0, -1) + withFinal(body.at(-1), "ㅂ");
-  if (last === "긴" && !body) return "길";
+  if (/(?:^긴|^먼|둥근|거친|힘든|낯선|서툰)$/.test(word)) return body + withFinal(last, "ㄹ");
   return body + withFinal(last, "");
 }
 
@@ -130,6 +159,30 @@ export function pastEnd(stem, tone) {
   const last = form.at(-1);
   const past = finalOf(last) === 0 ? form.slice(0, -1) + withFinal(last, "ㅆ") : form + "었";
   return past + ["습니다", "어요", "다"][tone];
+}
+
+/** 이름씨 뒤에 "이다"를 붙인다. 빵집 → 빵집입니다 / 빵집이에요 / 빵집이다 */
+export const be = (noun, tone) => noun + ["입니다", josa(noun, "이에요"), hasFinal(noun) ? "이다" : "다"][tone];
+
+/**
+ * 꾸미는 꼴을 문장 끝으로 옮긴다. 그림씨와 -는 꼴은 지금 일로, 나머지 -ㄴ 꼴은 지난 일로 맺는다.
+ * 고소한 → 고소합니다, 파는 → 팝니다, 직접 구운 → 구웠습니다, 가볍다는 → 가볍습니다, 대표적인 → 대표적입니다
+ */
+export function endFrom(word, tone) {
+  const noun = /^(.+?)이?라는$/.exec(word)?.[1] ?? (/[^다]인$/.test(word) ? word.slice(0, -1) : null);
+  if (noun && !/(?:모자|바|자|놀)$/.test(noun)) return be(noun, tone);
+  if (/.다는$/.test(word)) {
+    const said = word.slice(0, -2);
+    if (finalOf(said.at(-1)) === FINAL.ㅆ && !/[있]$/.test(said)) return said + ["습니다", "어요", "다"][tone];
+    if (said.endsWith("는")) return plainEnd(said.slice(0, -1), tone);
+    return finalOf(said.at(-1)) === FINAL.ㄴ ? plainEnd(said.slice(0, -1) + withFinal(said.at(-1), ""), tone) : plainEnd(said, tone, true);
+  }
+  if (word.endsWith("는")) return plainEnd(stemFromNeun(word), tone);
+  // "고른"은 "품질이 고른"일 수도 "내가 고른"일 수도 있다.
+  if (!endsInNieun(word) || word === "고른") return null;
+  if (isAdjective(word)) return plainEnd(stemFromN(word), tone, true);
+  const stem = stemFromPast(word);
+  return stem && pastEnd(stem, tone);
 }
 
 /** 이 말이 어떤 높임으로 끝났는지 본다. */

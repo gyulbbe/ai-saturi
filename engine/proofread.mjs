@@ -70,14 +70,26 @@ function sentenceAt(text, from, to) {
   return [start, end];
 }
 
-/** 고친 뒤 남는 겹친 빈칸과 짝 없는 문장 부호를 다듬는다. */
+const PAIRS = [["**", "**"], ["__", "__"], ['"', '"'], ["'", "'"], ["“", "”"], ["‘", "’"], ["(", ")"], ["[", "]"]];
+
+/**
+ * 뺄 자리를 다듬는다. 겹친 빈칸과 짝 없는 문장 부호, 속이 빈 따옴표를 함께 빼고, 줄에 기호만 남으면 그 줄을 지운다.
+ * 낱말 가운데를 잘라 조사만 남기게 되면 null 을 준다. "체크리스트를"에서 체크리스트만 뺄 수는 없다.
+ */
 function cutRange(text, from, to) {
-  let a = from;
-  let b = to;
-  if (/^[,:]/.test(text.slice(b))) b++;
-  while (text[b] === " " && (a === 0 || /[\s(]/.test(text[a - 1]))) b++;
-  if (a > 0 && text[a - 1] === " " && (b >= text.length || /[\s.,!?)]/.test(text[b]))) a--;
-  return [a, b];
+  if (/[가-힣]/.test(text[to - 1]) && /[가-힣]/.test(text[to] ?? "")) return null;
+  let [a, b] = [from, to];
+  b += /^(?:,| ?:)?/.exec(text.slice(b))[0].length;
+  for (let pair; (pair = PAIRS.find(([open, close]) => text.slice(a - open.length, a) === open && text.startsWith(close, b))); ) [a, b] = [a - pair[0].length, b + pair[1].length];
+  while (text[b] === " " && (a === 0 || /[\s(["'“‘*#_>]/.test(text[a - 1]))) b++;
+  if (text[a - 1] === " " && (b >= text.length || /[\s.,!?)\]”’]/.test(text[b]))) a--;
+  const start = text.lastIndexOf("\n", a - 1) + 1;
+  const end = text.indexOf("\n", b) < 0 ? text.length : text.indexOf("\n", b);
+  if (/[\p{L}\p{N}]/u.test(text.slice(start, a).replace(/^\s*\d{1,2}[.)]\s*/, "") + text.slice(b, end))) return [a, b];
+  if (end === text.length) return [Math.max(0, start - 1), end];
+  b = end + 1;
+  if (start === 0 || text.slice(start - 2, start) === "\n\n") while (text[b] === "\n") b++;
+  return [start, b];
 }
 
 const bred = new Map();
@@ -86,9 +98,12 @@ const bred = new Map();
  * 긴 말에 가려 있다가 드러난 줄은 세지 않는다. 글이 길어도 빠르도록 둘레 16자만 보고, 한 번 본 자리는 외워 둔다.
  */
 function breeds(text, hit, fix) {
-  const before = text.slice(Math.max(0, fix.from - 16), fix.from);
+  const line = text.lastIndexOf("\n", fix.from - 1) + 1;
+  const start = Math.max(line, fix.from - 16);
+  // 가운데를 자른 자리를 문장 첫머리나 끝으로 잘못 보지 않게 글자 하나를 덧댄다.
+  const before = (start > line ? "가" : "") + text.slice(start, fix.from);
   const old = text.slice(fix.from, fix.to);
-  const after = text.slice(fix.to, fix.to + 16);
+  const after = text.slice(fix.to, fix.to + 16) + (/[^\n]/.test(text[fix.to + 16] ?? "\n") ? "가" : "");
   const key = [hit.id, before, old, after, fix.insert].join("\u0000");
   if (!bred.has(key)) {
     if (bred.size > 4000) bred.clear();
@@ -106,34 +121,63 @@ function breeds(text, hit, fix) {
  */
 export function fixes(text, hit) {
   const out = [];
+  const add = (fix) => out.some((f) => f.from === fix.from && f.to === fix.to && f.insert === fix.insert) || out.push(fix);
   for (const rule of hit.entry.fix ?? []) {
     let to = typeof rule === "function" ? rule(hit.m) : rule;
     let only, label;
-    if (to && typeof to === "object") ({ to, only, label } = to);
+    let back = 0;
+    if (to && typeof to === "object") ({ to, only, label, back = 0 } = to);
     if (!to) continue;
-    if (to === CUT) {
-      const [from, end] = cutRange(text, hit.from, hit.to);
-      out.push({ kind: "빼기", label: label ?? "이 말 빼기", from, to: end, insert: "" });
-    } else if (to === DROP) {
-      const [from, end] = cutRange(text, ...sentenceAt(text, hit.from, hit.to));
-      out.push({ kind: "문장 빼기", label: "문장째 빼기", from, to: end, insert: "" });
+    if (to === CUT || to === DROP) {
+      const range = cutRange(text, ...(to === DROP ? sentenceAt(text, hit.from, hit.to) : [hit.from - back, hit.to]));
+      if (range) add({ kind: to === DROP ? "문장 빼기" : "빼기", label: label ?? (to === DROP ? "문장째 빼기" : "이 말 빼기"), from: range[0], to: range[1], insert: "", ...(only && { only }) });
     } else {
       const insert = to.replace(/\$(\d)/g, (_, n) => hit.m[n] ?? "");
       if (insert === hit.text) continue;
       const [particle, length] = /[가-힣]$/.test(insert) ? repairJosa(insert, text.slice(hit.to)) : ["", 0];
-      let from = hit.from;
+      let from = hit.from - back;
       let end = hit.to + length;
       // 문장 부호로 바꿀 때는 둘레의 빈칸까지 삼킨다. "가게 — 주인" → "가게, 주인"
-      if (/^[,.]/.test(insert)) while (text[from - 1] === " ") from--;
+      if (/^[,. ]/.test(insert)) while (text[from - 1] === " ") from--;
       if (/\s$/.test(insert)) while (text[end] === " ") end++;
       const fix = { kind: label ? "빼기" : "바꾸기", label: label ?? (insert.trim() || insert), from, to: end, insert: insert + particle, ...(only && { only }) };
-      if (label || !breeds(text, hit, fix)) out.push(fix);
+      if (label || !breeds(text, hit, fix)) add(fix);
     }
   }
   return out;
 }
 
 export const applyFix = (text, fix) => text.slice(0, fix.from) + fix.insert + text.slice(fix.to);
+
+/** 묻지 않고 해도 되는 고침. 겪은 일을 적을 자리, 조건이 붙은 고침, 문장째 빼는 일은 글쓴이가 정한다. */
+export function sureFix(text, hit) {
+  const first = hit.entry.pen ? null : fixes(text, hit)[0];
+  return first && !first.only && first.kind !== "문장 빼기" ? first : null;
+}
+
+/**
+ * 묻지 않고 해도 되는 고침을 한꺼번에 한다. 누리집의 단추와 명령줄의 --fix 가 함께 쓴다.
+ * 뒤에서부터 고치고, 이미 고친 자리와 겹치는 고침은 다음 바퀴에 다시 찾아 고친다. **굵게** 안의 말이 그렇다.
+ * @param {string} text
+ * @param {(hit: object) => boolean} [accept] 고쳐도 되는 줄인지
+ * @param {(text: string) => string} [view] 코드 블록처럼 재지 않을 곳을 같은 길이로 가린 글
+ * @returns {{text: string, count: number}}
+ */
+export function mend(text, accept = () => true, view = (t) => t) {
+  let count = 0;
+  for (let round = 0; round < 5; round++) {
+    const todo = scan(view(text)).filter(accept).map((hit) => sureFix(text, hit)).filter(Boolean).sort((a, b) => b.from - a.from || b.to - a.to);
+    if (!todo.length) break;
+    let edge = Infinity;
+    for (const fix of todo) {
+      if (fix.to > edge) continue;
+      text = applyFix(text, fix);
+      edge = fix.from;
+      count++;
+    }
+  }
+  return { text, count };
+}
 
 /** 억양. 100어절마다 AI 말투가 몇 군데인지 센다. */
 export function accent(text, hits = scan(text)) {

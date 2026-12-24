@@ -4,16 +4,18 @@ import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { HUMAN, WORDS } from "../engine/index.mjs";
+import { saramRows } from "./lib/saram.mjs";
 import { LANDS } from "./lib/models.mjs";
 
 const OUT = join(dirname(dirname(fileURLToPath(import.meta.url))), "data", "stats");
 const load = async (name) => JSON.parse(await readFile(join(OUT, name), "utf8"));
-const [latest, human, profile, map, { quotes }] = await Promise.all(["latest.json", "human.json", "profile.json", "map.json", "quotes.json"].map(load));
+const [latest, human, profile, map, { quotes }, cures] = await Promise.all(["latest.json", "human.json", "profile.json", "map.json", "quotes.json", "cures.json"].map(load));
 const lands = LANDS.map((l) => l.id);
 
 const entry = (w) => ({
   share: lands.map((l) => latest.entries[w.id].share[l]),
-  human: Math.max(human.entries[w.id].share, human.entries[w.id].adviceShare),
+  // 서식은 사람 글과 견줄 수 없다.
+  human: w.form ? null : Math.max(human.entries[w.id].share, human.entries[w.id].adviceShare),
 });
 await writeFile(join(OUT, "desk.json"), JSON.stringify({
   week: latest.week,
@@ -22,11 +24,15 @@ await writeFile(join(OUT, "desk.json"), JSON.stringify({
     const [q] = quotes[w.id] ?? [];
     return [w.id, { ...entry(w), grade: latest.entries[w.id].grade, ...(q && { quote: [q.land, q.text, q.from, q.to, q.slug, q.question] }) }];
   })),
-  saram: Object.fromEntries(HUMAN.map((w) => [w.id, entry(w)])),
+  // 사람이 여섯 AI 어느 쪽보다 두 배 넘게 쓰는 말과, 가장 자주 쓰는 AI 가 답 100편에 몇 편에서 쓰는지
+  saram: Object.fromEntries(saramRows(HUMAN, latest, human).filter((r) => r.times >= 2).map((r) => [r.id, r.share])),
+  // 고칠 말 가운데 사람이 정말 더 쓰는 것. 1만 어절에 [AI, 사람]
+  cures: cures.words,
   curve: human.curve,
-  profile: { ids: profile.ids, rates: Object.fromEntries([...lands, "saram"].map((l) => [l, { per10k: profile.rates[l].per10k }])) },
-  anchors: Object.fromEntries([...lands.map((l) => [l, map.lands[l].at]), ["saram", map.saram.at]]),
+  profile: { ids: profile.ids, rates: profile.scan },
+  // 배를 띄울 바다. 가로는 뭍까지의 거리 그대로이고, 세로는 닮은 섬들의 높이를 섞는다. dock 은 뭍의 나루다.
+  sea: { coast: map.coast, unit: map.unit, dock: map.saram.at, height: Object.fromEntries([...lands.map((l) => [l, map.lands[l].at[1]]), ["saram", map.saram.at[1]]]) },
   // 말투 거리 1 을 100리로 친다.
-  ri: Object.fromEntries([...lands.map((l) => [l, Math.round(map.lands[l].toSaram * 100)]), ["saram", 0]]),
+  ri: Object.fromEntries([...lands.map((l) => [l, Math.round(map.distance[l].saram * 100)]), ["saram", 0]]),
 }) + "\n");
 console.log("화면용 자료를 묶었다.");

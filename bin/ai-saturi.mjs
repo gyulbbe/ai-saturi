@@ -3,7 +3,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { accent, applyFix, fixes, josa, locate, rarity, scan } from "../engine/index.mjs";
+import { accent, fixes, josa, locate, mend, rarity, reach, scan } from "../engine/index.mjs";
 import { LANDS } from "../scripts/lib/models.mjs";
 
 const HELP = `AI 사투리: 글에 밴 AI 말투에 빨간 줄을 긋는다.
@@ -49,11 +49,15 @@ const prose = (text) => text.replace(/^---\n[\s\S]*?\n---(?=\n)/, blank).replace
 /** 마크다운 파일의 제목과 글머리표는 문서에 필요한 짜임이라 긋지 않는다. */
 const isFrame = (name, h) => /\.(?:md|mdx|markdown)$/i.test(name) && (h.entry.kind === "짜임" || h.id === "saept");
 
+const drawn = (name) => (h) => desk.words[h.id].grade !== "none" && !isFrame(name, h);
+const isRed = (name) => (h) => desk.words[h.id].grade === "red" && !isFrame(name, h);
+
 function read(name, text) {
-  const hits = scan(prose(text)).filter((h) => desk.words[h.id].grade === "red" && !isFrame(name, h));
-  const { words, per100 } = accent(prose(text), hits);
-  const { weights, best, sure } = locate(hits, words, desk.profile, IDS);
-  const ri = hits.length ? Math.round(IDS.reduce((s, id) => s + weights[id] * desk.ri[id], 0)) : 0;
+  const hits = scan(prose(text)).filter(isRed(name));
+  const { words, per100 } = accent(prose(text), hits.filter((h) => !h.entry.form));
+  const known = scan(prose(text)).filter(drawn(name));
+  const { best, sure } = locate(known, words, desk.profile, IDS);
+  const ri = hits.length ? reach(known, words, desk.profile) : 0;
   const marks = hits.map((h) => {
     const { share, human } = desk.words[h.id];
     const top = share.indexOf(Math.max(...share));
@@ -67,30 +71,20 @@ function read(name, text) {
   return { name, words, red: hits.length, per100: Number(per100.toFixed(1)), rare: rarity(per100, desk.curve), land: hits.length && sure && best !== "saram" ? nameOf(best) : null, ri, marks };
 }
 
-/** 묻지 않고 고칠 수 있는 말만 고친다. 겪은 일을 적어야 하는 자리와 문장째 빼는 일은 남겨 둔다. */
-function mend(name, text) {
-  for (let round = 0; round < 3; round++) {
-    const ready = scan(prose(text)).filter((h) => desk.words[h.id].grade === "red" && !h.entry.pen && !isFrame(name, h)).map((h) => fixes(text, h)[0]).filter((f) => f && !f.only && f.kind !== "문장 빼기");
-    if (!ready.length) break;
-    for (const f of ready.reverse()) text = applyFix(text, f);
-  }
-  return text;
-}
-
 const sources = positionals.length ? positionals.map((p) => [p, readFileSync(p, "utf8")]) : [["표준 입력", readFileSync(0, "utf8")]];
 const clean = sources.map(([name, text]) => [name, text.replace(/\r\n/g, "\n")]);
 if (values.fix) {
-  process.stdout.write(clean.map(([name, text]) => mend(name, text)).join("\n"));
+  process.stdout.write(clean.map(([name, text]) => mend(text, isRed(name), prose).text).join("\n"));
   process.exit(0);
 }
 const results = clean.map(([name, text]) => read(name, text));
 if (values.json) console.log(JSON.stringify({ week: desk.week, source: "GenRank.com", results }, null, 2));
 else {
   for (const r of results) {
-    console.log(`${bold(r.name)}  ${r.words}어절에 빨간 줄 ${red(`${r.red}곳`)}${r.red ? `, 뭍까지 ${r.ri}리${r.land ? ` (${r.land} 섬 말씨)` : ""}` : ""}`);
+    console.log(`${bold(r.name)}  ${r.words}어절에 빨간 줄 ${red(`${r.red}곳`)}${r.ri ? `, 뭍까지 ${r.ri}리${r.land ? ` (${r.land} 섬 말씨)` : ""}` : ""}`);
     for (const m of r.marks) {
       const cure = m.fixes.length ? `→ ${m.fixes.join(" / ")}` : m.ask ?? "";
-      console.log(`  ${dim(`${m.line}:${m.column}`.padEnd(7))} ${red(m.text.replace(/\s+/g, " ").trim())}  ${cure}  ${dim(`${m.ai.name} ${per(m.ai.share)}편, 사람 ${per(m.human)}편`)}`);
+      console.log(`  ${dim(`${m.line}:${m.column}`.padEnd(7))} ${red(m.text.replace(/\s+/g, " ").trim())}  ${cure}  ${dim(`${m.ai.name} ${per(m.ai.share)}편${m.human === null ? "" : `, 사람 ${per(m.human)}편`}`)}`);
     }
     if (r.red) console.log(dim(r.rare < 1 ? "  사람 글 1,000편을 재도 이만큼 짙은 글은 한 편 있을까 말까 하다." : `  사람 글 1,000편을 재면 이만큼 짙은 글은 ${Math.round(r.rare)}편 나온다.`));
   }

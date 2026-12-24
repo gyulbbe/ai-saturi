@@ -1,5 +1,6 @@
 // 보류 시험. 질문을 다섯 묶음으로 나눠 네 묶음으로 익히고 남은 한 묶음으로 맞혀 본다.
 // 같은 질문의 답이 양쪽에 섞이지 않으므로 글감이 아니라 말투로 맞혀야 한다.
+// 섬을 짚고 뭍까지 재는 일은 교정기가 쓰는 locate() 와 reach() 에 그대로 맡긴다.
 //   npm run validate -- --week 2026-12-20
 
 import { writeFile } from "node:fs/promises";
@@ -7,12 +8,12 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { WORDS } from "../engine/lexicon.mjs";
+import { locate, reach } from "../engine/locate.mjs";
 import { countWords } from "../engine/normalize.mjs";
 import { scan } from "../engine/proofread.mjs";
 import { LIVE, readAnswers, readHuman } from "./lib/corpus.mjs";
 
 const SIZES = [40, 80, 160];
-const index = new Map(WORDS.map((w, i) => [w.id, i]));
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const head = (text, size) => {
   const re = /\S+/g;
@@ -28,9 +29,8 @@ const middle = (text, size) => {
   return head(text.slice(start), size);
 };
 const vector = (text) => {
-  const v = {};
-  for (const hit of scan(text)) v[index.get(hit.id)] = (v[index.get(hit.id)] ?? 0) + 1;
-  return { v, words: countWords(text) };
+  const hits = scan(text).map(({ id }) => ({ id }));
+  return { hits, words: countWords(text) };
 };
 
 if (!isMainThread) {
@@ -55,35 +55,29 @@ if (!isMainThread) {
   const rows = (await Promise.all(jobs.map((data) => new Promise((ok, no) => new Worker(fileURLToPath(import.meta.url), { workerData: data }).once("message", ok).once("error", no))))).flat();
   const LANDS = [...LIVE, "saram"];
 
+  const ids = WORDS.filter((w) => !w.form).map((w) => w.id);
+  /** 한 묶음을 뺀 나머지로 섬마다 1만 어절당 빈도를 낸다. stats.mjs 가 desk.json 에 넣는 것과 같은 셈이다. */
   const train = (fold) => {
-    const model = Object.fromEntries(LANDS.map((l) => [l, { n: new Float64Array(WORDS.length), w: 0 }]));
-    for (const r of rows) {
-      if (r.fold === fold) continue;
-      model[r.who].w += r.full.words;
-      for (const i in r.full.v) model[r.who].n[i] += r.full.v[i];
+    const seen = Object.fromEntries(LANDS.map((l) => [l, { words: 0, count: Object.fromEntries(ids.map((id) => [id, 0])) }]));
+    for (const { who, fold: own, full } of rows) {
+      if (own === fold) continue;
+      seen[who].words += full.words;
+      for (const { id } of full.hits) if (id in seen[who].count) seen[who].count[id]++;
     }
-    const pooled = new Float64Array(WORDS.length);
-    for (const l of LANDS) for (let i = 0; i < WORDS.length; i++) pooled[i] += model[l].n[i] / model[l].w / LANDS.length;
-    return Object.fromEntries(LANDS.map((l) => [l, Float64Array.from(model[l].n, (n, i) => (n + pooled[i] * 2000 + 0.02) / (model[l].w + 2000))]));
-  };
-  /** 푸아송 로그 가능도. 한 글에서 같은 말이 되풀이되는 것은 세 번까지만 센다. */
-  const score = (rate, { v, words }) => {
-    let s = 0;
-    for (let i = 0; i < WORDS.length; i++) s += Math.min(v[i] ?? 0, 3) * Math.log(rate[i]) - rate[i] * words;
-    return s;
+    return { ids, rates: Object.fromEntries(LANDS.map((l) => [l, ids.map((id) => (seen[l].count[id] / seen[l].words) * 1e4)])) };
   };
   const models = [0, 1, 2, 3, 4].map(train);
   const result = { week: values.week, sizes: {} };
+  // 글 한 편은 뭍에서 얼마나 먼 자리에 놓이나. 섬의 자리와 견주어 자가 맞는지 본다.
+  const far = (who) => rows.filter((r) => r.who === who && r.full.words >= 40).map((r) => reach(r.full.hits, r.full.words, models[r.fold])).sort((a, b) => a - b);
+  result.reach = Object.fromEntries(LANDS.map((l) => { const v = far(l); return [l, [0.1, 0.5, 0.9].map((q) => v[Math.floor(q * (v.length - 1))])]; }));
+  console.log("뭍까지(아래 10%, 가운데, 위 10%)", result.reach);
   const report = (label, pick, size) => {
     const seen = Object.fromEntries(LANDS.map((l) => [l, Object.fromEntries(LANDS.map((k) => [k, 0]))]));
     for (const r of rows) {
       const sample = pick(r);
       if (!sample) continue;
-      const rates = models[r.fold];
-      let best;
-      let top = -Infinity;
-      for (const l of LANDS) { const s = score(rates[l], sample); if (s > top) [top, best] = [s, l]; }
-      seen[r.who][best]++;
+      seen[r.who][locate(sample.hits, sample.words, models[r.fold], LANDS).best]++;
     }
     const n = (l) => Object.values(seen[l]).reduce((a, b) => a + b, 0);
     const ai = LIVE.reduce((s, l) => s + seen[l][l], 0) / LIVE.reduce((s, l) => s + n(l), 0);
