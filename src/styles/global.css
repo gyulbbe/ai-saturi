@@ -1,8 +1,41 @@
 @import "tailwindcss";
 
+/* 글꼴이 오기 전에 보이는 임시 글꼴. 글자와 빈칸의 폭, 글자가 앉는 높이를 본 글꼴에 맞춰 두면
+   글꼴이 바뀔 때 줄이 밀리지 않는다. */
+@font-face {
+  font-family: "Malgun Fit";
+  src: local("Malgun Gothic");
+  size-adjust: 89.2%;
+  ascent-override: 122%;
+  descent-override: 47%;
+}
+@font-face {
+  font-family: "Malgun Fit";
+  src: local("Malgun Gothic");
+  size-adjust: 67%;
+  ascent-override: 163%;
+  descent-override: 63%;
+  unicode-range: U+20;
+}
+@font-face {
+  font-family: "Batang Fit";
+  src: local("Batang");
+  size-adjust: 96.6%;
+  ascent-override: 119%;
+  descent-override: 30%;
+}
+@font-face {
+  font-family: "Batang Fit";
+  src: local("Batang");
+  size-adjust: 93.1%;
+  ascent-override: 124%;
+  descent-override: 31%;
+  unicode-range: U+20;
+}
+
 @theme {
-  --font-serif: "Noto Serif KR Variable", "Apple SD Gothic Neo", serif;
-  --font-sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-serif: "Noto Serif KR Variable", "Batang Fit", "Apple SD Gothic Neo", serif;
+  --font-sans: "IBM Plex Sans KR", "Malgun Fit", "Apple SD Gothic Neo", sans-serif;
   --font-pen: "Nanum Pen Script", cursive;
 
   /* 종이, 잉크, 빨간 펜, 연필. 색은 이 넷뿐이다. */
