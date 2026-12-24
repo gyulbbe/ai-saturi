@@ -15,12 +15,19 @@ const STRUCTURE = new Set(["짜임", "기호"]);
 const longLines = (text) => text.split("\n").filter((line) => countWords(line) >= 5).join("\n");
 const unbold = (text) => text.replace(/\*\*|__|`/g, "").replace(/^\s*#{1,6}\s*/gm, "");
 
+/** 답 한 편을 세 가지로 본다. raw 는 마크다운 그대로, lined 는 별표만 뗀 것, text 는 말만 남긴 것이다. */
+const whole = (doc) => ({ raw: doc.marked, lined: unbold(doc.marked), text: doc.text });
+const fairly = (doc) => {
+  const lined = longLines(unbold(doc.marked));
+  return { raw: longLines(doc.marked), lined, text: plain(lined) };
+};
+const hitsOf = (entry, views) => findAll(entry, entry.markup ? views.raw : STRUCTURE.has(entry.kind) ? views.lined : views.text).length;
+
 function tallyDoc(bucket, views, words) {
   bucket.docs++;
   bucket.words += words;
   ENTRIES.forEach((entry, i) => {
-    const source = entry.markup ? views.raw : STRUCTURE.has(entry.kind) ? views.lined : views.text;
-    const hits = findAll(entry, source).length;
+    const hits = hitsOf(entry, views);
     if (!hits) return;
     bucket.df[i]++;
     bucket.tf[i] += hits;
@@ -42,17 +49,24 @@ async function work({ job, week, shard, part, parts, slugs }) {
   const out = {};
   const marks = {};
   if (job === "ai") {
-    const only = slugs && new Set(slugs);
-    const answers = (await readAnswers(week)).filter((doc) => !only || only.has(doc.slug));
-    answers.forEach((doc, i) => {
+    (await readAnswers(week)).forEach((doc, i) => {
       if (i % parts !== part) return;
       const own = (out[doc.model] ??= { full: empty(), fair: empty(), scan: empty() });
       tallyScan(own.scan, idsIn(doc.text), doc.words);
-      tallyDoc(own.full, { raw: doc.marked, lined: unbold(doc.marked), text: doc.text }, doc.words);
-      const fairLined = longLines(unbold(doc.marked));
-      const fair = plain(fairLined);
-      tallyDoc(own.fair, { raw: longLines(doc.marked), lined: fairLined, text: fair }, countWords(fair));
-      (marks[doc.model] ??= []).push([idsIn(fair), countWords(fair)]);
+      tallyDoc(own.full, whole(doc), doc.words);
+      const fair = fairly(doc);
+      tallyDoc(own.fair, fair, countWords(fair.text));
+      (marks[doc.model] ??= []).push([idsIn(fair.text), countWords(fair.text)]);
+    });
+  } else if (job === "each") {
+    (await readAnswers(week)).filter((doc) => slugs.includes(doc.slug)).forEach((doc, i) => {
+      if (i % parts !== part) return;
+      const [all, fair] = [whole(doc), fairly(doc)];
+      const counts = [...WORDS, ...HUMAN].flatMap((entry, k) => {
+        const [seen, times] = [hitsOf(entry, all), hitsOf(entry, fair)];
+        return seen || times ? [k, times] : [];
+      });
+      (out[doc.model] ??= {})[slugs.indexOf(doc.slug)] = [countWords(fair.text), doc.words, ...counts];
     });
   } else {
     let i = 0;
@@ -98,11 +112,20 @@ async function run(jobs) {
   return results;
 }
 
-/** slugs 를 주면 그 질문들만 센다. */
-export async function tallyWeek(week, parts = 4, slugs = null) {
+/**
+ * 고른 질문의 답을 한 편씩 따로 센다. 주끼리 견줄 때 두 주에 다 있는 질문만 고를 수 있게 한다.
+ * @returns {Promise<Record<string, Record<number, number[]>>>} 모델 → 질문 자리 → [견줄 때 쓰는 어절, 글 전체 어절, 표제어 자리, 번, 표제어 자리, 번, …]
+ */
+export async function tallyEach(week, slugs, parts = 4) {
+  const total = {};
+  for (const { out } of await run(Array.from({ length: parts }, (_, part) => ({ job: "each", week, part, parts, slugs })))) for (const model in out) Object.assign((total[model] ??= {}), out[model]);
+  return total;
+}
+
+export async function tallyWeek(week, parts = 4) {
   const total = {};
   const marks = {};
-  for (const { out, marks: m } of await run(Array.from({ length: parts }, (_, part) => ({ job: "ai", week, part, parts, slugs })))) {
+  for (const { out, marks: m } of await run(Array.from({ length: parts }, (_, part) => ({ job: "ai", week, part, parts })))) {
     for (const [model, views] of Object.entries(out)) {
       total[model] ??= { full: empty(), fair: empty(), scan: empty() };
       for (const k in views) add(total[model][k], views[k]);

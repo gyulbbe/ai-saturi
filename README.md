@@ -14,7 +14,7 @@
 
 방언을 조사할 때는 여러 고장 사람에게 같은 것을 묻고 대답을 들리는 대로 받아 적는다. [GenRank.com](https://www.genrank.com/ko-kr)은 매주 여섯 AI에게 한국어 질문 2,900여 개를 똑같이 던지고 답을 글자 그대로 남긴다. 브랜드 순위를 내려고 모은 답이지만, 순위를 걷어 내고 말투만 읽으면 여섯 고장의 방언 조사지다.
 
-2026년 12월 20일 주의 질문 2,938개 가운데 갈래마다 번갈아 1,348개를 골랐다. 거기에 여섯 AI가 한 답 7,945편과 챗GPT가 나오기 전에 사람이 쓴 웹 글 43,292토막에서 같은 말을 세었다. 사람보다 다섯 배 넘게 잦은 말에 빨간 줄(154가지)을, 세 배 넘는 말에 연필 줄(31가지)을 긋는다.
+2026년 12월 20일 주의 질문 2,938개 가운데 갈래마다 번갈아 1,348개를 골랐다. 거기에 여섯 AI가 한 답 7,945편과 챗GPT가 나오기 전에 사람이 쓴 웹 글 43,292토막에서 같은 말을 세었다. 사람보다 다섯 배 넘게 잦은 말에 빨간 줄(156가지)을, 세 배 넘는 말에 연필 줄(31가지)을 긋는다.
 
 ### 세어 보고 알게 된 것
 
@@ -22,12 +22,12 @@
 
 | 알게 된 것 | 볼 곳 |
 |---|---|
-| 이름은 그대로인데 말투가 바뀐 AI가 둘 있다. 네이버 AI탭은 11월 29일과 12월 20일 사이에 답이 391어절에서 195어절로 줄었고, 구글 AI 개요는 10월 25일과 11월 29일 사이에 ‘특징’이 7분의 1로 줄고 가운뎃점이 다섯 배로 늘었다. 이름이 그대로인 다른 때는 많아야 71리를 옮겨 갔는데 이 둘은 130리와 149리였다. | [말투 소식](https://gyulbbe.github.io/ai-saturi/news/) |
+| 이름은 그대로인데 말투가 바뀐 AI가 둘 있다. 네이버 AI탭은 11월 29일과 12월 20일 사이에 답이 389어절에서 195어절로 줄었고, 구글 AI 개요는 10월 25일과 11월 29일 사이에 ‘특징’이 7분의 1로 줄고 가운뎃점이 다섯 배 넘게 늘었다. 이름이 그대로인 다른 때는 많아야 82리를 옮겨 갔는데 이 둘은 127리와 151리였다. | [말투 소식](https://gyulbbe.github.io/ai-saturi/news/) |
 | ‘또한’은 억울하다. AI 말투로 소문났지만 사람이 7.6배 더 쓴다. ‘이를 통해’는 11배다. 소문난 말 36가지를 재니 23가지가 그랬다. | [억울한 말](https://gyulbbe.github.io/ai-saturi/innocent/) |
-| 챗GPT의 말투가 사람 말에서 가장 멀고(325리) 네이버 AI탭이 가장 가깝다(225리). 섬끼리는 구글 AI 개요가 클로드, 제미나이와 180리로 가장 가깝다. | [말투 지도](https://gyulbbe.github.io/ai-saturi/map/) |
+| 챗GPT의 말투가 사람 말에서 가장 멀고(326리) 네이버 AI탭이 가장 가깝다(225리). 섬끼리는 구글 AI 개요가 클로드, 제미나이와 180리로 가장 가깝다. | [말투 지도](https://gyulbbe.github.io/ai-saturi/map/) |
 | ‘-더라고요’는 추천을 묻는 질문의 답에 거의 없다. 사람은 흔히 쓰는데 여섯 AI의 답에는 드문 말이 21가지다. | [사람 말](https://gyulbbe.github.io/ai-saturi/saram/) |
 | 패션을 물으면 ‘데일리’가 전체 업종 평균의 21배, 식품을 물으면 ‘호불호’가 14배로 나온다. | [업종](https://gyulbbe.github.io/ai-saturi/field/) |
-| 쓰지 말라고 미리 시키면 24편에 154곳이던 빨간 줄이 2곳으로 준다. 글도 74어절에서 38어절로 짧아진다. 클로드로 시험했다. | [AI에게 미리 시키기](https://gyulbbe.github.io/ai-saturi/prompt/) |
+| 쓰지 말라고 미리 시키면 24편에 153곳이던 빨간 줄이 1곳으로 준다. 글도 74어절에서 38어절로 짧아진다. 클로드로 시험했다. | [AI에게 미리 시키기](https://gyulbbe.github.io/ai-saturi/prompt/) |
 
 ## 심사 항목마다 볼 곳
 
@@ -38,7 +38,7 @@
 | 사용자와 문제 | AI로 다듬은 글을 내 이름으로 올리기 직전의 사람. 첫 화면에 보기 글이 이미 펼쳐져 있어 읽지 않고 눌러 본다. 다음 글을 쓸 때는 [장부](https://gyulbbe.github.io/ai-saturi/#ledger)에 쌓인 내 버릇을 보러 온다 | [src/pages/index.astro](src/pages/index.astro), [src/scripts/ledger.ts](src/scripts/ledger.ts) |
 | 핵심 기능 | 글을 바꾸면 줄, 고칠 말, 배의 자리가 달라진다. 고치기, 고쳐 쓰기, 한 곳만 되돌리기, 복사까지 한 화면에서 끝난다 | [engine/](engine), 시험은 [tests/](tests) |
 | 디자인과 만듦새 | 흰 종이, 검은 잉크, 빨간 펜, 연필. 색은 넷뿐이고 카드 격자와 아이콘이 없다. 폭마다 확인한 것은 [아래](#화면-폭마다-확인한-것) | [src/styles/global.css](src/styles/global.css), [src/components/SeaChart.astro](src/components/SeaChart.astro) |
-| 검색 노출 | [낱말](https://gyulbbe.github.io/ai-saturi/word/daman/) 185쪽, [질문](https://gyulbbe.github.io/ai-saturi/q/attractions-families-ko/) 105쪽, [업종](https://gyulbbe.github.io/ai-saturi/field/products-fashion/) 38쪽, [AI](https://gyulbbe.github.io/ai-saturi/ai/claude/) 6쪽이 저마다 제목, 설명, 공유 그림을 갖고 [사이트맵](https://gyulbbe.github.io/ai-saturi/sitemap.xml)에 실린다 | [scripts/check-site.mjs](scripts/check-site.mjs)가 쪽마다 훑는다 |
+| 검색 노출 | [낱말](https://gyulbbe.github.io/ai-saturi/word/daman/) 187쪽, [질문](https://gyulbbe.github.io/ai-saturi/q/attractions-families-ko/) 105쪽, [업종](https://gyulbbe.github.io/ai-saturi/field/products-fashion/) 38쪽, [AI](https://gyulbbe.github.io/ai-saturi/ai/claude/) 6쪽이 저마다 제목, 설명, 공유 그림을 갖고 [사이트맵](https://gyulbbe.github.io/ai-saturi/sitemap.xml)에 실린다 | [scripts/check-site.mjs](scripts/check-site.mjs)가 쪽마다 훑는다 |
 | GenRank.com 연결 | 인용마다 그 질문의 GenRank.com 쪽으로 간다. 숫자 옆에는 측정 주를 적었다 | [src/components/Source.astro](src/components/Source.astro), [Quote.astro](src/components/Quote.astro) |
 | 안정성 | 새 주를 못 받으면 까닭이 화면 위에 뜨고 지난 숫자를 그대로 쓴다. 키는 [커밋, 배포 전에 검사](#글과-키)한다 | [scripts/lib/genrank.mjs](scripts/lib/genrank.mjs), [scripts/check-secrets.mjs](scripts/check-secrets.mjs) |
 
@@ -94,7 +94,7 @@ npm run refresh                        # 다시 세어 data/stats를 바꾼다
 | `/categories` | 업종 나누기와 GenRank.com 업종 쪽 링크 |
 | `/categories/{key}/questions` | 질문 목록 |
 | `/questions/results?slugs=` | 최근 주의 답 원문. 한 번에 50문항 |
-| `/questions/{slug}/results?week=` | 지난 주의 답 원문. 같은 질문 120개로 모델 세대를 견준다 |
+| `/questions/{slug}/results?week=` | 지난 주의 답 원문. 정해 둔 질문 120개로 모델 세대를 견준다 |
 
 받은 응답은 저장해 두고 ETag로 바뀐 것만 다시 받는다. 한도에 걸리면 멈추고 다음에 이어 받는다. 키를 저장소 비밀 값 `GENRANK_API_KEY`에 넣어 두면 월요일마다 [weekly.yml](.github/workflows/weekly.yml)이 새 주를 받아 다시 세고 배포한다. 키가 없으면 건너뛰고, 화면에는 마지막으로 잰 주가 그대로 적힌다.
 
@@ -103,9 +103,9 @@ npm run refresh                        # 다시 세어 data/stats를 바꾼다
 1. 답 원문에서 출처 표시, 주소, 안내 문구를 걷어 내고 [표제어](engine/lexicon.mjs)마다 몇 편에 나왔는지, 1만 어절에 몇 번 나왔는지 센다.
 2. 사람 글도 똑같이 센다. 전체 글과 추천하는 글을 따로 세어 사람이 더 많이 쓴 쪽과 견준다.
 3. 여섯 AI와 사람의 빈도 차이를 [거리](scripts/lib/drift.mjs)로 바꾸어 [지도](scripts/map.mjs)에 놓는다. 가로 자리는 뭍까지의 거리 그대로다. 글을 붙이면 어느 섬 말씨에 가까운지는 [베이즈 방식으로](engine/locate.mjs), 뭍까지 몇 리인지는 섬을 잴 때와 같은 자로 재서 배를 띄운다. AI 말투를 하나 지울 때마다 배가 뭍으로 간다.
-4. 같은 질문 120개에 한 답을 주마다 견주어 말투가 [바뀐 때](scripts/moves.mjs)를 찾는다. 사전에 치우친 결과가 아닌지 어절 끝 두 글자 1,000가지로 [다시 재어](scripts/crosscheck.mjs) 확인했다.
+4. 정해 둔 질문 120개의 답을 주마다 받아, 두 주에 다 있는 질문만 견주어 말투가 [바뀐 때](scripts/moves.mjs)를 찾는다. 사전에 치우친 결과가 아닌지 어절 끝 두 글자 1,000가지로 [다시 재어](scripts/crosscheck.mjs) 확인했다.
 
-익히지 않은 답으로 [시험하면](scripts/validate.mjs) 섬을 90.6% 맞힌다. 찍으면 17%다. 사람 글을 AI로 잘못 본 것은 0.7%였다. 글이 짧으면 나빠져서 80어절이면 71.2%, 40어절이면 59.6%다. 40어절이 안 되면 섬을, 20어절이 안 되면 거리도 말하지 않는다. AI에게 메모를 주고 다듬게 한 글은 섬을 거의 못 맞힌다. 이런 [한계](https://gyulbbe.github.io/ai-saturi/method/)도 화면에 적었다. 남의 글이 AI 글인지 가리는 데 쓸 수 없다.
+익히지 않은 답으로 [시험하면](scripts/validate.mjs) 섬을 90.7% 맞힌다. 찍으면 17%다. 사람 글을 AI로 잘못 본 것은 0.7%였다. 글이 짧으면 나빠져서 80어절이면 71.2%, 40어절이면 59.5%다. 40어절이 안 되면 섬을, 20어절이 안 되면 거리도 말하지 않는다. AI에게 메모를 주고 다듬게 한 글은 섬을 거의 못 맞힌다. 이런 [한계](https://gyulbbe.github.io/ai-saturi/method/)도 화면에 적었다. 남의 글이 AI 글인지 가리는 데 쓸 수 없다.
 
 ## 화면 폭마다 확인한 것
 
@@ -116,7 +116,7 @@ npm run refresh                        # 다시 세어 data/stats를 바꾼다
 | 확인한 것 | 결과 |
 |---|---|
 | 320, 375, 390, 768, 1280px에서 가로로 넘치는 쪽 | 없음 |
-| 휴대폰(375px)에서 받는 글꼴 | 첫 화면 155KB, 낱말 쪽 92KB. 쪽에 나오는 글자만 담아 [10분의 1로 줄였다](scripts/fonts.mjs) |
+| 휴대폰(375px)에서 받는 글꼴 | 첫 화면 156KB, 낱말 쪽 92KB. 쪽에 나오는 글자만 담아 [10분의 1로 줄였다](scripts/fonts.mjs). 고칠 때 새로 나올 글자 43KB는 화면이 뜬 뒤에 받는다 |
 | 글꼴이 0.6초 늦게 올 때 화면이 밀리는 정도(CLS, 375px) | 첫 화면 0.001, 낱말 쪽 0.000. 임시 글꼴의 폭과 높이를 본 글꼴과 [같게 해 두었다](src/styles/global.css) |
 | 자판만으로 줄 고르기, 고치기, 되돌리기 | 됨 |
 | 인터넷이 끊겨도 줄 긋기 | 됨. 글을 보내는 요청 0건 |

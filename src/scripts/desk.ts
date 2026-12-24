@@ -5,7 +5,7 @@ import { SAMPLES, type Answer, type Sample } from "../lib/samples";
 import { clip } from "./clip";
 import * as ledger from "./ledger";
 import { spread } from "./notes";
-import { afloat, card, compared, evidence, finished, isRed, landName, paint, rareness, read, spared, tally, tools, trail, whereabouts, type Hit, type Mark, type Reading, type Spot, type Step } from "../lib/sheet";
+import { afloat, card, compared, evidence, finished, isRed, landName, limits, paint, rareness, read, spared, tally, tools, trail, whereabouts, type Hit, type Mark, type Reading, type Spot, type Step } from "../lib/sheet";
 import type { Voyage } from "./picture";
 
 type Moment = { text: string; origin: string; spots: Spot[]; kept: Set<string>; sample: Sample | null; start: Voyage; active: number; page: number };
@@ -80,7 +80,7 @@ function draw({ typing = false, fresh = false, still = false } = {}) {
   const blank = now.trouble === "empty";
   el("tally").innerHTML = tally(now);
   el("trail").innerHTML = trail(spots);
-  el("spared").innerHTML = spared(now);
+  el("spared").innerHTML = [changed() ? "" : limits(now), spared(now)].filter(Boolean).join(" ");
   el("bar-tally").innerHTML = now.red ? `<span class="max-[22rem]:hidden">빨간 줄 </span><b class="text-pen text-xl font-semibold tabular-nums">${now.red}</b>곳` : now.trouble ? "" : now.kept ? `${now.kept}곳을 두었다` : "빨간 줄 없음";
   el("where").innerHTML = whereabouts(now, start);
   el("rare").textContent = rareness(now);
@@ -276,6 +276,8 @@ function burn(button: HTMLElement) {
   page = 0;
   if (active < 0) drawCard();
 }
+/** 글을 막 붙였을 때 다음에 할 일을 알린다. */
+const greet = () => say(now.trouble ? "" : now.red ? "붙여 넣었다. 빨간 줄을 누르면 고칠 말이 나온다." : "붙여 넣었다. 빨간 줄을 그을 데가 없다.");
 async function paste() {
   let held = "";
   let barred = false;
@@ -286,7 +288,7 @@ async function paste() {
   }
   load(held, null);
   if (held) {
-    say(now.trouble ? "" : now.red ? "붙여 넣었다. 빨간 줄을 누르면 고칠 말이 나온다." : "붙여 넣었다. 빨간 줄을 그을 데가 없다.");
+    greet();
     scrollTo({ top: el("sheet").getBoundingClientRect().top + scrollY - 80, behavior: calm.matches ? "auto" : "smooth" });
   } else {
     // 클립보드를 못 읽으면 빈 종이를 내주고 손으로 붙이게 한다.
@@ -353,6 +355,7 @@ input.addEventListener("input", (e) => {
   if (pasted) {
     if (text.length - before.length > text.length / 2) [sample, start, page, origin, spots] = [null, setOut(now), ledger.turn(now), text, []];
     input.blur();
+    greet();
   }
   draw({ typing: !pasted && phone.matches, fresh: pasted });
 });

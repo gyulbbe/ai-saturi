@@ -9,7 +9,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { findAll, HUMAN, splitSentences, WORDS } from "../engine/index.mjs";
 import { plain, quotableIn, readAnswers, weeksOnDisk } from "./lib/corpus.mjs";
-import { distance, JUMP, pool, rateOf, stepsOf } from "./lib/drift.mjs";
+import { distance, JUMP, rateOf, shared, stepsOf, sumOf } from "./lib/drift.mjs";
 import { ROOT } from "./lib/genrank.mjs";
 import { LANDS, RETIRED } from "./lib/models.mjs";
 
@@ -21,7 +21,6 @@ const kept = existsSync(file) ? (await load(file)).turns : [];
 const weeks = Object.keys(history.weeks);
 /** 말투 거리는 지도와 같은 자로 잰다. 서식은 빼고 말만 본다. */
 const spoken = WORDS.filter((w) => !w.form).map((w) => w.id);
-const at = spoken.map((id) => history.ids.indexOf(id));
 const ri = (d) => (d === null ? null : Math.round(d * 100));
 const round = (n) => Number(n.toFixed(1));
 const entry = Object.fromEntries([...WORDS, ...HUMAN].map((w) => [w.id, w]));
@@ -31,9 +30,8 @@ const chain = (land) => [...(["chatgpt", "claude", "gemini"].includes(land) ? RE
 const steps = Object.fromEntries(LANDS.map(({ id }) => [id, stepsOf(history, chain(id), spoken)]));
 
 /** 바뀌기 전과 뒤에 가장 크게 달라진 말. 표본의 흔들림으로 볼 수 없는 것만(표준편차의 네 배) 고른다. */
-function changed(before, after) {
-  const all = history.ids.map((_, i) => i);
-  const [a, b] = [pool(before, all), pool(after, all)];
+function changed(before, after, same) {
+  const [a, b] = [before, after].map((list) => rateOf(list, history, history.ids, same));
   const rows = history.ids.map((id, i) => {
     const [x, y] = [a.per10k[i], b.per10k[i]];
     return { id, before: round(x), after: round(y), z: (2 * (Math.sqrt(y) - Math.sqrt(x))) / Math.sqrt(1e4 / a.words + 1e4 / b.words) };
@@ -96,18 +94,24 @@ for (const { id: land } of LANDS) {
     const { from, to, moved } = own[i];
     const start = k ? own[jumps[k - 1]].to : own[0].from;
     const end = k + 1 < jumps.length ? own[jumps[k + 1]].from : own.at(-1).to;
-    const span = (a, b) => weeks.filter((w) => w >= a && w <= b && history.weeks[w][land]);
-    const [before, after] = [span(start, from), span(to, end)].map((ws) => ws.map((w) => history.weeks[w][land]));
-    const length = [before, after].map((rs) => Math.round(rs.reduce((s, r) => s + r.length * r.answers, 0) / rs.reduce((s, r) => s + r.answers, 0)));
+    const span = (a, b) => weeks.filter((w) => w >= a && w <= b && history.weeks[w][land]).map((w) => history.weeks[w][land]);
+    // 앞뒤 어느 주를 모으든 바뀌기 직전 주와 바뀐 주에 다 답이 있는 질문만 센다.
+    const same = shared(history.weeks[from][land], history.weeks[to][land]);
+    const [before, after] = [span(start, from), span(to, end)];
+    const length = [before, after].map((list) => sumOf(list, history.ids.length, same)).map((s) => Math.round(s.length / s.answers));
     // 바뀌기 직전 주에 가장 가까웠던 이웃과, 바뀐 뒤 그 이웃까지의 거리
-    const to_ = (week, other) => distance(rateOf(history.weeks[week][land], at), rateOf(history.weeks[week][other], at));
+    const to_ = (week, other) => {
+      const [own, near] = [history.weeks[week][land], history.weeks[week][other]];
+      const both = shared(own, near);
+      return distance(rateOf([own], history, spoken, both), rateOf([near], history, spoken, both));
+    };
     const others = Object.keys(history.weeks[from]).filter((m) => m !== land && history.weeks[to][m]);
     const near = others.reduce((a, b) => (to_(from, b) < to_(from, a) ? b : a));
-    const words = changed(before, after);
+    const words = changed(before, after, same);
     const old = kept.find((t) => t.land === land && t.to === to);
-    turns.push({ land, from, to, ri: ri(moved), length, near: { id: near, before: ri(to_(from, near)), after: ri(to_(to, near)) }, ...words, pairs: disk.has(from) && disk.has(to) ? await pairs(land, from, to, words) : old?.pairs ?? [] });
+    turns.push({ land, from, to, asked: same.size, ri: ri(moved), length, near: { id: near, before: ri(to_(from, near)), after: ri(to_(to, near)) }, ...words, pairs: disk.has(from) && disk.has(to) ? await pairs(land, from, to, words) : old?.pairs ?? [] });
   }
 }
 turns.sort((a, b) => (a.to < b.to ? 1 : a.to > b.to ? -1 : b.ri - a.ri));
 await writeFile(file, JSON.stringify({ week: weeks.at(-1), steps: Object.fromEntries(Object.entries(steps).map(([l, s]) => [l, s.map(({ moved, ...x }) => ({ ...x, ri: ri(moved) }))])), turns }, null, 1) + "\n");
-for (const t of turns) console.log(`${t.land} ${t.from} → ${t.to} ${t.ri}리, 답 길이 ${t.length.join(" → ")}, 이웃 ${t.near.id} ${t.near.before} → ${t.near.after}\n  는 말 ${t.up.map((r) => `${entry[r.id].head} ${r.before}→${r.after}`).join(", ")}\n  준 말 ${t.down.map((r) => `${entry[r.id].head} ${r.before}→${r.after}`).join(", ")}\n  ${t.pairs.map((p) => `${p.question}\n    전: ${p.before.text}\n    뒤: ${p.after.text}`).join("\n  ")}`);
+for (const t of turns) console.log(`${t.land} ${t.from} → ${t.to} 같은 질문 ${t.asked}개, ${t.ri}리, 답 길이 ${t.length.join(" → ")}, 이웃 ${t.near.id} ${t.near.before} → ${t.near.after}\n  는 말 ${t.up.map((r) => `${entry[r.id].head} ${r.before}→${r.after}`).join(", ")}\n  준 말 ${t.down.map((r) => `${entry[r.id].head} ${r.before}→${r.after}`).join(", ")}\n  ${t.pairs.map((p) => `${p.question}\n    전: ${p.before.text}\n    뒤: ${p.after.text}`).join("\n  ")}`);

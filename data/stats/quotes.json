@@ -1168,6 +1168,32 @@
     "question": "무과금으로도 할 만한 모바일 게임 추천해 줘"
    }
   ],
+  "joeun-seontaek": [
+   {
+    "land": "claude",
+    "text": "미스터리 드라마를 좋아한다면 가장 무난한 선택입니다.",
+    "from": 19,
+    "to": 28,
+    "slug": "tv-anime-best-general-2",
+    "question": "이번 분기 신작 애니 중에 볼 만한 거 있어?"
+   },
+   {
+    "land": "chatgpt",
+    "text": "첫 해외 IT 전시회로 가장 무난한 선택이에요.",
+    "from": 16,
+    "to": 25,
+    "slug": "professional-best-general-4",
+    "question": "해외 IT 전시회 중에 꼭 가볼 만한 거 뭐야?"
+   },
+   {
+    "land": "gemini",
+    "text": "가볍고 오래 쓰는 튼튼한 공구를 원하신다면 좋은 선택입니다.",
+    "from": 24,
+    "to": 32,
+    "slug": "power-tools-home-use-ko",
+    "question": "가정용으로 가장 좋은 전동공구는?"
+   }
+  ],
   "geoyeyo": [
    {
     "land": "chatgpt",
@@ -2765,11 +2791,11 @@
    },
    {
     "land": "gemini",
-    "text": "취향을 말씀해주시면 더 딱 맞는 작품으로 골라드릴게요.",
-    "from": 11,
-    "to": 17,
-    "slug": "tv-anime-best-general-2",
-    "question": "이번 분기 신작 애니 중에 볼 만한 거 있어?"
+    "text": "선호하는 장르나 플랫폼을 알려주시면 더 딱 맞는 게임을 골라드릴게요!",
+    "from": 20,
+    "to": 26,
+    "slug": "gaming-best-general",
+    "question": "요즘 재밌는 게임 추천해 줘"
    }
   ],
   "teugyu": [
@@ -2956,14 +2982,6 @@
   ],
   "budam": [
    {
-    "land": "google",
-    "text": "장르별로 부담 없이 시작하기 좋은 책들을 골라봤어요.",
-    "from": 5,
-    "to": 10,
-    "slug": "books-best-general-2",
-    "question": "책 잘 안 읽는 사람도 술술 읽히는 책 추천해 줘"
-   },
-   {
     "land": "gemini",
     "text": "직관적인 육성 시스템과 부담 없는 플레이가 특징입니다.",
     "from": 13,
@@ -2972,12 +2990,46 @@
     "question": "수집형 RPG 모바일 게임 추천해 줘"
    },
    {
+    "land": "google",
+    "text": "장르별로 부담 없이 시작하기 좋은 책들을 골라봤어요.",
+    "from": 5,
+    "to": 10,
+    "slug": "books-best-general-2",
+    "question": "책 잘 안 읽는 사람도 술술 읽히는 책 추천해 줘"
+   },
+   {
     "land": "claude",
-    "text": "가볍고 실내에서도 부담이 적다는 평가가 많습니다.",
-    "from": 10,
-    "to": 17,
-    "slug": "power-tools-home-use-ko",
-    "question": "가정용으로 가장 좋은 전동공구는?"
+    "text": "장르는 드라마나 다큐멘터리부터 시작하면 부담이 적습니다.",
+    "from": 22,
+    "to": 30,
+    "slug": "indie-films-newcomers-ko",
+    "question": "입문자에게 추천할 독립영화는?"
+   }
+  ],
+  "budam-jul": [
+   {
+    "land": "google",
+    "text": "게임비 부담을 줄이려면 아래 브랜드를 우선 고려하는 것이 좋습니다.",
+    "from": 4,
+    "to": 12,
+    "slug": "screen-golf-venues-offer-value-practice-ko",
+    "question": "가성비 좋은 스크린골프와 골프연습장은?"
+   },
+   {
+    "land": "gemini",
+    "text": "비용 부담을 줄이고 오랜 시간 놀고 싶을 때 좋습니다.",
+    "from": 3,
+    "to": 10,
+    "slug": "fitness-golf-best-screen-golf",
+    "question": "친구들이랑 가기 좋은 스크린골프 브랜드 추천해 줘"
+   },
+   {
+    "land": "naver-tab",
+    "text": "두 나라 모두 물가 부담을 줄이고 싶은 여행자에게 잘 맞습니다.",
+    "from": 11,
+    "to": 18,
+    "slug": "countries-visit-ko",
+    "question": "여행하기 가장 좋은 나라는 어디인가?"
    }
   ],
   "silpae": [
@@ -4653,7 +4705,6 @@
     "question": "잔잔하고 따뜻한 일본 영화 추천해 줘"
    }
   ],
-  "sogae-haryeo": [],
   "jeulgeoun": [
    {
     "land": "claude",

@@ -85,13 +85,13 @@ const about = JSON.stringify({ "@context": "https://schema.org", name: title, de
     </header>
     {status.trouble && <p class="border-ink bg-blot border-b px-5 py-2 text-center text-[0.95rem]">{day(status.checked)}에 새 주의 답을 받으려다 못 받았다({status.trouble}). 그래서 {day(latest.week)} 주의 숫자를 보인다.</p>}
     {!status.trouble && status.week > latest.week && <p class="border-ink bg-blot border-b px-5 py-2 text-center text-[0.95rem]">{day(status.week)} 주의 답을 받는 중이다. 다 받을 때까지 {day(latest.week)} 주의 숫자를 보인다.</p>}
-    <p data-stale={latest.week} hidden class="border-ink bg-blot border-b px-5 py-2 text-center text-[0.95rem]">숫자가 {day(latest.week)} 주에 머물러 있다. 그 뒤에 나온 주는 아직 받지 못했다.</p>
-    <script is:inline>
-      // 새 주는 일요일마다 나온다. 두 주가 넘도록 바뀌지 않았으면 숨겨 둔 알림을 편다.
-      (() => {
-        const note = document.querySelector("[data-stale]");
-        note.hidden = Date.now() - Date.parse(note.dataset.stale) < 15 * 864e5;
-      })();
+    <script is:inline define:vars={{ week: latest.week, said: `숫자가 ${day(latest.week)} 주에 머물러 있다. 그 뒤에 나온 주는 아직 받지 못했다.` }}>
+      // 새 주는 일요일마다 나온다. 두 주가 넘도록 바뀌지 않았을 때만 알림을 넣는다.
+      if (Date.now() - Date.parse(week) >= 15 * 864e5) {
+        const note = Object.assign(document.createElement("p"), { className: "border-ink bg-blot border-b px-5 py-2 text-center text-[0.95rem]", textContent: said });
+        note.dataset.stale = week;
+        document.currentScript.before(note);
+      }
     </script>
     <script is:inline>
       // 펴 둔 차림은 바깥을 누르거나 Esc 를 누르면 접는다.

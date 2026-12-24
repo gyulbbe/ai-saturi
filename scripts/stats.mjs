@@ -11,7 +11,7 @@ import { HUMAN, RUMORS, WORDS } from "../engine/lexicon.mjs";
 import { RAW, readJsonGz, ROOT } from "./lib/genrank.mjs";
 import { weeksOnDisk } from "./lib/corpus.mjs";
 import { LANDS, RETIRED } from "./lib/models.mjs";
-import { ENTRIES, tallyHuman, tallyWeek } from "./lib/tally.mjs";
+import { ENTRIES, tallyEach, tallyHuman, tallyWeek } from "./lib/tally.mjs";
 
 const { values } = parseArgs({ options: { human: { type: "boolean", default: false } } });
 const OUT = join(ROOT, "data", "stats");
@@ -49,12 +49,7 @@ const human = await load("human.json");
 const disk = weeksOnDisk();
 if (!disk.length) throw new Error("받아 둔 답이 없다. npm run collect 를 먼저 돌린다.");
 const latest = disk.at(-1);
-const tallies = new Map();
-for (let i = 0; i < disk.length; i += 3) {
-  await Promise.all(disk.slice(i, i + 3).map(async (w) => tallies.set(w, await tallyWeek(w, w === latest ? 6 : 2))));
-}
-
-const now = tallies.get(latest);
+const now = await tallyWeek(latest, 6);
 const base = (id) => Math.max(human.entries[id].per10k, human.entries[id].advicePer10k, 0.02);
 const spoken = new Set(SPOKEN.map((w) => w.id));
 /** 억양. 100어절마다 빨간 줄이 몇 군데인가. 화면의 accent() 처럼 서식은 세지 않는다. */
@@ -106,29 +101,27 @@ await save("latest.json", {
 });
 
 // ── 여러 주 ─────────────────────────────────────────────────────────
-// 주끼리, 세대끼리 견주려면 질문이 같아야 한다. 늘 재 온 질문(패널)만 센다.
+// 주끼리, 세대끼리 견주려면 질문이 같아야 한다. 늘 던져 온 질문(패널)만, 질문마다 따로 센다.
 const panel = JSON.parse(await readFile(join(ROOT, "data", "panel.json"), "utf8"));
 const ids = [...WORDS, ...HUMAN].map((e) => e.id);
-const at = ids.map((id) => ENTRIES.findIndex((e) => e.id === id));
-const before = existsSync(join(OUT, "weeks.json")) ? await load("weeks.json") : { ids: [], weeks: {} };
+const before = existsSync(join(OUT, "weeks.json")) ? await load("weeks.json") : { ids: [], blank: {}, weeks: {} };
 const history = {};
+const blank = {};
 for (const w of [...new Set([...Object.keys(before.weeks), ...disk])].sort()) {
-  if (!disk.includes(w)) {
-    // 사전에 새로 넣은 말은 원문이 없는 주에서 셀 수 없으므로 비워 둔다.
-    history[w] = Object.fromEntries(Object.entries(before.weeks[w]).map(([m, r]) => {
-      const pick = (list) => ids.map((id) => list[before.ids.indexOf(id)] ?? null);
-      return [m, { ...r, df: pick(r.df), tf: pick(r.tf) }];
-    }));
+  if (disk.includes(w)) {
+    // 이름 차례로 적는다. 읽힌 차례대로 적으면 숫자가 같아도 파일이 바뀐다.
+    history[w] = Object.fromEntries(Object.entries(await tallyEach(w, panel)).filter(([, rows]) => Object.keys(rows).length >= 20).sort(([a], [b]) => (a < b ? -1 : 1)));
     continue;
   }
-  const { total } = await tallyWeek(w, 4, panel);
-  // 이름 차례로 적는다. 읽힌 차례대로 적으면 숫자가 같아도 파일이 바뀐다.
-  for (const [model, { full, fair }] of Object.entries(total).sort(([a], [b]) => (a < b ? -1 : 1))) {
-    if (full.docs < 20) continue;
-    (history[w] ??= {})[model] = { answers: full.docs, length: Math.round(full.words / full.docs), words: fair.words, df: at.map((i) => full.df[i]), tf: at.map((i) => fair.tf[i]) };
-  }
+  // 원문이 없는 주는 전에 센 것을 새 사전의 차례로 옮긴다. 새로 넣은 말은 셀 수 없으므로 세지 못했다고 적어 둔다.
+  const moved = before.ids.map((id) => ids.indexOf(id));
+  const carry = ([fair, full, ...counts]) => [fair, full, ...counts.flatMap((k, i) => (i % 2 === 0 && moved[k] >= 0 ? [moved[k], counts[i + 1]] : []))];
+  history[w] = Object.fromEntries(Object.entries(before.weeks[w]).map(([model, rows]) => [model, Object.fromEntries(Object.entries(rows).map(([q, row]) => [q, carry(row)]))]));
+  const lost = ids.filter((id) => !before.ids.includes(id) || before.blank[w]?.includes(id));
+  if (lost.length) blank[w] = lost;
 }
-await writeFile(join(OUT, "weeks.json"), JSON.stringify({ panel: panel.length, ids, weeks: history }) + "\n");
+const lines = (map, write) => `{${Object.entries(map).map(([k, v]) => `\n${JSON.stringify(k)}:${write(v)}`).join(",")}}`;
+await writeFile(join(OUT, "weeks.json"), `{"panel":${panel.length},"ids":${JSON.stringify(ids)},"blank":${JSON.stringify(blank)},"weeks":${lines(history, (models) => lines(models, JSON.stringify))}}\n`);
 
 // ── 섬마다 1만 어절에 몇 번 (지도와 말투 맞히기에 쓴다) ────────────────────
 const rates = Object.fromEntries(live.map((m) => {

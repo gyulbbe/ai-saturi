@@ -1,6 +1,6 @@
 ---
 // 같은 회사의 모델이 바뀔 때마다 이 말이 답 100편 가운데 몇 편에 나왔는지. 회사마다 작은 선그래프 하나.
-import { day, lines, panelSize, per, shortDay, weeks } from "../lib/site";
+import { lines, per, shortDay } from "../lib/site";
 interface Props { id: string }
 const { id } = Astro.props;
 const value = (m: { share: Record<string, number> }) => m.share[id];
@@ -33,4 +33,4 @@ const short = (name: string) => name.replace(/^(GPT-|Gemini |Claude )/, "").spli
     );
   })}
 </div>
-<p class="text-pencil mt-3 text-sm leading-6">{day(weeks[0])} 주부터 {day(weeks.at(-1)!)} 주까지 {weeks.length}번, 똑같은 질문 {panelSize}개에 한 답을 세었다. 숫자는 답 100편 가운데 몇 편.</p>
+<p class="text-pencil mt-3 text-sm leading-6">숫자는 답 100편 가운데 몇 편. 모델마다 마지막으로 잰 주를 골라, 같은 회사의 모델이 모두 답한 질문만 세었다({lines.map((l) => `${makers[l.land]} ${l.asked}개`).join(", ")}).</p>

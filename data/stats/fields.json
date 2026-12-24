@@ -601,7 +601,7 @@
     },
     {
      "id": "budam",
-     "share": 28.6,
+     "share": 25,
      "lift": 2.4
     },
     {
@@ -1031,8 +1031,8 @@
     },
     {
      "id": "jeulgil-su",
-     "share": 45.3,
-     "lift": 6.2
+     "share": 46.3,
+     "lift": 5.9
     },
     {
      "id": "yeoyu",
@@ -1115,7 +1115,7 @@
     },
     {
      "id": "jeulgil-su",
-     "share": 45.3
+     "share": 46.3
     },
     {
      "id": "allyeojusimyeon",
@@ -1326,7 +1326,7 @@
     },
     {
      "id": "jeulgil-su",
-     "share": 27.9,
+     "share": 29.5,
      "lift": 3.8
     },
     {
@@ -1480,6 +1480,11 @@
      "lift": 2.6
     },
     {
+     "id": "joeun-seontaek",
+     "share": 11.4,
+     "lift": 4.2
+    },
+    {
      "id": "goryeo",
      "share": 37.8,
      "lift": 2.1
@@ -1503,11 +1508,6 @@
      "id": "ttwieonan",
      "share": 20,
      "lift": 2.4
-    },
-    {
-     "id": "jophyeo",
-     "share": 33.5,
-     "lift": 1.8
     }
    ],
    "said": [
@@ -1602,7 +1602,7 @@
    "week": "2026-12-20",
    "questions": 30,
    "answers": 180,
-   "per100": 13.4,
+   "per100": 13.5,
    "special": [
     {
      "id": "deilli",
@@ -2393,11 +2393,11 @@
     {
      "id": "jeopgeunseong",
      "land": "gemini",
-     "text": "초보자부터 중급자까지 만족도가 높고 매장 접근성이 좋습니다.",
-     "from": 23,
-     "to": 26,
-     "slug": "screen-golf-venues-offer-value-practice-ko",
-     "question": "가성비 좋은 스크린골프와 골프연습장은?"
+     "text": "서울 시내에 있어 접근성이 매우 뛰어납니다.",
+     "from": 10,
+     "to": 13,
+     "slug": "fitness-golf-best-outdoor-range",
+     "question": "타석 많고 시설 좋은 야외 골프연습장 추천해 줘"
     },
     {
      "id": "manjokdo",
@@ -3177,7 +3177,7 @@
    "week": "2026-12-20",
    "questions": 18,
    "answers": 103,
-   "per100": 10.4,
+   "per100": 10.5,
    "special": [
     {
      "id": "mideul",
@@ -3340,6 +3340,11 @@
      "lift": 3.8
     },
     {
+     "id": "budam-jul",
+     "share": 12.1,
+     "lift": 5.7
+    },
+    {
      "id": "guide",
      "share": 21.5,
      "lift": 3
@@ -3363,11 +3368,6 @@
      "id": "juyo",
      "share": 55.1,
      "lift": 1.8
-    },
-    {
-     "id": "budam",
-     "share": 28,
-     "lift": 2.3
     },
     {
      "id": "teukhwa",
@@ -3945,14 +3945,14 @@
      "lift": 2.5
     },
     {
+     "id": "budam-jul",
+     "share": 8.9,
+     "lift": 4.2
+    },
+    {
      "id": "guchejeok",
      "share": 20,
      "lift": 2.5
-    },
-    {
-     "id": "jayeonseureopge",
-     "share": 22.2,
-     "lift": 2.2
     }
    ],
    "said": [
@@ -4090,14 +4090,14 @@
      "lift": 1.8
     },
     {
+     "id": "budam",
+     "share": 22.1,
+     "lift": 2.1
+    },
+    {
      "id": "jal-matneun",
      "share": 25.3,
      "lift": 2
-    },
-    {
-     "id": "jikgwan",
-     "share": 13.7,
-     "lift": 2.5
     }
    ],
    "said": [
@@ -4375,11 +4375,6 @@
      "lift": 2.1
     },
     {
-     "id": "budam",
-     "share": 26.7,
-     "lift": 2.2
-    },
-    {
      "id": "seontaekji",
      "share": 20,
      "lift": 2.4
@@ -4388,6 +4383,11 @@
      "id": "pyeonan",
      "share": 10,
      "lift": 3.4
+    },
+    {
+     "id": "jeokhap",
+     "share": 35.6,
+     "lift": 1.9
     }
    ],
    "said": [
@@ -4803,6 +4803,11 @@
      "id": "jal-matneun",
      "share": 25.6,
      "lift": 2
+    },
+    {
+     "id": "joeun-seontaek",
+     "share": 9,
+     "lift": 3.3
     },
     {
      "id": "jeopgeunseong",

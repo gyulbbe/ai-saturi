@@ -3,7 +3,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { accent, fixes, josa, locate, mend, rarity, reach, scan } from "../engine/index.mjs";
+import { accent, fixes, josa, locate, mend, query, rarity, reach, scan } from "../engine/index.mjs";
 import { LANDS } from "../scripts/lib/models.mjs";
 
 const HELP = `AI 사투리: 글에 밴 AI 말투에 빨간 줄을 긋는다.
@@ -65,7 +65,7 @@ function read(name, text) {
     return {
       id: h.id, head: h.entry.head, text: h.text, line: before.split("\n").length, column: h.from - before.lastIndexOf("\n"),
       ai: { name: LANDS[top].name, share: share[top] }, human,
-      fixes: fixes(text, h).filter((f) => !f.only).map((f) => f.label), ask: h.entry.ask ?? null,
+      fixes: fixes(text, h).map((f) => (f.only ? `${f.label}(${f.only})` : f.label)), ask: h.entry.ask ?? query(text, h),
     };
   });
   return { name, words, red: hits.length, per100: Number(per100.toFixed(1)), rare: rarity(per100, desk.curve), land: hits.length && sure && best !== "saram" ? nameOf(best) : null, ri, marks };
@@ -83,7 +83,7 @@ else {
   for (const r of results) {
     console.log(`${bold(r.name)}  ${r.words}어절에 빨간 줄 ${red(`${r.red}곳`)}${r.ri ? `, 뭍까지 ${r.ri}리${r.land ? ` (${r.land} 섬 말씨)` : ""}` : ""}`);
     for (const m of r.marks) {
-      const cure = m.fixes.length ? `→ ${m.fixes.join(" / ")}` : m.ask ?? "";
+      const cure = m.fixes.length ? `→ ${m.fixes.join(" / ")}` : m.ask;
       console.log(`  ${dim(`${m.line}:${m.column}`.padEnd(7))} ${red(m.text.replace(/\s+/g, " ").trim())}  ${cure}  ${dim(`${m.ai.name} ${per(m.ai.share)}편${m.human === null ? "" : `, 사람 ${per(m.human)}편`}`)}`);
     }
     if (r.red) console.log(dim(r.rare < 1 ? "  사람 글 1,000편을 재도 이만큼 짙은 글은 한 편 있을까 말까 하다." : `  사람 글 1,000편을 재면 이만큼 짙은 글은 ${Math.round(r.rare)}편 나온다.`));

@@ -87,7 +87,7 @@ const better = Object.entries(cures.words as Record<string, number[]>).map(([wor
         <section>
           <h2>언제 다시 재나</h2>
           <p>GenRank.com은 일요일마다 새 주의 답을 낸다. 그 답을 받으면 다시 센다. 지금 자료는 {day(latest.week)} 주이고, 두 주 넘게 새로 받지 못하면 화면 위에 그렇다고 뜬다.</p>
-          <p><a href={to("/news/")} class="hover:text-pen underline underline-offset-4">말투가 어떻게 달라졌는지</a>는 {day(weeks[0])} 주부터 {day(weeks.at(-1)!)} 주까지 {weeks.length}번, 똑같은 질문 {panelSize}개에 한 답을 견주었다. 업종은 질문이 12개 넘는 {fields.length}개만 나누었다.</p>
+          <p><a href={to("/news/")} class="hover:text-pen underline underline-offset-4">말투가 어떻게 달라졌는지</a>는 {day(weeks[0])} 주부터 {day(weeks.at(-1)!)} 주까지 {weeks.length}번, 정해 둔 질문 {panelSize}개의 답을 받아 두 주에 다 있는 질문끼리 견주었다. 업종은 질문이 12개 넘는 {fields.length}개만 나누었다.</p>
         </section>
       </aside>
     </div>

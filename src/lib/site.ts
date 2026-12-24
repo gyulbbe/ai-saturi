@@ -12,6 +12,7 @@ import quizFile from "../../data/stats/quiz.json";
 import quotesFile from "../../data/stats/quotes.json";
 import weeksFile from "../../data/stats/weeks.json";
 import { HUMAN, josa, RUMORS, WORDS } from "../../engine/index.mjs";
+import { shared, sumOf } from "../../scripts/lib/drift.mjs";
 import { rumorRows } from "../../scripts/lib/rumors.mjs";
 import { saramRows as compare } from "../../scripts/lib/saram.mjs";
 
@@ -25,12 +26,12 @@ export type Card = { slug: string; week: string; text: string; field: string | n
 export type Quiz = { land: LandId; text: string; slug: string; question: string; tell: string; others: LandId[] };
 export type Field = { key: string; name: string; week: string; questions: number; answers: number; per100: number; special: { id: string; share: number; lift: number }[]; common: { id: string; share: number }[]; said: (Quote & { id: string })[]; ask: { slug: string; text: string }[] };
 
-/** 잰 주와 주 사이에 옮겨 간 거리. was 와 now 가 같으면 이름이 그대로인 구간이다. */
-export type Step = { from: string; to: string; was: string; now: string; ri: number | null };
+/** 잰 주와 주 사이에 옮겨 간 거리. was 와 now 가 같으면 이름이 그대로인 구간이고, asked 는 두 주에 다 답이 있어 견준 질문 수다. */
+export type Step = { from: string; to: string; was: string; now: string; asked: number; ri: number | null };
 export type Shift = { id: string; before: number; after: number };
 type Said = { text: string; marks: [number, number][] };
 /** 이름은 그대로인데 말투가 크게 옮겨 간 때 */
-export type Turn = { land: LandId; from: string; to: string; ri: number; length: [number, number]; near: { id: string; before: number; after: number }; up: Shift[]; down: Shift[]; pairs: { slug: string; question: string; before: Said; after: Said }[] };
+export type Turn = { land: LandId; from: string; to: string; asked: number; ri: number; length: [number, number]; near: { id: string; before: number; after: number }; up: Shift[]; down: Shift[]; pairs: { slug: string; question: string; before: Said; after: Said }[] };
 
 export const lands = LANDS as Land[];
 export const retired = RETIRED as { id: string; name: string; successor: LandId | null }[];
@@ -48,14 +49,10 @@ export const voices = landsFile.lands as unknown as Record<LandId, { open: Line[
 export const fields = fieldsFile.fields as unknown as Field[];
 export const cards = cardsFile.cards as unknown as Card[];
 export const quiz = quizFile.quiz as unknown as Quiz[];
-const history = weeksFile as unknown as { panel: number; ids: string[]; weeks: Record<string, Record<string, { answers: number; df: (number | null)[] }>> };
-/** 똑같은 질문(패널)만 놓고 센 여러 주. */
+const history = weeksFile as unknown as { panel: number; ids: string[]; weeks: Record<string, Record<string, Record<string, number[]>>> };
+/** 늘 던져 온 질문(패널)의 답만 센 여러 주 */
 export const weeks = Object.keys(history.weeks);
 export const panelSize = history.panel;
-const shareIn = (week: string, model: string) => {
-  const { answers, df } = history.weeks[week][model];
-  return Object.fromEntries(history.ids.map((id, i) => [id, ((df[i] ?? 0) / answers) * 100]));
-};
 export const chart = mapFile as unknown as { week: string; width: number; height: number; coast: number; unit: number; lands: Record<LandId, { at: [number, number]; shape: string }>; saram: { at: [number, number]; shape: string }; waves: string[]; distance: Record<string, Record<string, number>> };
 
 export const moves = movesFile as unknown as { week: string; steps: Record<LandId, Step[]>; turns: Turn[] };
@@ -94,12 +91,19 @@ export const trials = rumorRows(rumors, latest, human) as ((typeof rumors)[numbe
 /** 같은 회사의 모델을 나온 차례로 늘어놓은 것. 옛 모델은 마지막으로 잰 주의 값을 쓴다. */
 export const lines = (["chatgpt", "claude", "gemini"] as LandId[]).map((land) => {
   const models = [...retired.filter((r) => r.successor === land), { id: land as string, name: landOf(land).model }];
+  const seen = models.flatMap((m) => {
+    const week = weeks.findLast((w) => history.weeks[w][m.id]);
+    return week ? [{ ...m, week, rows: history.weeks[week][m.id] }] : [];
+  });
+  // 모델마다 답을 못 받은 질문이 조금씩 달라서, 모두에 답이 있는 질문만 센다.
+  const same = shared(...seen.map((m) => m.rows)) as Set<string>;
   return {
     land,
-    models: models
-      .map((m) => ({ ...m, week: weeks.findLast((w) => history.weeks[w][m.id]) }))
-      .filter((m) => m.week)
-      .map((m) => ({ ...m, share: shareIn(m.week!, m.id) })),
+    asked: same.size,
+    models: seen.map(({ rows, ...m }) => {
+      const { answers, df } = sumOf([rows], history.ids.length, same);
+      return { ...m, share: Object.fromEntries(history.ids.map((id, i) => [id, (df[i] / answers) * 100])) };
+    }),
   };
 });
 /** 첫 세대에서 지금까지 가장 많이 늘거나 줄어든 말 */

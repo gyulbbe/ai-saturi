@@ -11,6 +11,8 @@ const swaps = (["claude", "chatgpt", "gemini"] as LandId[]).flatMap((id) => {
   const far = moves.steps[id].filter((s) => s.was !== s.now && s.ri !== null).map((s) => s.ri!);
   return far.length ? [`${landOf(id).name} ${[...new Set([Math.min(...far), Math.max(...far)])].join("~")}리`] : [];
 });
+/** 두 주에 다 답이 있어 견준 질문이 몇 개에서 몇 개인지 */
+const asked = Object.values(moves.steps).flat().map((s) => s.asked);
 const calm = Math.max(...Object.values(moves.steps).flat().filter((s) => s.was === s.now && s.ri !== null && s.ri < JUMP).map((s) => s.ri!));
 /** 대조 시험. 이름이 그대로인 구간만 놓고, 사전 없이 재어도 가장 크게 움직인 것이 같은지 본다. */
 const same = crosscheck.rows.filter((r) => r.same);
@@ -32,7 +34,7 @@ const marked = ({ text, marks }: Turn["pairs"][number]["before"]) => {
   path="/news/"
   og="news"
   title="말투 소식: 이름은 그대로인데 말투가 바뀐 AI"
-  description={`${turns.map((t) => `${j(nameOf(t.land), "는")} ${monthDay(t.from)}과 ${monthDay(t.to)} 사이에 ${t.ri}리`).join(", ")}를 옮겨 갔다. 똑같은 질문 ${panelSize}개에 한 답을 ${weeks.length}주 치 견주어, 부쩍 는 말과 사라진 말을 세었다.`}
+  description={`${turns.map((t) => `${j(nameOf(t.land), "는")} ${monthDay(t.from)}과 ${monthDay(t.to)} 사이에 ${t.ri}리`).join(", ")}를 옮겨 갔다. 같은 질문에 한 답을 ${weeks.length}주 치 견주어, 부쩍 는 말과 사라진 말을 세었다.`}
 >
   <div class="mx-auto max-w-[76rem] px-5 md:px-8">
     <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">이름은 그대로인데 말투가 바뀌었다</h1>
@@ -41,14 +43,14 @@ const marked = ({ text, marks }: Turn["pairs"][number]["before"]) => {
     <figure class="mt-10">
       <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">주와 주 사이에 몇 리를 옮겨 갔나</h2>
       <div class="mt-5"><Moves /></div>
-      <figcaption><Source class="mt-4" what={`${day(weeks[0])} 주부터 ${weeks.length}개 주를 골라, 똑같은 질문 ${panelSize}개에 한 답을 견주었다. 구글과 네이버는 10월 25일 주부터 재었다. 마지막으로 잰 것은`} /></figcaption>
+      <figcaption><Source class="mt-4" what={`${day(weeks[0])} 주부터 ${weeks.length}개 주를 골라, 정해 둔 질문 ${panelSize}개의 답을 받았다. 못 받은 답이 있어서 두 주에 다 있는 질문만 견주었고, 그 수는 ${Math.min(...asked)}~${Math.max(...asked)}개다. 구글과 네이버는 10월 25일 주부터 재었다. 마지막으로 잰 것은`} /></figcaption>
     </figure>
 
     {turns.map((t) => (
       <article class="mt-20" id={`${t.land}-${t.to}`}>
         <p class="text-pencil">{day(t.from)}과 {t.from.slice(0, 4) === t.to.slice(0, 4) ? monthDay(t.to) : day(t.to)} 사이, {t.ri}리</p>
         <h2 class="font-serif mt-1 text-3xl leading-snug font-black md:text-4xl"><a href={to(`/ai/${t.land}/`)} class="hover:text-pen">{nameOf(t.land)}</a>, {headline(t).map((part) => <><span class="inline-block">{part}</span>{" "}</>)}</h2>
-        <p class="mt-3 max-w-[42rem]">가장 닮았던 {j(nameOf(t.near.id), "와")} {t.near.before}리 떨어져 있었는데 {t.near.after}리로 벌어졌다.</p>
+        <p class="mt-3 max-w-[42rem]">두 주에 다 답한 질문 {t.asked}개를 견주었다. 가장 닮았던 {j(nameOf(t.near.id), "와")} {t.near.before}리 떨어져 있었는데 {t.near.after}리로 벌어졌다.</p>
         <div class="mt-7 grid gap-x-16 gap-y-8 md:grid-cols-2">
           {([["부쩍 는 말", t.up], ["줄어든 말", t.down]] as const).map(([name, list]) => (
             <section>

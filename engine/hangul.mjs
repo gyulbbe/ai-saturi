@@ -141,6 +141,18 @@ export function eu(stem, ending) {
   return stem + "으" + ending;
 }
 
+/** 까닭을 대는 꼴에서 어간을 찾는다. "있으니" → "있", "나오니" → "나오", "어려우니" → "어렵", "청구되오니" → "청구되" */
+function stemFromNi(word) {
+  const body = /^(.+)니$/.exec(word)?.[1];
+  if (!body || /(?:[다라느더려거머언아]|[그이저]러|어떠)$/.test(body)) return null;
+  const last = body.at(-1);
+  if (last === "으") return stemFromL(body.slice(0, -1) + "을");
+  if (/(?:[하되]|[있없]사)오$/.test(body)) return body.slice(0, body.endsWith("사오") ? -2 : -1);
+  if (finalOf(last)) return null;
+  const adjective = body.slice(0, -1) + withFinal(last, "ㄴ");
+  return last === "우" && isAdjective(adjective) ? stemFromN(adjective) : body;
+}
+
 /** 말높임 셋 가운데 하나로 평서문을 맺는다. 0 합니다, 1 해요, 2 한다 */
 export function plainEnd(stem, tone, adjective = false) {
   const head = stem.slice(0, -1);
@@ -183,6 +195,17 @@ export function endFrom(word, tone) {
   if (isAdjective(word)) return plainEnd(stemFromN(word), tone, true);
   const stem = stemFromPast(word);
   return stem && pastEnd(stem, tone);
+}
+
+/** 까닭을 대는 꼴을 문장 끝으로 옮긴다. 있으니 → 있습니다, 어려우니 → 어렵습니다, 곳이니 → 곳입니다 */
+export function endFromNi(word, tone) {
+  const stem = stemFromNi(word);
+  if (!stem) return null;
+  const last = stem.at(-1);
+  if (finalOf(last) === FINAL.ㅆ || last === "없") return stem + ["습니다", "어요", "다"][tone];
+  if (stem.endsWith("아니")) return stem.slice(0, -1) + ["닙니다", "니에요", "니다"][tone];
+  if (/[가-힣]이$/.test(stem) && !/(?:보|쓰|쌓|높|섞|놓|붙|끓|줄|모|들|기울|움직)이$/.test(stem)) return be(stem.slice(0, -1), tone);
+  return plainEnd(stem, tone, isAdjective(eu(stem, "ㄴ")));
 }
 
 /** 이 말이 어떤 높임으로 끝났는지 본다. */

@@ -17,7 +17,7 @@
 //         줄은 긋되 사람 글과 견주지 않고, 말투 거리를 잴 때도 뺀다
 //   all   한 글에 여러 번 나온 서식을 한 번에 고치는 단추에 적는 말
 
-import { be, endFrom, endsInNieun, endsInRieul, eo, eu, hasFinal, isAdjective, isAdjectiveBody, josa, pastEnd, plainEnd, stemFromL, stemFromN, stemFromNeun, toneOf } from "./hangul.mjs";
+import { be, endFrom, endFromNi, endsInNieun, endsInRieul, eo, eu, hasFinal, isAdjective, isAdjectiveBody, josa, pastEnd, plainEnd, stemFromL, stemFromN, stemFromNeun, toneOf } from "./hangul.mjs";
 
 export const CUT = "\u0000cut";
 export const DROP = "\u0000drop";
@@ -107,7 +107,20 @@ function doIt(m, noun, tone) {
 const hope = (stem, tone) => (STATE.test(stem) ? eu(stem, "면") + " " + ["좋습니다", "좋아요"][tone] : null);
 /** 남은 말이 무엇을 하라는 귀띔인지 */
 const hint = (m) => asks(m) || /(?:라고|래|래요|랍니다)[.…!~]*$/.test(rest(m)) || /(?:면|야|게|편이|것이) (?:[가-힣]+ )?(?:좋|낫|안전|합니다|해요|됩니다|돼요|필요|유리)[가-힣]*[.!~]*$|(?:필요합니다|필요해요|추천합니다|추천해요|주의해야 [가-힣]+)[.!~]*$/.test(rest(m));
-const but = (m) => (toneOf(rest(m)) === 0 ? "하지만" : "그런데");
+/** 꺾는 말. 앞이나 뒤가 "-습니다"로 끝나는 글에서는 "그런데"보다 "하지만"이 어울린다. */
+const but = (m) => (toneOf(rest(m)) === 0 || /니다[.!~]*["')]*\s*$/.test(m.input.slice(Math.max(0, m.index - 12), m.index)) ? "하지만" : "그런데");
+/** 까닭 없이 귀띔만 하는 문장인지. "향에 민감하면 먼저 맡아 보세요"는 귀띔이고 "대기가 있으니 전화하세요"는 까닭이 있는 말이다. */
+const tip = (m) => hint(m) && !/(?:(?<![머언주])니|니까|므로|[아어여해]서|기에|때문에)[, ]/.test(rest(m));
+/** 글이 "-습니다"로 끝나는지(0) "-어요"로 끝나는지(1). 반반이면 "-습니다"로 본다. */
+const voice = (m) => ((m.input.match(/[어아여해에예워와]요(?![가-힣])/g) ?? []).length > (m.input.match(/니다(?![가-힣])/g) ?? []).length ? 1 : 0);
+/** "흠집이 있으니 참고해 주세요" → "흠집이 있습니다" */
+const told = (m) => {
+  const [tail, word] = /(\S+?),?\s*$/.exec(prior(m)) ?? [];
+  const to = word && endFromNi(word, voice(m));
+  return to && { to, back: tail.length };
+};
+/** "첨부 파일을 참고하시기 바랍니다" → "첨부 파일을 보시기 바랍니다" */
+const seeIt = (m) => /[을를]\s*$/.test(prior(m)) && (/^참고(?:바랍|부탁)/.test(m[0]) ? "봐 주세요" : /^참고(?:하|해)/.test(m[0]) && m[0].replace(/^참고해 ?/, "봐 ").replace(/^참고하/, "보"));
 /** "-는"으로 끝난 꾸밈말에서 어간을 찾아 고친다. "-다는, -라는"은 남의 말을 옮긴 꼴이라 뺀다. */
 const viaNeun = (build) => (m) => {
   if (/(?:.다는|[^모바자놀]라는|냐는)$/.test(m[1])) return null;
@@ -135,6 +148,8 @@ const trim = (m) => {
   const bare = /(?:입니다|이에요|예요|이다|이었다|였다|였습니다)[.!?~]*$/.test(next) && !/의$/.test(lastWord(m)) && !isAdjective(lastWord(m));
   return bare ? null : CUT;
 };
+/** 이름표가 붙은 글머리표 줄. "- 정기 출사: 매주 수요일" */
+const LABELED = /^\s*[-*•▪◦‣✔✅☑] ?\**[^:\n]{1,20}:/m;
 /** 칸 이름은 그 줄에 혼자 있을 때만 뗀다. "제주 여행 팁"에서 팁을 떼면 "제주 여행"만 남는다. */
 const unlabel = (m) => {
   if (/^\s*\(/.test(rest(m)) || !/^[\s*#>\-•·\d.)\p{Extended_Pictographic}\uFE0F]*$/u.test(lineBefore(m))) return null;
@@ -514,13 +529,13 @@ export const WORDS = [
   },
   {
     id: "ilpum", head: "일품입니다", kind: "맺음말", pen: "무슨 맛?",
-    find: /일품(?:입니다|이에요|이다|이며|이고|이죠|인)(?![가-힣])/,
+    find: /일품(?:입니다|이(?:에요|다|며|고|죠|라|라서|네요?)|이었(?:습니다|어요|다|고|으며|는데)|인데|인)(?![가-힣])/,
     mean: "차림표에 적힌 칭찬. 먹어 본 사람은 맛을 말한다.",
     ask: "무슨 맛인가? 한 입 먹으면 뭐부터 느껴지나?", pair: "deorago",
   },
   {
     id: "jegyeok", head: "제격입니다", kind: "맺음말", pen: "누구한테?",
-    find: /(?:제격|안성맞춤)(?:입니다|이에요|이다|이죠|이며|이고|인)(?![가-힣])/,
+    find: /(?:제격|안성맞춤)(?:입니다|이(?:에요|다|며|고|죠|라|라서|네요?)|이었(?:습니다|어요|다|고|으며|는데)|인데|인)(?![가-힣])/,
     mean: "임자를 만났다는 말인데 임자가 누구인지는 말하지 않는다.",
     ask: "누가 언제 쓰면 맞나?", pair: "deorago",
   },
@@ -625,9 +640,15 @@ export const WORDS = [
   },
   {
     id: "jeulgil-su", head: "즐길 수 있는", kind: "맺음말", pen: "뭘 하나?",
-    find: /(?:느낄|즐길) 수 있(?:는|습니다|어요|으며|고)|(?:누릴|만날|경험할|만끽할|맛볼) 수 있(?:습니다|어요|으며)/,
+    find: /(?:느낄|즐길) 수 있(?:는|습니다|어요?|었[가-힣]+|으며|고)(?![가-힣])|(?:누릴|만날|경험할|만끽할|맛볼) 수 있(?:습니다|어요?|었[가-힣]+|으며)(?![가-힣])/,
     mean: "했다는 말이 아니라 할 수 있다는 말이다. 할 줄은 아는데 한 적이 없다.",
     ask: "거기서 무엇을 하나? 한 가지만 적는다.", pair: "deorago",
+  },
+  {
+    id: "joeun-seontaek", head: "무난한 선택입니다", kind: "맺음말", pen: "뭐보다?",
+    find: /(?:[가-힣]+적인|훌륭한|좋은|나은|탁월한|현명한|최고의|최선의|완벽한|무난한|안전한|확실한|만족스러운) 선택(?:입니다|이에요|이다|이 (?:될|됩|되|돼)[가-힣]*|일 수)/,
+    mean: "고르기를 잘했다고만 하고 무엇을 두고 골랐는지는 말하지 않는다.",
+    ask: "무엇과 견주어 골랐나? 나은 점 하나를 적는다.", pair: "deorago",
   },
   {
     id: "geoyeyo", head: "맞을 거예요", kind: "맺음말", pen: "겪었나?",
@@ -658,7 +679,8 @@ export const WORDS = [
     id: "chamgo-haseyo", head: "참고하세요", kind: "맺음말", pen: "뭘 보라고?",
     find: /참고(?:하세요|해 ?주세요|하시(?:기|길) 바랍니다|바랍니다|부탁드립니다|하시면 (?:좋|됩|돼|도움)[가-힣]*|로만 [가-힣]+)/,
     mean: "알아서 판단하라는 말을 곱게 한다.",
-    fix: [DROP], ask: "읽는 사람이 정말 알아야 하는 것 하나는?",
+    // "흠집이 있으니 참고해 주세요"는 앞에 알릴 것이 다 있다. 문장째 빼면 그 사실까지 사라진다.
+    fix: [told, seeIt, DROP], ask: "읽는 사람이 정말 알아야 하는 것 하나는?",
   },
 
   // ── 끝인사와 되묻기 ───────────────────────────────────────────────
@@ -691,7 +713,7 @@ export const WORDS = [
   },
   {
     id: "wonhasineun", head: "원하시는", kind: "끝인사",
-    find: /(?:원하시는|원하시면|필요하시면|궁금하시면|찾으시는|생각하시는|선호하시는|고민 ?중이시라면|찾고 계신다면|찾으신다면)/,
+    find: /(?:원하시는|원하시면|궁금하시면|찾으시는|생각하시는|선호하시는|고민 ?중이시라면|찾고 계신다면|찾으신다면)/,
     mean: "읽는 사람이 무엇을 바라는지 자꾸 짚는다.",
     fix: [(m) => {
       const chosen = /^(?:방향|방식|방법|시간|날짜|일정|지역|위치|장소|조건|형태|가격|예산|옵션)/.test(nextWord(m));
@@ -715,9 +737,9 @@ export const WORDS = [
     id: "daman", head: "다만", kind: "이음말",
     find: /(?<![가-힣])다만(?=[,\s])/,
     mean: "사람이 ‘그런데’라고 할 자리에 쓴다. 이야기를 꺾지 않고 단서만 단다.",
-    // 뒤가 "하세요, 좋습니다" 같은 귀띔이면 꺾을 이야기가 없으니 뺀다.
+    // 뒤가 "하세요, 좋습니다" 같은 귀띔뿐이면 꺾을 이야기가 없으니 뺀다. "흠집이 있으니 보고 사세요"처럼 까닭이 붙으면 앞말을 꺾는 말이다.
     // "높지만 다만"처럼 앞에서 이미 꺾었거나 뒤가 사과하는 말이어도 뺀다.
-    fix: [(m) => (hint(m) || /(?:[,며고나]|지만|는데|은데|인데)\s*$/.test(prior(m)) || /불편|죄송|사과|양해|송구/.test(rest(m)) ? CUT : but(m)), (m) => (hint(m) ? but(m) : but(m) === "그런데" ? "하지만" : "그런데"), (m) => !hint(m) && CUT],
+    fix: [(m) => (tip(m) || /(?:[,며고나]|지만|는데|은데|인데)\s*$/.test(prior(m)) || /불편|죄송|사과|양해|송구/.test(rest(m)) ? CUT : but(m)), (m) => (tip(m) ? but(m) : but(m) === "그런데" ? "하지만" : "그런데"), (m) => !tip(m) && CUT],
     pair: "geureonde",
   },
   {
@@ -1181,9 +1203,15 @@ export const WORDS = [
   },
   {
     id: "budam", head: "부담 없는", kind: "꾸밈말", pen: "얼마?",
-    find: /부담(?:이|은|을)? (?:적|없|줄)[가-힣]*/,
+    find: /부담(?:이|은|을)? (?:적|없)[가-힣]*/,
     mean: "값이나 품을 숫자로 말하지 않고 마음의 무게로 말한다.",
     ask: "얼마인가, 몇 분 걸리나?",
+  },
+  {
+    id: "budam-jul", head: "부담을 줄이는", kind: "꾸밈말", pen: "얼마나?",
+    find: /부담(?:이|은|을)? 줄[가-힣]*/,
+    mean: "가벼워졌다고만 하고 무엇이 얼마나 줄었는지는 말하지 않는다.",
+    ask: "무엇이 얼마나 줄었나?",
   },
   {
     id: "silpae", head: "실패 없는", kind: "꾸밈말", pen: "후회는?",
@@ -1362,8 +1390,8 @@ export const WORDS = [
     id: "haeksim", head: "핵심", kind: "단골말",
     find: /(?<![가-힣])핵심(?:입니다|이에요|(?= (?!중|관계자|계열사|인물)[가-힣]))/,
     mean: "이것만 읽으라는 말. 그러면 나머지는 왜 썼나.",
-    // "핵심 인재"에서 핵심을 떼면 아무 인재나 된다.
-    fix: [(m) => m[0] === "핵심" && (/^(?:특징|정리|요약|포인트|비교|추천|팁|체크|키워드)/.test(nextWord(m)) ? CUT : "중요한")], or: "왜?", ask: "왜 그것이 먼저인가?",
+    // "핵심 인재"에서 핵심을 떼면 아무 인재나 된다. "핵심 부품만 바꾼다"의 핵심은 정해 둔 몇 가지라 "중요한"으로 바꾸면 가리키는 것이 달라진다.
+    fix: [(m) => m[0] === "핵심" && (/^(?:특징|정리|요약|포인트|비교|추천|팁|체크|키워드)/.test(nextWord(m)) ? CUT : { to: "중요한", only: "콕 집은 것이 아닐 때만" })], or: "왜?", ask: "왜 그것이 먼저인가?",
   },
   {
     id: "jangdanjeom", head: "장점", kind: "단골말",
@@ -1561,7 +1589,8 @@ export const WORDS = [
     id: "geulmeori", head: "- 글머리표", kind: "짜임",
     find: /^\s*[-*•▪◦‣✔✅☑] ?(?=[^\s-])/m, test: (m) => !isNotice(m.input) && piled(m),
     mean: "문장을 잇지 않고 쌓는다.",
-    fix: [{ to: CUT, label: "글머리표 떼기" }], form: true, all: "글머리표 모두 떼기",
+    // "- 정기 출사: 매주 수요일"처럼 이름표가 붙은 줄은 글머리표만 떼면 맨줄로 남는다. 목록으로 둘지 글로 이을지는 글쓴이가 정한다.
+    fix: [(m) => ({ to: CUT, label: "글머리표 떼기", ...(LABELED.test(m.input) && { only: "줄글로 이어 쓸 때만" }) })], form: true, all: "글머리표 모두 떼기",
   },
   {
     id: "vs", head: "가 vs 나", kind: "짜임",

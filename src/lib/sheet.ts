@@ -1,6 +1,6 @@
 // 교정지를 그리는 함수들. 첫 화면은 서버에서, 고친 뒤에는 브라우저에서 같은 함수로 그린다.
 
-import { accent, bundle, findAll, fixes, flatten, HUMAN, hangulRatio, inQuote, locate, rarity, reach, RUMORS, scan, scanHuman, sentenceAt, sureFix } from "../../engine/index.mjs";
+import { accent, bundle, findAll, fixes, flatten, HUMAN, hangulRatio, inQuote, locate, query, rarity, reach, RUMORS, scan, scanHuman, sentenceAt, sureFix } from "../../engine/index.mjs";
 import { LANDS } from "../../scripts/lib/models.mjs";
 import deskFile from "../../data/stats/desk.json";
 import { reach as usual } from "../../data/stats/validate.json";
@@ -91,9 +91,7 @@ function markOf(text: string, hit: Hit): Mark {
   const how = !sure ? "ask" : sure.kind === "바꾸기" ? "swap" : "cut";
   const count = hit.members?.length ?? 1;
   const quoted = inQuote(text, hit) as boolean;
-  const first = list[0]?.kind;
-  const asked = first === "문장 빼기" ? "꼭 할 말?" : hit.entry.or ?? (first === "빼기" ? "뺄까?" : "어떻게?");
-  const pen = quoted ? "남의 말?" : hit.entry.pen ?? (count > 1 ? `${count}곳 모두` : how === "swap" ? sure!.label : how === "cut" ? "" : asked);
+  const pen = quoted ? "남의 말?" : hit.entry.pen ?? (count > 1 ? `${count}곳 모두` : how === "swap" ? sure!.label : how === "cut" ? "" : (query(text, hit) as string));
   return { id: hit.id, key: keyOf(hit), from: hit.from, to: hit.to, parts: hit.parts, text: hit.text, entry: hit.entry, count, red: isRedWord(hit), quoted, fixes: list, how, pen };
 }
 const marksIn = (text: string) => hitsIn(text).map((hit) => markOf(text, hit));
@@ -216,6 +214,9 @@ export function tally(r: Reading): string {
 /** 고친 자리를 보는 법. 교정지 아래에 적는다. */
 export const trail = (spots: Spot[]) => (spots.length ? `<span class="text-pen">빨간 글씨</span>는 고친 자리다. 누르면 앞 글을 보고 그 자리만 되돌린다.` : "");
 
+/** 줄이 적은 글을 막 붙였을 때, 이 사전이 못 잡는 글을 밝힌다. */
+export const limits = (r: Reading) => (!r.trouble && r.words >= SHORT && !r.kept && (!r.red || r.rare >= 100) ? "추천하는 답으로 만든 사전이라 보고서나 논문 투는 거의 못 잡는다." : "");
+
 /** AI 말투로 소문났지만 사람이 더 쓰는 말이 글에 있으면, 왜 긋지 않았는지 적는다. */
 export function spared(r: Reading, most = 3): string {
   if (r.trouble) return "";
@@ -258,7 +259,7 @@ export function whereabouts(r: Reading, first: Outset = r): string {
 }
 
 /** 줄이 적은 글에 붙이는 말 */
-const BLIND = "사람이 썼다는 뜻은 아니다. 추천하는 답으로 만든 사전이라 보고서나 논문 투는 거의 못 잡는다.";
+const BLIND = "사람이 썼다는 뜻은 아니다.";
 
 export function rareness(r: Reading): string {
   if (r.trouble || (!r.red && !r.kept)) return "";
@@ -405,7 +406,7 @@ export function finished(r: Reading, start: Outset, { changed = false, noted = f
       ? `사전에 있는 AI 말투가 하나도 나오지 않았다. ${BLIND}`
       : r.kept
         ? `${mended ? `${mended}곳을 고치고 ${r.kept}곳은 그대로 두었다` : `빨간 줄 ${r.kept}곳을 고치지 않았다`}.${sails ? ` 뭍까지 ${r.ri}리 남은 자리다.` : ""} 내가 늘 쓰는 말이어서 두었으면 그걸로 됐다.`
-        : `빨간 줄 ${start.red}곳을 ${sails ? `지우고 ${start.ri ? `${start.ri}리를 건너 ` : ""}뭍에 닿았다` : "지웠다"}. 사전에 있는 말은 다 봤다.`;
+        : `빨간 줄 ${start.red}곳을 ${sails ? `지우고 ${start.ri ? `${start.ri}리를 건너 ` : ""}뭍에 닿았다` : "지웠다"}. 사전에 있는 말은 다 봤다. 사전에 없는 상투어는 남아 있을 수 있다.`;
   const heads = r.saram.slice(0, 6).map((s) => `<span class="whitespace-nowrap">‘${esc(s.head)}’</span>`).join(", ");
   const own = r.saram.length
     ? `사람이 AI보다 훨씬 자주 쓰는 말이 ${r.saram.length}가지 들었다(${heads}${r.saram.length > 6 ? " …" : ""}).`

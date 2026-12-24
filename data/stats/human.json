@@ -6,7 +6,7 @@
  "curve": [
   [
    0,
-   750
+   750.2
   ],
   [
    0.5,
@@ -14,7 +14,7 @@
   ],
   [
    1,
-   341.7
+   342
   ],
   [
    1.5,
@@ -22,7 +22,7 @@
   ],
   [
    2,
-   121
+   121.1
   ],
   [
    2.5,
@@ -38,7 +38,7 @@
   ],
   [
    4,
-   13.8
+   13.9
   ],
   [
    5,
@@ -267,15 +267,15 @@
    "advicePer10k": 0.074
   },
   "ilpum": {
-   "share": 0.15,
-   "adviceShare": 0.14,
-   "per10k": 0.076,
-   "advicePer10k": 0.068
+   "share": 0.18,
+   "adviceShare": 0.18,
+   "per10k": 0.087,
+   "advicePer10k": 0.081
   },
   "jegyeok": {
-   "share": 0.23,
+   "share": 0.25,
    "adviceShare": 0.5,
-   "per10k": 0.114,
+   "per10k": 0.122,
    "advicePer10k": 0.223
   },
   "modu-jabeun": {
@@ -357,10 +357,16 @@
    "advicePer10k": 0.859
   },
   "jeulgil-su": {
-   "share": 1.84,
-   "adviceShare": 3.31,
-   "per10k": 0.995,
-   "advicePer10k": 1.698
+   "share": 2.28,
+   "adviceShare": 3.87,
+   "per10k": 1.232,
+   "advicePer10k": 1.982
+  },
+  "joeun-seontaek": {
+   "share": 0.07,
+   "adviceShare": 0.26,
+   "per10k": 0.034,
+   "advicePer10k": 0.115
   },
   "geoyeyo": {
    "share": 0.01,
@@ -417,10 +423,10 @@
    "advicePer10k": 0.203
   },
   "wonhasineun": {
-   "share": 0.53,
-   "adviceShare": 1.08,
-   "per10k": 0.279,
-   "advicePer10k": 0.555
+   "share": 0.5,
+   "adviceShare": 1.04,
+   "per10k": 0.257,
+   "advicePer10k": 0.494
   },
   "doemutgi": {
    "share": 0.35,
@@ -825,10 +831,16 @@
    "advicePer10k": 0.967
   },
   "budam": {
-   "share": 0.62,
-   "adviceShare": 1.06,
-   "per10k": 0.302,
-   "advicePer10k": 0.467
+   "share": 0.4,
+   "adviceShare": 0.8,
+   "per10k": 0.191,
+   "advicePer10k": 0.352
+  },
+  "budam-jul": {
+   "share": 0.23,
+   "adviceShare": 0.27,
+   "per10k": 0.111,
+   "advicePer10k": 0.115
   },
   "silpae": {
    "share": 0.06,
@@ -1424,12 +1436,6 @@
    "per10k": 0.163,
    "advicePer10k": 0.169
   },
-  "sogae-haryeo": {
-   "share": 0.15,
-   "adviceShare": 0.22,
-   "per10k": 0.067,
-   "advicePer10k": 0.101
-  },
   "jeulgeoun": {
    "share": 3.36,
    "adviceShare": 5.99,
@@ -1576,7 +1582,7 @@
   "manhaeyo": 0.018,
   "gi-joeun": 1.305,
   "dallajil": 0.131,
-  "isseul-su": 0.654,
+  "isseul-su": 0.653,
   "dallajimnida": 0.042,
   "chucheon": 0.291,
   "chucheon-deurim": 0.058,
@@ -1591,7 +1597,7 @@
   "jeokhap": 0.563,
   "yuri": 0.026,
   "anjeon": 0.042,
-  "munan": 0.114,
+  "munan": 0.113,
   "nopseumnida": 0.154,
   "jarang": 0.205,
   "yumyeong": 0.509,
@@ -1602,8 +1608,8 @@
   "jonjae": 0.975,
   "jinhaeng": 0.513,
   "pilsu": 0.038,
-  "ilpum": 0.076,
-  "jegyeok": 0.113,
+  "ilpum": 0.087,
+  "jegyeok": 0.121,
   "modu-jabeun": 0.071,
   "daneun-jeomi": 0.019,
   "nanuim": 0.066,
@@ -1617,7 +1623,8 @@
   "sarang": 0.447,
   "jal-matneun": 0.106,
   "gosimnida": 0.474,
-  "jeulgil-su": 0.993,
+  "jeulgil-su": 1.23,
+  "joeun-seontaek": 0.034,
   "geoyeyo": 0.004,
   "geotdo-bangbeop": 0.02,
   "ingi": 0.074,
@@ -1627,7 +1634,7 @@
   "jophyeo": 0.003,
   "deurilgeyo": 0.01,
   "jeongnihae-deurim": 0.106,
-  "wonhasineun": 0.267,
+  "wonhasineun": 0.244,
   "doemutgi": 0.187,
   "daman": 2.238,
   "hanaman": 0.003,
@@ -1662,8 +1669,8 @@
   "yereul": 0.632,
   "daepyojeogin": 1.188,
   "apdojeok": 0.338,
-  "wanbyeok": 1.008,
-  "choego": 2.5,
+  "wanbyeok": 1.007,
+  "choego": 2.496,
   "dansunhi": 0.654,
   "yuyong": 0.503,
   "choejeok": 0.179,
@@ -1695,14 +1702,15 @@
   "jikgwan": 0.074,
   "geomjeung": 0.158,
   "kkalkkeum": 0.503,
-  "budam": 0.301,
+  "budam": 0.19,
+  "budam-jul": 0.111,
   "silpae": 0.028,
   "guchejeok": 0.785,
   "gipi-inneun": 0.254,
   "tantan": 0.253,
   "ganglyeok": 1.138,
   "seryeon": 0.741,
-  "hamnijeok": 0.568,
+  "hamnijeok": 0.566,
   "chegyejeok": 2.079,
   "pokneopge": 0.46,
   "gabyeopge": 0.046,
@@ -1711,7 +1719,7 @@
   "gajang": 5.312,
   "jaju": 0.17,
   "juyo": 3.18,
-  "maryeok": 0.335,
+  "maryeok": 0.334,
   "goryeo": 1.74,
   "pyeonhage": 0.355,
   "kkomkkom": 0.428,

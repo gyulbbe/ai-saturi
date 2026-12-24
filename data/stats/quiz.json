@@ -315,18 +315,6 @@
   },
   {
    "land": "gemini",
-   "text": "특징: 압도적인 동영상 촬영 성능과 강력한 생태계, 뛰어난 중고 방어율을 원한다면 최고의 선택입니다.",
-   "slug": "smartphones-available-today-ko",
-   "question": "현재 가장 좋은 스마트폰은?",
-   "tell": "teukjing",
-   "others": [
-    "chatgpt",
-    "claude",
-    "naver-tab"
-   ]
-  },
-  {
-   "land": "gemini",
    "text": "특징: 전 세계적으로 가장 유명한 웹 빌더 중 하나로, AI 성능이 매우 안정적입니다.",
    "slug": "ecommerce-sitebuilders-best-general-2",
    "question": "AI로 홈페이지 만들어 주는 서비스 뭐가 있어?",
@@ -371,6 +359,18 @@
     "chatgpt",
     "naver-tab",
     "claude"
+   ]
+  },
+  {
+   "land": "gemini",
+   "text": "특징: 압도적인 동영상 촬영 성능과 강력한 생태계, 뛰어난 중고 방어율을 원한다면 최고의 선택입니다.",
+   "slug": "smartphones-available-today-ko",
+   "question": "현재 가장 좋은 스마트폰은?",
+   "tell": "teukjing",
+   "others": [
+    "naver-tab",
+    "claude",
+    "chatgpt"
    ]
   },
   {

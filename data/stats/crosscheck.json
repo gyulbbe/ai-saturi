@@ -8,7 +8,7 @@
    "to": "2026-09-27",
    "same": false,
    "ri": 184,
-   "ends": 306
+   "ends": 307
   },
   {
    "land": "chatgpt",
@@ -16,7 +16,7 @@
    "to": "2026-09-27",
    "same": false,
    "ri": 179,
-   "ends": 300
+   "ends": 304
   },
   {
    "land": "chatgpt",
@@ -24,31 +24,31 @@
    "to": "2026-10-25",
    "same": false,
    "ri": 156,
-   "ends": 284
+   "ends": 287
   },
   {
    "land": "claude",
    "from": "2026-09-27",
    "to": "2026-10-25",
    "same": false,
-   "ri": 156,
-   "ends": 244
+   "ri": 154,
+   "ends": 245
   },
   {
    "land": "naver-tab",
    "from": "2026-11-29",
    "to": "2026-12-20",
    "same": true,
-   "ri": 130,
-   "ends": 217
+   "ri": 127,
+   "ends": 213
   },
   {
    "land": "google",
    "from": "2026-10-25",
    "to": "2026-11-29",
    "same": true,
-   "ri": 149,
-   "ends": 193
+   "ri": 151,
+   "ends": 194
   },
   {
    "land": "gemini",
@@ -64,31 +64,31 @@
    "to": "2026-07-26",
    "same": true,
    "ri": 63,
-   "ends": 176
+   "ends": 177
   },
   {
    "land": "chatgpt",
    "from": "2026-05-17",
    "to": "2026-07-26",
    "same": true,
-   "ri": 55,
+   "ri": 63,
    "ends": 171
-  },
-  {
-   "land": "chatgpt",
-   "from": "2026-11-29",
-   "to": "2026-12-20",
-   "same": true,
-   "ri": 21,
-   "ends": 165
   },
   {
    "land": "google",
    "from": "2026-11-29",
    "to": "2026-12-20",
    "same": true,
-   "ri": 71,
-   "ends": 158
+   "ri": 82,
+   "ends": 166
+  },
+  {
+   "land": "chatgpt",
+   "from": "2026-11-29",
+   "to": "2026-12-20",
+   "same": true,
+   "ri": 30,
+   "ends": 159
   },
   {
    "land": "chatgpt",
@@ -104,23 +104,23 @@
    "to": "2026-11-29",
    "same": true,
    "ri": 35,
-   "ends": 137
+   "ends": 140
   },
   {
    "land": "naver-brief",
    "from": "2026-11-29",
    "to": "2026-12-20",
    "same": true,
-   "ri": 33,
-   "ends": 129
+   "ri": 34,
+   "ends": 124
   },
   {
    "land": "claude",
    "from": "2026-10-25",
    "to": "2026-11-29",
    "same": true,
-   "ri": 30,
-   "ends": 121
+   "ri": 33,
+   "ends": 123
   },
   {
    "land": "gemini",
@@ -139,14 +139,6 @@
    "ends": 113
   },
   {
-   "land": "claude",
-   "from": "2026-11-29",
-   "to": "2026-12-20",
-   "same": true,
-   "ri": 26,
-   "ends": 108
-  },
-  {
    "land": "naver-tab",
    "from": "2026-10-25",
    "to": "2026-11-29",
@@ -155,12 +147,20 @@
    "ends": 99
   },
   {
+   "land": "claude",
+   "from": "2026-11-29",
+   "to": "2026-12-20",
+   "same": true,
+   "ri": 27,
+   "ends": 90
+  },
+  {
    "land": "gemini",
    "from": "2026-09-27",
    "to": "2026-10-25",
    "same": false,
    "ri": 39,
-   "ends": 75
+   "ends": 74
   },
   {
    "land": "gemini",
@@ -168,7 +168,7 @@
    "to": "2026-12-20",
    "same": true,
    "ri": 0,
-   "ends": 46
+   "ends": 31
   }
  ]
 }
