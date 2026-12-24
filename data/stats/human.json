@@ -1,0 +1,1236 @@
+{
+ "source": "mC4 한국어판(ODC-BY). 2013~2020년 한국 누리집 글",
+ "pieces": 43292,
+ "advicePieces": 6229,
+ "words": 9530756,
+ "curve": [
+  [
+   0,
+   803.2
+  ],
+  [
+   0.5,
+   630.3
+  ],
+  [
+   1,
+   437.8
+  ],
+  [
+   1.5,
+   296.2
+  ],
+  [
+   2,
+   195.4
+  ],
+  [
+   2.5,
+   126.5
+  ],
+  [
+   3,
+   85.1
+  ],
+  [
+   3.5,
+   58.2
+  ],
+  [
+   4,
+   40.5
+  ],
+  [
+   5,
+   21
+  ],
+  [
+   6,
+   10.8
+  ],
+  [
+   7,
+   6.4
+  ],
+  [
+   8,
+   3.6
+  ],
+  [
+   10,
+   1.5
+  ],
+  [
+   12,
+   0.8
+  ],
+  [
+   15,
+   0.4
+  ],
+  [
+   20,
+   0.1
+  ]
+ ],
+ "entries": {
+  "jungyo": {
+   "share": 1.2,
+   "adviceShare": 1.22,
+   "per10k": 0.605,
+   "advicePer10k": 0.555
+  },
+  "jossumnida": {
+   "share": 1.64,
+   "adviceShare": 2.17,
+   "per10k": 0.967,
+   "advicePer10k": 1.204
+  },
+  "pyeoni": {
+   "share": 0.1,
+   "adviceShare": 0.16,
+   "per10k": 0.05,
+   "advicePer10k": 0.074
+  },
+  "manhaeyo": {
+   "share": 0.48,
+   "adviceShare": 0.53,
+   "per10k": 0.222,
+   "advicePer10k": 0.237
+  },
+  "gi-joeun": {
+   "share": 2.42,
+   "adviceShare": 3.34,
+   "per10k": 1.313,
+   "advicePer10k": 1.698
+  },
+  "dallajil": {
+   "share": 1.19,
+   "adviceShare": 2.94,
+   "per10k": 0.651,
+   "advicePer10k": 1.407
+  },
+  "isseul-su": {
+   "share": 1.28,
+   "adviceShare": 1.72,
+   "per10k": 0.724,
+   "advicePer10k": 0.913
+  },
+  "dallajimnida": {
+   "share": 0.13,
+   "adviceShare": 0.19,
+   "per10k": 0.063,
+   "advicePer10k": 0.081
+  },
+  "chucheon": {
+   "share": 0.89,
+   "adviceShare": 2.84,
+   "per10k": 0.488,
+   "advicePer10k": 1.603
+  },
+  "chucheon-deurim": {
+   "share": 0.12,
+   "adviceShare": 0.43,
+   "per10k": 0.058,
+   "advicePer10k": 0.216
+  },
+  "kkophimnida": {
+   "share": 0.48,
+   "adviceShare": 0.64,
+   "per10k": 0.235,
+   "advicePer10k": 0.298
+  },
+  "eongeup": {
+   "share": 1.04,
+   "adviceShare": 1.14,
+   "per10k": 0.519,
+   "advicePer10k": 0.548
+  },
+  "pyeongga": {
+   "share": 0.93,
+   "adviceShare": 1.08,
+   "per10k": 0.447,
+   "advicePer10k": 0.507
+  },
+  "manseumnida": {
+   "share": 1.44,
+   "adviceShare": 1.38,
+   "per10k": 0.744,
+   "advicePer10k": 0.697
+  },
+  "piryo": {
+   "share": 3.89,
+   "adviceShare": 3.52,
+   "per10k": 2.018,
+   "advicePer10k": 1.671
+  },
+  "doum": {
+   "share": 1.47,
+   "adviceShare": 1.51,
+   "per10k": 0.791,
+   "advicePer10k": 0.683
+  },
+  "eoullim": {
+   "share": 0.79,
+   "adviceShare": 0.77,
+   "per10k": 0.406,
+   "advicePer10k": 0.406
+  },
+  "teukjing-imnida": {
+   "share": 0.64,
+   "adviceShare": 1.35,
+   "per10k": 0.303,
+   "advicePer10k": 0.602
+  },
+  "jeokhap": {
+   "share": 1.33,
+   "adviceShare": 2.63,
+   "per10k": 0.685,
+   "advicePer10k": 1.245
+  },
+  "yuri": {
+   "share": 0.27,
+   "adviceShare": 0.47,
+   "per10k": 0.136,
+   "advicePer10k": 0.237
+  },
+  "anjeon": {
+   "share": 0.28,
+   "adviceShare": 0.31,
+   "per10k": 0.135,
+   "advicePer10k": 0.156
+  },
+  "munan": {
+   "share": 0.23,
+   "adviceShare": 0.43,
+   "per10k": 0.123,
+   "advicePer10k": 0.25
+  },
+  "nopseumnida": {
+   "share": 0.53,
+   "adviceShare": 1.36,
+   "per10k": 0.256,
+   "advicePer10k": 0.629
+  },
+  "jarang": {
+   "share": 1.18,
+   "adviceShare": 1.83,
+   "per10k": 0.588,
+   "advicePer10k": 0.852
+  },
+  "yumyeong": {
+   "share": 1.3,
+   "adviceShare": 1.83,
+   "per10k": 0.643,
+   "advicePer10k": 0.879
+  },
+  "jegong": {
+   "share": 5.07,
+   "adviceShare": 10.37,
+   "per10k": 2.971,
+   "advicePer10k": 5.96
+  },
+  "boyeojumnida": {
+   "share": 3.15,
+   "adviceShare": 2.68,
+   "per10k": 1.632,
+   "advicePer10k": 1.292
+  },
+  "dotboim": {
+   "share": 0.66,
+   "adviceShare": 0.82,
+   "per10k": 0.335,
+   "advicePer10k": 0.413
+  },
+  "pyeonimnida": {
+   "share": 1.47,
+   "adviceShare": 2.38,
+   "per10k": 0.764,
+   "advicePer10k": 1.225
+  },
+  "hana-imnida": {
+   "share": 1.07,
+   "adviceShare": 1.28,
+   "per10k": 0.518,
+   "advicePer10k": 0.602
+  },
+  "hwakin-haseyo": {
+   "share": 0.43,
+   "adviceShare": 1.11,
+   "per10k": 0.214,
+   "advicePer10k": 0.494
+  },
+  "boseyo": {
+   "share": 0.62,
+   "adviceShare": 1.78,
+   "per10k": 0.381,
+   "advicePer10k": 1.218
+  },
+  "gwon": {
+   "share": 0.18,
+   "adviceShare": 0.39,
+   "per10k": 0.092,
+   "advicePer10k": 0.169
+  },
+  "sarang": {
+   "share": 2.7,
+   "adviceShare": 4.72,
+   "per10k": 1.389,
+   "advicePer10k": 2.348
+  },
+  "jal-matneun": {
+   "share": 0.22,
+   "adviceShare": 0.35,
+   "per10k": 0.106,
+   "advicePer10k": 0.149
+  },
+  "gosimnida": {
+   "share": 0.91,
+   "adviceShare": 1.61,
+   "per10k": 0.504,
+   "advicePer10k": 0.879
+  },
+  "jeulgil-su": {
+   "share": 2.51,
+   "adviceShare": 4.09,
+   "per10k": 1.368,
+   "advicePer10k": 2.118
+  },
+  "geoyeyo": {
+   "share": 0.43,
+   "adviceShare": 0.4,
+   "per10k": 0.234,
+   "advicePer10k": 0.183
+  },
+  "geotdo-bangbeop": {
+   "share": 0.11,
+   "adviceShare": 0.11,
+   "per10k": 0.051,
+   "advicePer10k": 0.054
+  },
+  "ingi": {
+   "share": 0.95,
+   "adviceShare": 2.71,
+   "per10k": 0.471,
+   "advicePer10k": 1.312
+  },
+  "danjeong": {
+   "share": 0.07,
+   "adviceShare": 0.03,
+   "per10k": 0.033,
+   "advicePer10k": 0.014
+  },
+  "chamgo-haseyo": {
+   "share": 0.31,
+   "adviceShare": 0.63,
+   "per10k": 0.158,
+   "advicePer10k": 0.271
+  },
+  "allyeojusimyeon": {
+   "share": 0.25,
+   "adviceShare": 0.53,
+   "per10k": 0.132,
+   "advicePer10k": 0.264
+  },
+  "jophyeo": {
+   "share": 0.01,
+   "adviceShare": 0,
+   "per10k": 0.003,
+   "advicePer10k": 0
+  },
+  "deurilgeyo": {
+   "share": 0.85,
+   "adviceShare": 1.57,
+   "per10k": 0.481,
+   "advicePer10k": 0.859
+  },
+  "jeongnihae-deurim": {
+   "share": 0.21,
+   "adviceShare": 0.39,
+   "per10k": 0.11,
+   "advicePer10k": 0.203
+  },
+  "wonhasineun": {
+   "share": 0.53,
+   "adviceShare": 1.08,
+   "per10k": 0.279,
+   "advicePer10k": 0.555
+  },
+  "doemutgi": {
+   "share": 0.35,
+   "adviceShare": 0.4,
+   "per10k": 0.187,
+   "advicePer10k": 0.196
+  },
+  "daman": {
+   "share": 4.18,
+   "adviceShare": 6.1,
+   "per10k": 2.238,
+   "advicePer10k": 3.579
+  },
+  "hanaman": {
+   "share": 0.01,
+   "adviceShare": 0,
+   "per10k": 0.003,
+   "advicePer10k": 0
+  },
+  "goreuramyeon": {
+   "share": 0.18,
+   "adviceShare": 0.16,
+   "per10k": 0.087,
+   "advicePer10k": 0.074
+  },
+  "jeongnihamyeon": {
+   "share": 1.47,
+   "adviceShare": 1.12,
+   "per10k": 0.713,
+   "advicePer10k": 0.528
+  },
+  "daeumgwa": {
+   "share": 2.6,
+   "adviceShare": 5.44,
+   "per10k": 1.412,
+   "advicePer10k": 3.011
+  },
+  "arae": {
+   "share": 0.82,
+   "adviceShare": 1.09,
+   "per10k": 0.406,
+   "advicePer10k": 0.521
+  },
+  "chamgoro": {
+   "share": 0.7,
+   "adviceShare": 1.11,
+   "per10k": 0.343,
+   "advicePer10k": 0.514
+  },
+  "choesin": {
+   "share": 0.11,
+   "adviceShare": 0.27,
+   "per10k": 0.059,
+   "advicePer10k": 0.115
+  },
+  "gongsik": {
+   "share": 0.27,
+   "adviceShare": 0.56,
+   "per10k": 0.147,
+   "advicePer10k": 0.338
+  },
+  "jeongdap": {
+   "share": 0.09,
+   "adviceShare": 0.03,
+   "per10k": 0.044,
+   "advicePer10k": 0.02
+  },
+  "gijuneuro": {
+   "share": 2.08,
+   "adviceShare": 3.07,
+   "per10k": 1.1,
+   "advicePer10k": 1.488
+  },
+  "e-ttara": {
+   "share": 13.2,
+   "adviceShare": 18.22,
+   "per10k": 7.766,
+   "advicePer10k": 10.757
+  },
+  "sieneun": {
+   "share": 1.41,
+   "adviceShare": 5.51,
+   "per10k": 0.836,
+   "advicePer10k": 3.288
+  },
+  "sipeul-ttae": {
+   "share": 1.02,
+   "adviceShare": 1.35,
+   "per10k": 0.524,
+   "advicePer10k": 0.656
+  },
+  "bunkke": {
+   "share": 0.88,
+   "adviceShare": 1.62,
+   "per10k": 0.443,
+   "advicePer10k": 0.764
+  },
+  "bunkke-chucheon": {
+   "share": 0.06,
+   "adviceShare": 0.26,
+   "per10k": 0.03,
+   "advicePer10k": 0.115
+  },
+  "buteo": {
+   "share": 1.46,
+   "adviceShare": 1,
+   "per10k": 0.701,
+   "advicePer10k": 0.44
+  },
+  "useon": {
+   "share": 0.79,
+   "adviceShare": 0.8,
+   "per10k": 0.393,
+   "advicePer10k": 0.365
+  },
+  "deungi": {
+   "share": 1.39,
+   "adviceShare": 5.96,
+   "per10k": 0.952,
+   "advicePer10k": 4.134
+  },
+  "ppunman": {
+   "share": 7.43,
+   "adviceShare": 7.63,
+   "per10k": 3.766,
+   "advicePer10k": 3.714
+  },
+  "neomeo": {
+   "share": 0.17,
+   "adviceShare": 0.16,
+   "per10k": 0.08,
+   "advicePer10k": 0.068
+  },
+  "e-matchwo": {
+   "share": 2.6,
+   "adviceShare": 3.29,
+   "per10k": 1.283,
+   "advicePer10k": 1.482
+  },
+  "yereul": {
+   "share": 1.8,
+   "adviceShare": 1.59,
+   "per10k": 0.91,
+   "advicePer10k": 0.737
+  },
+  "daepyojeogin": {
+   "share": 2.37,
+   "adviceShare": 2.86,
+   "per10k": 1.189,
+   "advicePer10k": 1.333
+  },
+  "apdojeok": {
+   "share": 0.71,
+   "adviceShare": 0.82,
+   "per10k": 0.353,
+   "advicePer10k": 0.365
+  },
+  "wanbyeok": {
+   "share": 1.94,
+   "adviceShare": 2.42,
+   "per10k": 1.045,
+   "advicePer10k": 1.211
+  },
+  "choego": {
+   "share": 4.67,
+   "adviceShare": 6.34,
+   "per10k": 2.857,
+   "advicePer10k": 3.586
+  },
+  "maeu": {
+   "share": 5.97,
+   "adviceShare": 6.26,
+   "per10k": 3.413,
+   "advicePer10k": 3.471
+  },
+  "dayanghan": {
+   "share": 14.24,
+   "adviceShare": 19.31,
+   "per10k": 8.796,
+   "advicePer10k": 11.305
+  },
+  "ttak-matneun": {
+   "share": 0.25,
+   "adviceShare": 0.37,
+   "per10k": 0.123,
+   "advicePer10k": 0.169
+  },
+  "teugyu": {
+   "share": 1.05,
+   "adviceShare": 1.14,
+   "per10k": 0.518,
+   "advicePer10k": 0.528
+  },
+  "ttwieonan": {
+   "share": 3.77,
+   "adviceShare": 5.07,
+   "per10k": 1.995,
+   "advicePer10k": 2.584
+  },
+  "teukjeong": {
+   "share": 2.47,
+   "adviceShare": 3.6,
+   "per10k": 1.384,
+   "advicePer10k": 2.009
+  },
+  "seonho": {
+   "share": 0.62,
+   "adviceShare": 1.41,
+   "per10k": 0.313,
+   "advicePer10k": 0.704
+  },
+  "jikgwan": {
+   "share": 0.15,
+   "adviceShare": 0.26,
+   "per10k": 0.074,
+   "advicePer10k": 0.108
+  },
+  "geomjeung": {
+   "share": 0.31,
+   "adviceShare": 0.88,
+   "per10k": 0.159,
+   "advicePer10k": 0.44
+  },
+  "kkalkkeum": {
+   "share": 0.93,
+   "adviceShare": 1.88,
+   "per10k": 0.503,
+   "advicePer10k": 0.967
+  },
+  "budam": {
+   "share": 1.16,
+   "adviceShare": 2.47,
+   "per10k": 0.598,
+   "advicePer10k": 1.231
+  },
+  "silpae": {
+   "share": 0.06,
+   "adviceShare": 0.13,
+   "per10k": 0.028,
+   "advicePer10k": 0.061
+  },
+  "guchejeok": {
+   "share": 2.45,
+   "adviceShare": 1.64,
+   "per10k": 1.3,
+   "advicePer10k": 0.846
+  },
+  "gipi-inneun": {
+   "share": 0.66,
+   "adviceShare": 0.47,
+   "per10k": 0.321,
+   "advicePer10k": 0.203
+  },
+  "tantan": {
+   "share": 1.05,
+   "adviceShare": 1.16,
+   "per10k": 0.529,
+   "advicePer10k": 0.616
+  },
+  "ganglyeok": {
+   "share": 2.2,
+   "adviceShare": 1.91,
+   "per10k": 1.143,
+   "advicePer10k": 0.92
+  },
+  "seryeon": {
+   "share": 1.3,
+   "adviceShare": 2.84,
+   "per10k": 0.742,
+   "advicePer10k": 1.583
+  },
+  "hamnijeok": {
+   "share": 1.14,
+   "adviceShare": 2.68,
+   "per10k": 0.582,
+   "advicePer10k": 1.319
+  },
+  "chegyejeok": {
+   "share": 8.58,
+   "adviceShare": 9.91,
+   "per10k": 4.767,
+   "advicePer10k": 5.148
+  },
+  "pokneopge": {
+   "share": 1.41,
+   "adviceShare": 1.27,
+   "per10k": 0.763,
+   "advicePer10k": 0.683
+  },
+  "gabyeopge": {
+   "share": 0.72,
+   "adviceShare": 0.75,
+   "per10k": 0.367,
+   "advicePer10k": 0.345
+  },
+  "hannune": {
+   "share": 0.54,
+   "adviceShare": 0.74,
+   "per10k": 0.274,
+   "advicePer10k": 0.352
+  },
+  "jayeonseureopge": {
+   "share": 4.5,
+   "adviceShare": 5.94,
+   "per10k": 2.4,
+   "advicePer10k": 3.139
+  },
+  "gajang": {
+   "share": 9.77,
+   "adviceShare": 9.74,
+   "per10k": 5.457,
+   "advicePer10k": 5.27
+  },
+  "jaju": {
+   "share": 0.36,
+   "adviceShare": 0.51,
+   "per10k": 0.17,
+   "advicePer10k": 0.223
+  },
+  "juyo": {
+   "share": 5.62,
+   "adviceShare": 6,
+   "per10k": 3.19,
+   "advicePer10k": 3.207
+  },
+  "maryeok": {
+   "share": 0.76,
+   "adviceShare": 0.98,
+   "per10k": 0.379,
+   "advicePer10k": 0.433
+  },
+  "goryeo": {
+   "share": 3.34,
+   "adviceShare": 4.59,
+   "per10k": 1.752,
+   "advicePer10k": 2.293
+  },
+  "pyeonhage": {
+   "share": 0.86,
+   "adviceShare": 1.38,
+   "per10k": 0.457,
+   "advicePer10k": 0.643
+  },
+  "kkomkkom": {
+   "share": 0.87,
+   "adviceShare": 1.81,
+   "per10k": 0.429,
+   "advicePer10k": 0.839
+  },
+  "kwaejeok": {
+   "share": 0.5,
+   "adviceShare": 0.75,
+   "per10k": 0.269,
+   "advicePer10k": 0.413
+  },
+  "gaein": {
+   "share": 2.25,
+   "adviceShare": 2.47,
+   "per10k": 1.184,
+   "advicePer10k": 1.204
+  },
+  "teukjing": {
+   "share": 2.04,
+   "adviceShare": 3,
+   "per10k": 1.109,
+   "advicePer10k": 1.705
+  },
+  "tip": {
+   "share": 0.58,
+   "adviceShare": 0.8,
+   "per10k": 0.381,
+   "advicePer10k": 0.474
+  },
+  "goryeo-sahang": {
+   "share": 0.57,
+   "adviceShare": 1.14,
+   "per10k": 0.298,
+   "advicePer10k": 0.562
+  },
+  "gaseongbi": {
+   "share": 0.52,
+   "adviceShare": 2.23,
+   "per10k": 0.343,
+   "advicePer10k": 1.441
+  },
+  "yeobu": {
+   "share": 2.36,
+   "adviceShare": 2.52,
+   "per10k": 1.312,
+   "advicePer10k": 1.245
+  },
+  "haeksim": {
+   "share": 3.3,
+   "adviceShare": 3.11,
+   "per10k": 1.767,
+   "advicePer10k": 1.583
+  },
+  "jangdanjeom": {
+   "share": 0.04,
+   "adviceShare": 0.21,
+   "per10k": 0.063,
+   "advicePer10k": 0.359
+  },
+  "manjokdo": {
+   "share": 0.67,
+   "adviceShare": 1.41,
+   "per10k": 0.411,
+   "advicePer10k": 0.819
+  },
+  "chwihyang": {
+   "share": 0.65,
+   "adviceShare": 1.69,
+   "per10k": 0.351,
+   "advicePer10k": 0.839
+  },
+  "seontaekji": {
+   "share": 0.2,
+   "adviceShare": 0.37,
+   "per10k": 0.103,
+   "advicePer10k": 0.189
+  },
+  "hubo": {
+   "share": 0.67,
+   "adviceShare": 0.26,
+   "per10k": 0.401,
+   "advicePer10k": 0.189
+  },
+  "jinip": {
+   "share": 0.14,
+   "adviceShare": 0.22,
+   "per10k": 0.071,
+   "advicePer10k": 0.101
+  },
+  "hobulho": {
+   "share": 0.11,
+   "adviceShare": 0.24,
+   "per10k": 0.056,
+   "advicePer10k": 0.101
+  },
+  "moripgam": {
+   "share": 0.21,
+   "adviceShare": 0.24,
+   "per10k": 0.11,
+   "advicePer10k": 0.135
+  },
+  "wanseongdo": {
+   "share": 0.48,
+   "adviceShare": 0.48,
+   "per10k": 0.259,
+   "advicePer10k": 0.264
+  },
+  "chegam": {
+   "share": 0.71,
+   "adviceShare": 0.77,
+   "per10k": 0.409,
+   "advicePer10k": 0.392
+  },
+  "gamseong": {
+   "share": 0.9,
+   "adviceShare": 1,
+   "per10k": 0.532,
+   "advicePer10k": 0.595
+  },
+  "injido": {
+   "share": 0.86,
+   "adviceShare": 1.65,
+   "per10k": 0.431,
+   "advicePer10k": 0.859
+  },
+  "ibmunyong": {
+   "share": 0.39,
+   "adviceShare": 0.56,
+   "per10k": 0.238,
+   "advicePer10k": 0.304
+  },
+  "deilli": {
+   "share": 1.02,
+   "adviceShare": 1.36,
+   "per10k": 0.781,
+   "advicePer10k": 0.778
+  },
+  "byeol": {
+   "share": 1.18,
+   "adviceShare": 1.27,
+   "per10k": 0.64,
+   "advicePer10k": 0.656
+  },
+  "guide": {
+   "share": 1.49,
+   "adviceShare": 2.44,
+   "per10k": 1.01,
+   "advicePer10k": 1.644
+  },
+  "yesan": {
+   "share": 0.21,
+   "adviceShare": 0.37,
+   "per10k": 0.101,
+   "advicePer10k": 0.176
+  },
+  "gangjeom": {
+   "share": 0.46,
+   "adviceShare": 0.71,
+   "per10k": 0.242,
+   "advicePer10k": 0.304
+  },
+  "jeopgeunseong": {
+   "share": 0.55,
+   "adviceShare": 0.79,
+   "per10k": 0.298,
+   "advicePer10k": 0.419
+  },
+  "wiju": {
+   "share": 1.23,
+   "adviceShare": 1.61,
+   "per10k": 0.63,
+   "advicePer10k": 0.731
+  },
+  "bunwigi": {
+   "share": 2.49,
+   "adviceShare": 1.85,
+   "per10k": 1.322,
+   "advicePer10k": 0.947
+  },
+  "label": {
+   "share": 2.95,
+   "adviceShare": 3.13,
+   "per10k": 2.731,
+   "advicePer10k": 2.233
+  },
+  "gwalho-deung": {
+   "share": 9.98,
+   "adviceShare": 12.52,
+   "per10k": 7.01,
+   "advicePer10k": 7.929
+  },
+  "beonho": {
+   "share": 5.8,
+   "adviceShare": 8.93,
+   "per10k": 9.922,
+   "advicePer10k": 16.46
+  },
+  "geulmeori": {
+   "share": 5.3,
+   "adviceShare": 5.72,
+   "per10k": 6.749,
+   "advicePer10k": 6.217
+  },
+  "vs": {
+   "share": 1,
+   "adviceShare": 1.12,
+   "per10k": 0.683,
+   "advicePer10k": 0.947
+  },
+  "jul-pyo": {
+   "share": 0.12,
+   "adviceShare": 0.16,
+   "per10k": 0.306,
+   "advicePer10k": 0.332
+  },
+  "byeol-pyo": {
+   "share": 0.12,
+   "adviceShare": 0.31,
+   "per10k": 0.113,
+   "advicePer10k": 0.291
+  },
+  "saept": {
+   "share": 0.25,
+   "adviceShare": 0.26,
+   "per10k": 0.144,
+   "advicePer10k": 0.122
+  },
+  "geurim-geulja": {
+   "share": 0.03,
+   "adviceShare": 0.02,
+   "per10k": 0.018,
+   "advicePer10k": 0.007
+  },
+  "gaunjeom": {
+   "share": 24.25,
+   "adviceShare": 20.74,
+   "per10k": 26.575,
+   "advicePer10k": 21.406
+  },
+  "hwasalpyo": {
+   "share": 1.23,
+   "adviceShare": 1.64,
+   "per10k": 1.658,
+   "advicePer10k": 2.361
+  },
+  "geureonde": {
+   "share": 7.57,
+   "adviceShare": 3.87,
+   "per10k": 4.29,
+   "advicePer10k": 2.07
+  },
+  "neyo": {
+   "share": 6.22,
+   "adviceShare": 7.56,
+   "per10k": 5.651,
+   "advicePer10k": 6.346
+  },
+  "deorago": {
+   "share": 3.28,
+   "adviceShare": 3.15,
+   "per10k": 2.173,
+   "advicePer10k": 2.084
+  },
+  "deonde": {
+   "share": 0.8,
+   "adviceShare": 0.72,
+   "per10k": 0.419,
+   "advicePer10k": 0.386
+  },
+  "geot-gatda": {
+   "share": 10,
+   "adviceShare": 8.24,
+   "per10k": 6.829,
+   "advicePer10k": 5.622
+  },
+  "neunde": {
+   "share": 32.12,
+   "adviceShare": 27.92,
+   "per10k": 26.401,
+   "advicePer10k": 21.764
+  },
+  "hajiman": {
+   "share": 16.22,
+   "adviceShare": 13.13,
+   "per10k": 9.374,
+   "advicePer10k": 7.165
+  },
+  "geureona": {
+   "share": 10.86,
+   "adviceShare": 7.79,
+   "per10k": 6.074,
+   "advicePer10k": 4.154
+  },
+  "geureoni": {
+   "share": 1.66,
+   "adviceShare": 0.92,
+   "per10k": 0.868,
+   "advicePer10k": 0.44
+  },
+  "amuteun": {
+   "share": 1.51,
+   "adviceShare": 1.17,
+   "per10k": 0.767,
+   "advicePer10k": 0.555
+  },
+  "geodeunyo": {
+   "share": 2.36,
+   "adviceShare": 1.96,
+   "per10k": 1.439,
+   "advicePer10k": 1.062
+  },
+  "janayo": {
+   "share": 1.66,
+   "adviceShare": 0.93,
+   "per10k": 0.969,
+   "advicePer10k": 0.487
+  },
+  "soljikhi": {
+   "share": 0.79,
+   "adviceShare": 0.64,
+   "per10k": 0.398,
+   "advicePer10k": 0.298
+  },
+  "geulsse": {
+   "share": 2.29,
+   "adviceShare": 1.73,
+   "per10k": 1.191,
+   "advicePer10k": 0.92
+  },
+  "jinjja": {
+   "share": 8.42,
+   "adviceShare": 7,
+   "per10k": 5.508,
+   "advicePer10k": 4.81
+  },
+  "cham": {
+   "share": 2.5,
+   "adviceShare": 1.86,
+   "per10k": 1.371,
+   "advicePer10k": 0.954
+  },
+  "wonak": {
+   "share": 0.85,
+   "adviceShare": 0.96,
+   "per10k": 0.408,
+   "advicePer10k": 0.44
+  },
+  "geunyang": {
+   "share": 3.91,
+   "adviceShare": 3.16,
+   "per10k": 2.273,
+   "advicePer10k": 1.786
+  },
+  "gapjagi": {
+   "share": 2.72,
+   "adviceShare": 1.19,
+   "per10k": 1.405,
+   "advicePer10k": 0.534
+  },
+  "yeoksi": {
+   "share": 7.6,
+   "adviceShare": 7.45,
+   "per10k": 4.126,
+   "advicePer10k": 3.917
+  },
+  "daga": {
+   "share": 9.53,
+   "adviceShare": 6.81,
+   "per10k": 5.37,
+   "advicePer10k": 3.667
+  },
+  "malljul": {
+   "share": 34.14,
+   "adviceShare": 30.36,
+   "per10k": 63.95,
+   "advicePer10k": 55.07
+  },
+  "keukeu": {
+   "share": 5.43,
+   "adviceShare": 6.9,
+   "per10k": 6.893,
+   "advicePer10k": 7.963
+  },
+  "naneun": {
+   "share": 18.18,
+   "adviceShare": 11.8,
+   "per10k": 16.466,
+   "advicePer10k": 9.296
+  },
+  "geunal": {
+   "share": 4.5,
+   "adviceShare": 2.49,
+   "per10k": 2.498,
+   "advicePer10k": 1.238
+  },
+  "umul": {
+   "share": 74,
+   "adviceShare": 60.38,
+   "per10k": 154.253,
+   "advicePer10k": 105.249
+  },
+  "ttohan": {
+   "share": 16.18,
+   "adviceShare": 23.45,
+   "per10k": 9.525,
+   "advicePer10k": 14.945
+  },
+  "deouk": {
+   "share": 8,
+   "adviceShare": 8.25,
+   "per10k": 4.374,
+   "advicePer10k": 4.377
+  },
+  "mueotboda": {
+   "share": 2.51,
+   "adviceShare": 2.44,
+   "per10k": 1.203,
+   "advicePer10k": 1.123
+  },
+  "mullon": {
+   "share": 10.01,
+   "adviceShare": 11.03,
+   "per10k": 5.216,
+   "advicePer10k": 5.514
+  },
+  "ttaraseo": {
+   "share": 4.79,
+   "adviceShare": 5.49,
+   "per10k": 2.601,
+   "advicePer10k": 2.869
+  },
+  "icheoreom": {
+   "share": 1.84,
+   "adviceShare": 1.43,
+   "per10k": 0.871,
+   "advicePer10k": 0.643
+  },
+  "geosimnida": {
+   "share": 5.32,
+   "adviceShare": 5.3,
+   "per10k": 3.842,
+   "advicePer10k": 3.403
+  },
+  "yeoreobun": {
+   "share": 2.73,
+   "adviceShare": 1.89,
+   "per10k": 2.129,
+   "advicePer10k": 1.414
+  },
+  "kkeunimeopsi": {
+   "share": 11.64,
+   "adviceShare": 11.17,
+   "per10k": 6.7,
+   "advicePer10k": 5.778
+  },
+  "araboda": {
+   "share": 0.61,
+   "adviceShare": 1.17,
+   "per10k": 0.372,
+   "advicePer10k": 0.67
+  },
+  "jeulgeoun": {
+   "share": 3.36,
+   "adviceShare": 5.99,
+   "per10k": 2.212,
+   "advicePer10k": 3.843
+  },
+  "e-isseoseo": {
+   "share": 2.67,
+   "adviceShare": 4.03,
+   "per10k": 1.405,
+   "advicePer10k": 1.915
+  },
+  "roseo": {
+   "share": 15.74,
+   "adviceShare": 13.81,
+   "per10k": 10.018,
+   "advicePer10k": 8.423
+  },
+  "gyeongu": {
+   "share": 13.91,
+   "adviceShare": 21.01,
+   "per10k": 11.968,
+   "advicePer10k": 22.299
+  },
+  "gyeollonjeok": {
+   "share": 0.21,
+   "adviceShare": 0.18,
+   "per10k": 0.095,
+   "advicePer10k": 0.074
+  },
+  "su-itda": {
+   "share": 25.97,
+   "adviceShare": 41.44,
+   "per10k": 20.106,
+   "advicePer10k": 37.128
+  },
+  "tonghae": {
+   "share": 28.76,
+   "adviceShare": 31.14,
+   "per10k": 20.041,
+   "advicePer10k": 21.473
+  },
+  "teukhi": {
+   "share": 13.72,
+   "adviceShare": 14.91,
+   "per10k": 7.154,
+   "advicePer10k": 7.516
+  },
+  "hyeoksin": {
+   "share": 3.82,
+   "adviceShare": 4.01,
+   "per10k": 3.384,
+   "advicePer10k": 3.092
+  },
+  "haejumnida": {
+   "share": 4.36,
+   "adviceShare": 5.51,
+   "per10k": 2.374,
+   "advicePer10k": 2.977
+  },
+  "mit": {
+   "share": 27.71,
+   "adviceShare": 43.44,
+   "per10k": 30.203,
+   "advicePer10k": 56.653
+  },
+  "neukkim": {
+   "share": 16.63,
+   "adviceShare": 21.8,
+   "per10k": 22.521,
+   "advicePer10k": 27.237
+  }
+ }
+}

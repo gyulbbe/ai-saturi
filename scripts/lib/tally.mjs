@@ -1,0 +1,115 @@
+// 표제어마다 몇 편에 나왔는지, 1만 어절에 몇 번 나왔는지 센다. 일꾼 스레드로 나눠 돌린다.
+
+import { availableParallelism } from "node:os";
+import { fileURLToPath } from "node:url";
+import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
+import { HUMAN, RUMORS, WORDS } from "../../engine/lexicon.mjs";
+import { countWords } from "../../engine/normalize.mjs";
+import { findAll, scan } from "../../engine/proofread.mjs";
+import { plain, readAnswers, readHuman } from "./corpus.mjs";
+
+export const ENTRIES = [...WORDS, ...HUMAN, ...RUMORS];
+const STRUCTURE = new Set(["짜임", "기호"]);
+
+/** 사람 글에서 다섯 어절이 안 되는 줄을 뺐으므로, 배수를 견줄 때는 AI 글에서도 똑같이 뺀다. */
+const longLines = (text) => text.split("\n").filter((line) => countWords(line) >= 5).join("\n");
+const unbold = (text) => text.replace(/\*\*|__|`/g, "").replace(/^\s*#{1,6}\s*/gm, "");
+
+function tallyDoc(bucket, views, words) {
+  bucket.docs++;
+  bucket.words += words;
+  ENTRIES.forEach((entry, i) => {
+    const source = entry.markup ? views.raw : STRUCTURE.has(entry.kind) ? views.lined : views.text;
+    const hits = findAll(entry, source).length;
+    if (!hits) return;
+    bucket.df[i]++;
+    bucket.tf[i] += hits;
+  });
+}
+/** 이 글에 그어질 자리의 표제어들. 빨간 줄만 셀지는 부르는 쪽에서 정한다. */
+const idsIn = (text) => scan(text).map((hit) => hit.id);
+const empty = () => ({ docs: 0, words: 0, df: new Array(ENTRIES.length).fill(0), tf: new Array(ENTRIES.length).fill(0) });
+
+async function work({ job, week, shard, part, parts, slugs }) {
+  const out = {};
+  const marks = {};
+  if (job === "ai") {
+    const only = slugs && new Set(slugs);
+    const answers = (await readAnswers(week)).filter((doc) => !only || only.has(doc.slug));
+    answers.forEach((doc, i) => {
+      if (i % parts !== part) return;
+      const full = (out[doc.model] ??= { full: empty(), fair: empty() });
+      tallyDoc(full.full, { raw: doc.marked, lined: unbold(doc.marked), text: doc.text }, doc.words);
+      const fairLined = longLines(unbold(doc.marked));
+      const fair = plain(fairLined);
+      tallyDoc(full.fair, { raw: longLines(doc.marked), lined: fairLined, text: fair }, countWords(fair));
+      (marks[doc.model] ??= []).push([idsIn(fair), countWords(fair)]);
+    });
+  } else {
+    let i = 0;
+    for await (const piece of readHuman({ only: shard })) {
+      if (i++ % parts !== part) continue;
+      const views = { raw: piece.text, lined: piece.text, text: piece.text };
+      tallyDoc((out.all ??= empty()), views, piece.words);
+      if (piece.advice) tallyDoc((out.advice ??= empty()), views, piece.words);
+      (marks[piece.advice ? "advice" : "other"] ??= []).push([idsIn(piece.text), piece.words]);
+    }
+  }
+  return { out, marks };
+}
+
+if (!isMainThread) parentPort.postMessage(await work(workerData));
+
+const add = (a, b) => {
+  a.docs += b.docs;
+  a.words += b.words;
+  b.df.forEach((n, i) => (a.df[i] += n));
+  b.tf.forEach((n, i) => (a.tf[i] += n));
+};
+
+async function run(jobs) {
+  const results = [];
+  const queue = [...jobs];
+  const lanes = Math.max(2, Math.min(10, availableParallelism() - 4));
+  await Promise.all(
+    Array.from({ length: Math.min(lanes, jobs.length) }, async () => {
+      while (queue.length) {
+        const data = queue.shift();
+        results.push(
+          await new Promise((resolve, reject) => {
+            const worker = new Worker(fileURLToPath(import.meta.url), { workerData: data });
+            worker.once("message", resolve).once("error", reject);
+          }),
+        );
+      }
+    }),
+  );
+  return results;
+}
+
+/** slugs 를 주면 그 질문들만 센다. */
+export async function tallyWeek(week, parts = 4, slugs = null) {
+  const total = {};
+  const marks = {};
+  for (const { out, marks: m } of await run(Array.from({ length: parts }, (_, part) => ({ job: "ai", week, part, parts, slugs })))) {
+    for (const [model, { full, fair }] of Object.entries(out)) {
+      total[model] ??= { full: empty(), fair: empty() };
+      add(total[model].full, full);
+      add(total[model].fair, fair);
+    }
+    for (const k in m) (marks[k] ??= []).push(...m[k]);
+  }
+  return { total, marks };
+}
+
+export async function tallyHuman(shards = 4, parts = 2) {
+  const total = { all: empty(), advice: empty() };
+  const marks = {};
+  const jobs = [];
+  for (let shard = 0; shard < shards; shard++) for (let part = 0; part < parts; part++) jobs.push({ job: "human", shard, part, parts });
+  for (const { out, marks: m } of await run(jobs)) {
+    for (const k in out) add(total[k], out[k]);
+    for (const k in m) (marks[k] ??= []).push(...m[k]);
+  }
+  return { total, marks };
+}

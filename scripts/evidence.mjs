@@ -1,0 +1,108 @@
+// 근거. 표제어마다 실제 답에서 한 문장씩 짧게 따오고(질문 링크와 함께), 섬마다 첫마디와 끝마디,
+// 업종마다 유난히 자주 나오는 말을 뽑는다. 답 전체를 옮기지 않는다. 한 번에 따오는 말은 60자를 넘기지 않는다.
+//
+//   npm run evidence
+
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { countWords, findAll, scan, splitSentences, WORDS } from "../engine/index.mjs";
+import { LIVE, plain, quotableIn, readAnswers, secondLevel, weeksOnDisk } from "./lib/corpus.mjs";
+import { ROOT } from "./lib/genrank.mjs";
+
+const OUT = join(ROOT, "data", "stats");
+const stats = JSON.parse(await readFile(join(OUT, "latest.json"), "utf8"));
+const week = weeksOnDisk().at(-1);
+const answers = (await readAnswers(week)).filter((d) => LIVE.includes(d.model));
+const hash = (s) => [...s].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381);
+
+const quotable = await quotableIn(week);
+
+const sentences = answers.map((doc) => ({ doc, list: splitSentences(plain(doc.marked)) }));
+const byLand = Object.fromEntries(LIVE.map((land) => [land, sentences.filter(({ doc }) => doc.model === land)]));
+
+/** 이 말이 든 문장 가운데 스물여덟 자 안팎이고, 아직 덜 쓴 질문에서 나온 것 하나를 고른다. */
+const used = new Map();
+function pick(entry, docs) {
+  let best;
+  for (const { doc, list } of docs) {
+    const pool = entry.kind === "짜임" || entry.kind === "기호" ? doc.marked.replace(entry.markup ? /$^/ : /\*\*|`/g, "").split("\n").map((l) => l.trim()) : list;
+    for (const s of pool) {
+      if (!quotable(s, doc.slug)) continue;
+      const [m] = findAll(entry, s);
+      if (!m) continue;
+      const from = m.index + (m[0].length - m[0].trimStart().length);
+      const cost = Math.abs(s.length - 28) + (used.get(doc.slug) ?? 0) * 12 + (/[.!?]$/.test(s) ? 0 : 10) + (hash(entry.id + s) % 10);
+      if (!best || cost < best.cost) best = { cost, land: doc.model, text: s, from, to: from + m[0].trim().length, slug: doc.slug, question: doc.question };
+    }
+  }
+  if (!best) return null;
+  used.set(best.slug, (used.get(best.slug) ?? 0) + 1);
+  const { cost, ...quote } = best;
+  return quote;
+}
+
+// ── 표제어마다 인용 ──────────────────────────────────────────────────
+const quotes = {};
+for (const entry of WORDS) {
+  const { share } = stats.entries[entry.id];
+  const lands = LIVE.filter((m) => share[m] >= 1).sort((a, b) => share[b] - share[a]).slice(0, 3);
+  quotes[entry.id] = lands.map((land) => pick(entry, byLand[land])).filter(Boolean);
+}
+await writeFile(join(OUT, "quotes.json"), JSON.stringify({ week, quotes }, null, 1) + "\n");
+
+// ── 섬마다 첫마디와 끝마디 ────────────────────────────────────────────
+const lands = {};
+for (const land of LIVE) {
+  const ends = (which) => {
+    const seen = new Set();
+    return sentences
+      .filter(({ doc, list }) => doc.model === land && list.length > 2)
+      .map(({ doc, list }) => ({ doc, s: which === "open" ? list[0] : list.at(-1) }))
+      .filter(({ doc, s }) => quotable(s, doc.slug) && s.length >= 16)
+      .map(({ doc, s }) => ({ text: s, slug: doc.slug, question: doc.question, marks: scan(s).filter((h) => stats.entries[h.id].grade === "red").map((h) => [h.from, h.to]), h: hash(s) }))
+      .filter((q) => q.marks.length)
+      .sort((a, b) => b.marks.length - a.marks.length || a.h - b.h)
+      .filter((q) => { const key = q.text.slice(-9); if (seen.has(key)) return false; seen.add(key); return true; })
+      .slice(0, 4)
+      .map(({ h, ...q }) => q);
+  };
+  lands[land] = { open: ends("open"), close: ends("close") };
+}
+await writeFile(join(OUT, "lands.json"), JSON.stringify({ week, lands }, null, 1) + "\n");
+
+// ── 업종마다 ────────────────────────────────────────────────────────
+const second = await secondLevel();
+const fields = new Map();
+for (const doc of answers) {
+  const c = second(doc.category);
+  if (!c) continue;
+  if (!fields.has(c.key)) fields.set(c.key, { key: c.key, name: c.name_ko, slugs: new Map(), docs: [] });
+  fields.get(c.key).docs.push(doc);
+  fields.get(c.key).slugs.set(doc.slug, doc.question);
+}
+const marked = WORDS.filter((w) => stats.entries[w.id].grade !== "none" && w.kind !== "짜임" && w.kind !== "기호");
+const has = new Map(answers.map((doc) => [doc, new Set(marked.filter((w) => findAll(w, doc.text).length).map((w) => w.id))]));
+const overall = Object.fromEntries(marked.map((w) => [w.id, answers.filter((d) => has.get(d).has(w.id)).length / answers.length]));
+const out = [];
+for (const f of fields.values()) {
+  if (f.slugs.size < 12) continue;
+  const rows = marked.map((w) => { const n = f.docs.filter((d) => has.get(d).has(w.id)).length; return { id: w.id, share: n / f.docs.length, n }; });
+  // 이 업종에서 유난한 말: 전체보다 얼마나 더 나오는지를 표본 크기까지 셈해 줄 세운다.
+  const special = rows.filter((r) => r.n >= 5).map((r) => { const p = overall[r.id]; return { ...r, z: (r.share - p) / Math.sqrt((p * (1 - p)) / f.docs.length), lift: r.share / p }; }).filter((r) => r.lift >= 1.4 && r.z >= 3).sort((a, b) => b.z - a.z).slice(0, 10);
+  const own = new Set(f.docs);
+  const heard = sentences.filter(({ doc }) => own.has(doc));
+  const said = special.slice(0, 3).flatMap((r) => { const q = pick(WORDS.find((w) => w.id === r.id), heard); return q ? [{ id: r.id, ...q }] : []; });
+  const words = f.docs.reduce((s, d) => s + countWords(d.text), 0);
+  const marks = f.docs.reduce((s, d) => s + scan(d.text).filter((h) => stats.entries[h.id].grade === "red").length, 0);
+  out.push({
+    key: f.key, name: f.name, questions: f.slugs.size, answers: f.docs.length, per100: Number(((marks / words) * 100).toFixed(1)),
+    special: special.map((r) => ({ id: r.id, share: Number((r.share * 100).toFixed(1)), lift: Number(r.lift.toFixed(1)) })),
+    said,
+    common: rows.sort((a, b) => b.share - a.share).slice(0, 8).map((r) => ({ id: r.id, share: Number((r.share * 100).toFixed(1)) })),
+    ask: [...f.slugs].sort((a, b) => hash(a[0]) - hash(b[0])).slice(0, 5).map(([slug, text]) => ({ slug, text })),
+  });
+}
+out.sort((a, b) => b.questions - a.questions);
+await writeFile(join(OUT, "fields.json"), JSON.stringify({ week, fields: out }, null, 1) + "\n");
+
+console.log(`인용 ${Object.values(quotes).flat().length}개(인용 없는 표제어 ${WORDS.filter((w) => !quotes[w.id].length).map((w) => w.head).join(", ") || "없음"}), 업종 ${out.length}개`);

@@ -1,0 +1,65 @@
+{
+ "week": "2026-12-20",
+ "sizes": {
+  "40": {
+   "right": 59.9,
+   "falseAlarm": 11.5,
+   "miss": 13.7,
+   "answers": 7822,
+   "human": 10825,
+   "lands": {
+    "chatgpt": 76,
+    "claude": 53.8,
+    "gemini": 70.8,
+    "google": 44.9,
+    "naver-tab": 54,
+    "naver-brief": 61
+   }
+  },
+  "80": {
+   "right": 73.1,
+   "falseAlarm": 6.1,
+   "miss": 8.4,
+   "answers": 7506,
+   "human": 10825,
+   "lands": {
+    "chatgpt": 84.4,
+    "claude": 70.8,
+    "gemini": 86.8,
+    "google": 52.9,
+    "naver-tab": 68.2,
+    "naver-brief": 78.5
+   }
+  },
+  "160": {
+   "right": 82.1,
+   "falseAlarm": 2.1,
+   "miss": 4.3,
+   "answers": 5266,
+   "human": 10003,
+   "lands": {
+    "chatgpt": 83.5,
+    "claude": 85.1,
+    "gemini": 94.1,
+    "google": 55.1,
+    "naver-tab": 85.1,
+    "naver-brief": 96.1
+   }
+  },
+  "all": {
+   "right": 91,
+   "falseAlarm": 1.2,
+   "miss": 1.3,
+   "answers": 7945,
+   "human": 10825,
+   "lands": {
+    "chatgpt": 86.5,
+    "claude": 96.6,
+    "gemini": 96.7,
+    "google": 74.2,
+    "naver-tab": 97.4,
+    "naver-brief": 95.3
+   }
+  }
+ }
+}

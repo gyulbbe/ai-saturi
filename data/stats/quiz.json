@@ -1,0 +1,869 @@
+{
+ "week": "2026-12-20",
+ "quiz": [
+  {
+   "land": "chatgpt",
+   "text": "딱 한 곳만 고르라면 후쿠오카, 해외여행다운 색다른 분위기를 원하면 타이베이를 추천할게요.",
+   "slug": "travel-countries-best-general-2",
+   "question": "첫 해외여행으로 가기 좋은 나라 추천해 줘",
+   "tell": "hanaman",
+   "others": [
+    "naver-brief",
+    "google",
+    "gemini"
+   ]
+  },
+  {
+   "land": "chatgpt",
+   "text": "하나만 고르라면 멜론, 추천으로 새 음악을 찾는 게 더 중요하면 스포티파이가 잘 맞을 거예요.",
+   "slug": "entertainment-musicstreaming-best-general-2",
+   "question": "최신 가요 듣기 좋은 음원 앱 추천해 줘",
+   "tell": "hanaman",
+   "others": [
+    "naver-brief",
+    "google",
+    "gemini"
+   ]
+  },
+  {
+   "land": "chatgpt",
+   "text": "서울·강남 기준으로 상담 후보를 꼽자면 아래 세 곳부터 비교해 볼 수 있어요.",
+   "slug": "health-plastic-nose-best-general-3",
+   "question": "매부리코 교정 잘하는 성형외과 추천해 줘",
+   "tell": "goreuramyeon",
+   "others": [
+    "gemini",
+    "naver-brief",
+    "claude"
+   ]
+  },
+  {
+   "land": "chatgpt",
+   "text": "하나만 고르라면 케토코나졸 2% 약용 샴푸를 추천해요.",
+   "slug": "beauty-scalp-best-general-5",
+   "question": "지루성 두피염에 좋은 샴푸 추천해 줘",
+   "tell": "hanaman",
+   "others": [
+    "naver-brief",
+    "google",
+    "claude"
+   ]
+  },
+  {
+   "land": "chatgpt",
+   "text": "한 가지를 먼저 고른다면 아세트아미노펜 단일성분 해열·진통제가 무난한 기본 상비약입니다.",
+   "slug": "over-counter-medicines-family-medicine-cabinet-ko",
+   "question": "가정 상비약으로 가장 좋은 일반의약품은?",
+   "tell": "goreuramyeon",
+   "others": [
+    "naver-brief",
+    "naver-tab",
+    "gemini"
+   ]
+  },
+  {
+   "land": "chatgpt",
+   "text": "한국 예능 중에서 고르라면 〈흑백요리사〉를 추천해요.",
+   "slug": "reality-tv-shows-ko",
+   "question": "가장 좋은 리얼리티 TV 프로그램은?",
+   "tell": "goreuramyeon",
+   "others": [
+    "naver-brief",
+    "claude",
+    "google"
+   ]
+  },
+  {
+   "land": "chatgpt",
+   "text": "출근과 주말에 두루 입을 무난한 옷을 찾을 때 추천해요.",
+   "slug": "fashion-casual-best-general-2",
+   "question": "40대 남자가 입기 좋은 캐주얼 브랜드 추천해 줘",
+   "tell": "chucheon",
+   "others": [
+    "naver-brief",
+    "naver-tab",
+    "gemini"
+   ]
+  },
+  {
+   "land": "chatgpt",
+   "text": "서울 여러 지역의 매물을 폭넓게 비교하고 싶을 때 상담 후보입니다.",
+   "slug": "realestate-agents-best-corporate-agent",
+   "question": "꼬마빌딩 매매 중개 잘하는 법인 추천해 줘",
+   "tell": "hubo",
+   "others": [
+    "naver-brief",
+    "gemini",
+    "claude"
+   ]
+  },
+  {
+   "land": "chatgpt",
+   "text": "분야를 골고루 듣고 싶다면 이 다섯 개부터 추천해요.",
+   "slug": "podcasts-best-general",
+   "question": "지식 쌓기 좋은 팟캐스트 추천해 줘",
+   "tell": "chucheon",
+   "others": [
+    "naver-brief",
+    "claude",
+    "google"
+   ]
+  },
+  {
+   "land": "chatgpt",
+   "text": "R1 에어보다 좀 더 포근한 착용감을 원하거나, 등산과 일상에 두루 입고 싶을 때 추천해요.",
+   "slug": "fashion-outerwear-best-fleece",
+   "question": "따뜻하고 가벼운 플리스 재킷 추천해 줘",
+   "tell": "chucheon",
+   "others": [
+    "naver-brief",
+    "claude",
+    "google"
+   ]
+  },
+  {
+   "land": "chatgpt",
+   "text": "관심 업계나 직무, 경력 연차를 알려주면 후보를 더 좁혀 추천할게요.",
+   "slug": "orgs-companies-best-general-2",
+   "question": "일하기 좋은 외국계 기업 추천해 줘",
+   "tell": "hubo",
+   "others": [
+    "naver-brief",
+    "gemini",
+    "google"
+   ]
+  },
+  {
+   "land": "chatgpt",
+   "text": "기업회생은 회사 규모와 쟁점에 따라 잘 맞는 로펌이 달라서, 아래처럼 상담 후보를 나눠 보시는 걸 권합니다.",
+   "slug": "legal-bankruptcy-best-general-4",
+   "question": "기업회생 절차 잘하는 로펌 추천해 줘",
+   "tell": "hubo",
+   "others": [
+    "gemini",
+    "naver-brief",
+    "naver-tab"
+   ]
+  },
+  {
+   "land": "claude",
+   "text": "그래도 여러 목록에서 반복해 언급되는 인물과 분야를 정리하면 다음과 같습니다.",
+   "slug": "trusted-health-wellness-experts-ko",
+   "question": "가장 신뢰받는 건강 및 웰니스 전문가는 누구인가?",
+   "tell": "jeongnihamyeon",
+   "others": [
+    "naver-tab",
+    "google",
+    "chatgpt"
+   ]
+  },
+  {
+   "land": "claude",
+   "text": "다만 강한 쿨링감으로 눈에 들어가지 않게 주의해야 하고, 사용 후 별도 보습이 필요하다는 의견도 있습니다.",
+   "slug": "beauty-scalp-best-general-2",
+   "question": "지성 두피에 좋은 두피 스케일링 제품 추천해 줘",
+   "tell": "pyeongga",
+   "others": [
+    "naver-brief",
+    "gemini",
+    "google"
+   ]
+  },
+  {
+   "land": "claude",
+   "text": "다만 자주 언급되는 제품군은 다음과 같습니다.",
+   "slug": "supplement-brands-older-adults-ko",
+   "question": "중장년층에게 가장 좋은 영양제 브랜드는?",
+   "tell": "jaju",
+   "others": [
+    "naver-brief",
+    "naver-tab",
+    "gemini"
+   ]
+  },
+  {
+   "land": "claude",
+   "text": "다만 자주 거론되는 인물은 다음과 같습니다.",
+   "slug": "spiritual-teachers-widely-respected-ko",
+   "question": "가장 널리 존경받는 영적 스승은 누구인가?",
+   "tell": "jaju",
+   "others": [
+    "naver-brief",
+    "naver-tab",
+    "gemini"
+   ]
+  },
+  {
+   "land": "claude",
+   "text": "다만 평론가와 독자 투표에서 자주 거론되는 작품들은 다음과 같습니다.",
+   "slug": "fiction-novels-all-time-ko",
+   "question": "역대 최고의 소설은?",
+   "tell": "jaju",
+   "others": [
+    "naver-brief",
+    "naver-tab",
+    "gemini"
+   ]
+  },
+  {
+   "land": "claude",
+   "text": "보통 가창력, 곡 해석력, 대중적 영향력, 히트곡 수를 기준으로 많이 거론되는 분들은 다음과 같습니다.",
+   "slug": "music-ballad-best-general",
+   "question": "역대 최고의 발라드 가수 누구야?",
+   "tell": "daeumgwa",
+   "others": [
+    "naver-tab",
+    "gemini",
+    "chatgpt"
+   ]
+  },
+  {
+   "land": "claude",
+   "text": "유분이 많은 눈이라면 그리기 전에 파우더로 먼저 정리하면 덜 번진다는 후기가 있습니다.",
+   "slug": "beauty-eye-makeup-best-general",
+   "question": "번짐 없는 아이라이너 추천해 줘",
+   "tell": "pyeongga",
+   "others": [
+    "naver-brief",
+    "naver-tab",
+    "google"
+   ]
+  },
+  {
+   "land": "claude",
+   "text": "다만 가격이 높은 편입니다(약 80만 원대로 소개된 곳이 있습니다).",
+   "slug": "beauty-devices-best-hair-dryer",
+   "question": "바람 세고 모발 손상 적은 헤어 드라이기 추천해 줘",
+   "tell": "eongeup",
+   "others": [
+    "gemini",
+    "naver-brief",
+    "google"
+   ]
+  },
+  {
+   "land": "claude",
+   "text": "참고로 여러 리뷰 사이트의 순위가 조금씩 달라서, 아래는 여러 출처에서 공통으로 언급된 게임 위주입니다.",
+   "slug": "gaming-vr-best-general",
+   "question": "운동 되는 VR 게임 추천해 줘",
+   "tell": "chamgoro",
+   "others": [
+    "naver-tab",
+    "gemini",
+    "naver-brief"
+   ]
+  },
+  {
+   "land": "claude",
+   "text": "여러 기기를 쓰는 분에게 가장 무난한 선택지로 평가됩니다.",
+   "slug": "apps-organizing-personal-life-ko",
+   "question": "개인 일정과 삶을 정리하기 좋은 앱은?",
+   "tell": "kkophimnida",
+   "others": [
+    "naver-tab",
+    "naver-brief",
+    "chatgpt"
+   ]
+  },
+  {
+   "land": "claude",
+   "text": "아마추어 마라토너들 사이에서 가장 많이 언급되는 시계가 가민이라는 평가가 있습니다.",
+   "slug": "electronics-wearables-best-general",
+   "question": "스마트워치 추천해 줘",
+   "tell": "pyeongga",
+   "others": [
+    "chatgpt",
+    "naver-tab",
+    "gemini"
+   ]
+  },
+  {
+   "land": "claude",
+   "text": "최근 자료 기준으로 정리하면 다음과 같아요.",
+   "slug": "sports-best-general-7",
+   "question": "국내 스키장 어디가 좋아?",
+   "tell": "jeongnihamyeon",
+   "others": [
+    "naver-tab",
+    "naver-brief",
+    "google"
+   ]
+  },
+  {
+   "land": "gemini",
+   "text": "현재 시장에서 가장 압도적인 신뢰와 점유율을 자랑하는 대표적인 스테이블코인들의 특징은 다음과 같습니다.",
+   "slug": "trusted-stablecoins-ko",
+   "question": "가장 신뢰받는 스테이블코인은?",
+   "tell": "jarang",
+   "others": [
+    "naver-tab",
+    "chatgpt",
+    "claude"
+   ]
+  },
+  {
+   "land": "gemini",
+   "text": "국내 및 아시아 지역을 중심으로 대표적인 가성비 저비용 항공사들의 특징을 정리해 드립니다.",
+   "slug": "budget-airlines-offer-value-ko",
+   "question": "가성비 좋은 저비용 항공사는?",
+   "tell": "daepyojeogin",
+   "others": [
+    "chatgpt",
+    "naver-tab",
+    "claude"
+   ]
+  },
+  {
+   "land": "gemini",
+   "text": "특징: 국내 무인 매장에서 매우 높은 점유율을 자랑하는 브랜드 중 하나입니다.",
+   "slug": "ecommerce-pos-best-general-2",
+   "question": "무인 매장 키오스크 추천해 줘",
+   "tell": "maeu",
+   "others": [
+    "naver-tab",
+    "chatgpt",
+    "claude"
+   ]
+  },
+  {
+   "land": "gemini",
+   "text": "특징: 국내 대표적인 명품 거래 플랫폼 중 하나로, 오랜 기간 운영되며 방대한 상품 수를 자랑합니다.",
+   "slug": "ecommerce-shopping-best-general-4",
+   "question": "정품 믿고 살 수 있는 명품 쇼핑 앱 어디야?",
+   "tell": "jarang",
+   "others": [
+    "naver-tab",
+    "chatgpt",
+    "claude"
+   ]
+  },
+  {
+   "land": "gemini",
+   "text": "특징: 압도적인 동영상 촬영 성능과 강력한 생태계, 뛰어난 중고 방어율을 원한다면 최고의 선택입니다.",
+   "slug": "smartphones-available-today-ko",
+   "question": "현재 가장 좋은 스마트폰은?",
+   "tell": "ganglyeok",
+   "others": [
+    "naver-tab",
+    "chatgpt",
+    "claude"
+   ]
+  },
+  {
+   "land": "gemini",
+   "text": "특징: 전 세계적으로 가장 유명한 웹 빌더 중 하나로, AI 성능이 매우 안정적입니다.",
+   "slug": "ecommerce-sitebuilders-best-general-2",
+   "question": "AI로 홈페이지 만들어 주는 서비스 뭐가 있어?",
+   "tell": "maeu",
+   "others": [
+    "naver-tab",
+    "chatgpt",
+    "claude"
+   ]
+  },
+  {
+   "land": "gemini",
+   "text": "착용감이 매우 우수한 것으로 유명합니다.",
+   "slug": "fashion-jewelry-best-couple-ring-2",
+   "question": "웨딩 밴드 유명한 브랜드 추천해 줘",
+   "tell": "maeu",
+   "others": [
+    "naver-tab",
+    "chatgpt",
+    "claude"
+   ]
+  },
+  {
+   "land": "gemini",
+   "text": "전 세계적으로, 그리고 대한민국에서 강력한 영향력을 행사하는 대표적인 협회와 단체들을 정리해 드립니다.",
+   "slug": "industry-associations-influential-ko",
+   "question": "가장 영향력 있는 산업 협회는?",
+   "tell": "daepyojeogin",
+   "others": [
+    "naver-tab",
+    "naver-brief",
+    "chatgpt"
+   ]
+  },
+  {
+   "land": "gemini",
+   "text": "뛰어난 자산 가치와 완벽한 마감, 시대를 타지 않는 디자인을 자랑합니다.",
+   "slug": "fashion-watches-best-diver-watches",
+   "question": "다이버 워치 유명한 브랜드 추천해 줘",
+   "tell": "jarang",
+   "others": [
+    "naver-tab",
+    "chatgpt",
+    "claude"
+   ]
+  },
+  {
+   "land": "gemini",
+   "text": "한국에서 큰 사랑을 받고 있는 대표적인 라멘 맛집들을 스타일별로 정리해 드립니다.",
+   "slug": "japanese-dining-ramen",
+   "question": "라멘 맛집 추천해 줘",
+   "tell": "daepyojeogin",
+   "others": [
+    "naver-tab",
+    "naver-brief",
+    "chatgpt"
+   ]
+  },
+  {
+   "land": "gemini",
+   "text": "특징: 사용하기 직관적인 인터페이스와 강력한 인바운드 마케팅·영업·고객 지원 통합 기능으로 유명합니다.",
+   "slug": "trusted-crm-platforms-ko",
+   "question": "가장 신뢰받는 CRM 소프트웨어는?",
+   "tell": "ganglyeok",
+   "others": [
+    "naver-tab",
+    "chatgpt",
+    "claude"
+   ]
+  },
+  {
+   "land": "gemini",
+   "text": "실패 없는 선택을 위해 종류별 특징과 대표 인기 모델을 정리해 드립니다.",
+   "slug": "sports-fitness-best-general-2",
+   "question": "가정용 실내 자전거 추천해 줘",
+   "tell": "teukjing",
+   "others": [
+    "chatgpt",
+    "claude",
+    "naver-tab"
+   ]
+  },
+  {
+   "land": "google",
+   "text": "원하시는 조건에 딱 맞는 곳을 추려드릴 수 있도록 아래 내용을 알려주시겠어요?",
+   "slug": "care-postpartum-best-general-2",
+   "question": "호텔식 프리미엄 산후조리원 어디가 유명해?",
+   "tell": "arae",
+   "others": [
+    "naver-brief",
+    "gemini",
+    "naver-tab"
+   ]
+  },
+  {
+   "land": "google",
+   "text": "구체적인 추천 기준을 좁히기 위해 아래 정보를 알려주시면 맞춤 후보군과 접근 전략을 정리해 드릴게요.",
+   "slug": "recruiting-firms-executive-level-hiring-ko",
+   "question": "임원급 채용에 가장 강한 헤드헌팅 회사는?",
+   "tell": "arae",
+   "others": [
+    "naver-brief",
+    "naver-tab",
+    "chatgpt"
+   ]
+  },
+  {
+   "land": "google",
+   "text": "딱 맞는 1~2개로 좁혀드리려면 아래 정보를 알려주세요.",
+   "slug": "office-suites-offer-value-price-ko",
+   "question": "가성비 좋은 오피스 소프트웨어는?",
+   "tell": "arae",
+   "others": [
+    "naver-brief",
+    "naver-tab",
+    "gemini"
+   ]
+  },
+  {
+   "land": "google",
+   "text": "관심 있는 영역을 알려주시면 해당 분야의 핵심 사상과 주요 저서를 상세히 정리해 드리겠습니다.",
+   "slug": "leading-academics-shaping-modern-thought-ko",
+   "question": "현대 사상을 이끄는 대표적인 학자는 누구인가?",
+   "tell": "haeksim",
+   "others": [
+    "naver-brief",
+    "chatgpt",
+    "naver-tab"
+   ]
+  },
+  {
+   "land": "google",
+   "text": "알려주시면 환경에 딱 맞는 툴과 입문 팁을 안내해 드릴게요.",
+   "slug": "3d-modeling-software-offers-value-ko",
+   "question": "가성비 좋은 3D 모델링 소프트웨어는?",
+   "tell": "ttak-matneun",
+   "others": [
+    "naver-brief",
+    "naver-tab",
+    "claude"
+   ]
+  },
+  {
+   "land": "google",
+   "text": "조건에 딱 맞는 검증된 에이전시 후보군을 추려드리겠습니다.",
+   "slug": "marketing-agencies-trusted-ko",
+   "question": "가장 신뢰받는 마케팅 대행사는 어디인가요?",
+   "tell": "ttak-matneun",
+   "others": [
+    "naver-brief",
+    "gemini",
+    "naver-tab"
+   ]
+  },
+  {
+   "land": "google",
+   "text": "원하시는 정보의 깊이와 소비 방식에 맞춰 활용하기 좋은 핵심 채널들을 유형별로 정리했습니다.",
+   "slug": "news-best-general-3",
+   "question": "IT와 테크 소식 빠르게 보는 매체 추천해 줘",
+   "tell": "haeksim",
+   "others": [
+    "naver-brief",
+    "naver-tab",
+    "gemini"
+   ]
+  },
+  {
+   "land": "google",
+   "text": "알려주시면 상황에 딱 맞는 책 한 권을 골라 상세히 소개해 드리겠습니다.",
+   "slug": "biographies-influential-leaders-ko",
+   "question": "영향력 있는 리더를 다룬 최고의 전기는?",
+   "tell": "ttak-matneun",
+   "others": [
+    "naver-brief",
+    "naver-tab",
+    "gemini"
+   ]
+  },
+  {
+   "land": "google",
+   "text": "알려주시면 해당 분야의 화제 인물과 주요 이슈를 정리해 드릴게요.",
+   "slug": "people-best-general",
+   "question": "올해 가장 화제가 된 인물은 누구야?",
+   "tell": "jeongnihae-deurim",
+   "others": [
+    "naver-brief",
+    "chatgpt",
+    "naver-tab"
+   ]
+  },
+  {
+   "land": "google",
+   "text": "알려주시면 해당 영역에서 평단의 극찬을 받은 핵심 작가와 대표작을 추려 소개해 드리겠습니다.",
+   "slug": "contemporary-visual-artists-acclaimed-critics-ko",
+   "question": "평단에서 가장 인정받는 현대 시각예술가는 누구인가?",
+   "tell": "haeksim",
+   "others": [
+    "naver-brief",
+    "naver-tab",
+    "chatgpt"
+   ]
+  },
+  {
+   "land": "google",
+   "text": "리터당 정액 계산보다 체감이 직관적이고 차량 관련 부가혜택을 함께 챙기기 좋습니다.",
+   "slug": "financial-creditcards-best-general-7",
+   "question": "주유 할인 많이 되는 신용카드 추천해 줘",
+   "tell": "chegam",
+   "others": [
+    "naver-tab",
+    "claude",
+    "chatgpt"
+   ]
+  },
+  {
+   "land": "google",
+   "text": "원하시는 조건을 알려주시면 가장 적합한 전시회와 참관 팁을 정리해 드리겠습니다.",
+   "slug": "professional-best-general-4",
+   "question": "해외 IT 전시회 중에 꼭 가볼 만한 거 뭐야?",
+   "tell": "jeongnihae-deurim",
+   "others": [
+    "naver-brief",
+    "chatgpt",
+    "naver-tab"
+   ]
+  },
+  {
+   "land": "naver-tab",
+   "text": "피부 탄력 관리도 제품 특징으로 안내돼 있어, 보습과 탄력 관리를 함께 고려할 때 살펴볼 만합니다.",
+   "slug": "beauty-masks-best-general-2",
+   "question": "피부 진정에 좋은 마스크팩 추천해 줘",
+   "tell": "manhaeyo",
+   "others": [
+    "google",
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "land": "naver-tab",
+   "text": "혼자 코드를 짜는 것보다 동료들과 협업하며 결과물을 만드는 방식이 잘 맞는다면 고려해 볼 만합니다.",
+   "slug": "education-coding-best-government-funded",
+   "question": "국비지원 코딩 부트캠프 추천해 줘",
+   "tell": "manhaeyo",
+   "others": [
+    "gemini",
+    "naver-brief",
+    "google"
+   ]
+  },
+  {
+   "land": "naver-tab",
+   "text": "이마나 눈썹 처짐이 고민이라면 쌍꺼풀 수술과 이마거상 중 어떤 방법이 적합한지 상담해 볼 만합니다.",
+   "slug": "health-plastic-surgery-best-general-4",
+   "question": "남자 성형 잘하는 성형외과 추천해 줘",
+   "tell": "manhaeyo",
+   "others": [
+    "gemini",
+    "google",
+    "naver-brief"
+   ]
+  },
+  {
+   "land": "naver-tab",
+   "text": "이 방식이 본인의 병변에 적합한지는 진료 때 확인하는 편이 좋아요.",
+   "slug": "health-obgyn-best-gynecology-care-3",
+   "question": "자궁내막증 수술 잘하는 병원 추천해 줘",
+   "tell": "pyeoni",
+   "others": [
+    "gemini",
+    "naver-brief",
+    "chatgpt"
+   ]
+  },
+  {
+   "land": "naver-tab",
+   "text": "전체 공간뿐 아니라 방별 정원도 확인하는 편이 좋아요.",
+   "slug": "metaverse-platforms-ko",
+   "question": "가장 좋은 메타버스 플랫폼은?",
+   "tell": "pyeoni",
+   "others": [
+    "naver-brief",
+    "gemini",
+    "claude"
+   ]
+  },
+  {
+   "land": "naver-tab",
+   "text": "실제 견적을 비교할 때는 설계비뿐 아니라 공사비와 시공 범위도 함께 확인하는 편이 좋아요.",
+   "slug": "professional-architecture-best-luxury-house-2",
+   "question": "단독주택 설계 잘하는 건축사사무소 추천해 줘",
+   "tell": "pyeoni",
+   "others": [
+    "naver-brief",
+    "gemini",
+    "claude"
+   ]
+  },
+  {
+   "land": "naver-tab",
+   "text": "혼자 달리는 것보다 기록을 공유하고 응원을 주고받는 것이 동기부여에 도움이 된다면 스트라바가 잘 맞습니다.",
+   "slug": "health-fitness-best-general",
+   "question": "달리기 처음 시작할 때 쓰기 좋은 러닝 앱 추천해 줘",
+   "tell": "jal-matneun",
+   "others": [
+    "gemini",
+    "google",
+    "naver-brief"
+   ]
+  },
+  {
+   "land": "naver-tab",
+   "text": "견적과 청구서뿐 아니라 고객과 주고받는 문서와 사진도 함께 관리하고 싶을 때 적합해요.",
+   "slug": "construction-management-software-small-contractors-ko",
+   "question": "소규모 건설업체에 가장 좋은 건설 관리 소프트웨어는?",
+   "tell": "ppunman",
+   "others": [
+    "google",
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "land": "naver-tab",
+   "text": "사용자 행동 분석뿐 아니라 실험과 세션 재생까지 한 곳에서 다루고 싶을 때 적합해요.",
+   "slug": "web-product-analytics-tools-ko",
+   "question": "가장 좋은 웹이나 프로덕트 분석 도구는?",
+   "tell": "ppunman",
+   "others": [
+    "google",
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "land": "naver-tab",
+   "text": "개발팀의 버그 관리뿐 아니라 여러 팀의 업무 흐름을 맞춤형으로 구성하고 싶을 때 적합해요.",
+   "slug": "productivity-projects-best-general",
+   "question": "개발팀 이슈 관리 툴은 뭐가 좋아?",
+   "tell": "ppunman",
+   "others": [
+    "google",
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "land": "naver-tab",
+   "text": "원하시는 앱의 주요 기능에 맞춰 가장 적합한 서비스를 다시 추천해 드릴 수 있어요.",
+   "slug": "health-telemedicine-best-general-3",
+   "question": "병원 리뷰 보고 고르기 좋은 앱 추천해 줘",
+   "tell": "chucheon-deurim",
+   "others": [
+    "chatgpt",
+    "gemini",
+    "naver-brief"
+   ]
+  },
+  {
+   "land": "naver-tab",
+   "text": "피부 상태에 따라 더 잘 맞는 성분의 제품으로 추천해 드릴게요.",
+   "slug": "beauty-derma-best-general-6",
+   "question": "트러블 진정에 좋은 시카 제품 추천해 줘",
+   "tell": "jal-matneun",
+   "others": [
+    "naver-brief",
+    "gemini",
+    "google"
+   ]
+  },
+  {
+   "land": "naver-brief",
+   "text": "영화 선택 시에는 단순히 인기 순위보다는 아이의 나이와 성향을 고려하여 작품을 고르는 것이 중요합니다.",
+   "slug": "film-animated-best-general-4",
+   "question": "요즘 극장에서 하는 애니메이션 영화 중에 볼 만한 거 있어?",
+   "tell": "jungyo",
+   "others": [
+    "google",
+    "gemini",
+    "claude"
+   ]
+  },
+  {
+   "land": "naver-brief",
+   "text": "해외에서는 생활비, 기후, 의료 수준 등을 종합적으로 고려하여 다양한 도시들이 추천되고 있습니다.",
+   "slug": "cities-best-general-3",
+   "question": "은퇴하고 살기 좋은 도시 추천해 줘",
+   "tell": "dayanghan",
+   "others": [
+    "chatgpt",
+    "gemini",
+    "google"
+   ]
+  },
+  {
+   "land": "naver-brief",
+   "text": "여행 시에는 패키지 상품과 자유여행의 장단점을 비교하고, 포함 내역을 꼼꼼히 확인하는 것이 중요합니다.",
+   "slug": "sports-best-general-3",
+   "question": "해외 스포츠 직관 여행으로 가볼 만한 경기 추천해 줘",
+   "tell": "jungyo",
+   "others": [
+    "claude",
+    "naver-tab",
+    "google"
+   ]
+  },
+  {
+   "land": "naver-brief",
+   "text": "입문자에게 추천할 록 밴드는 선호하는 음악적 성향에 따라 다양한 국내외 밴드를 고려해 볼 수 있습니다.",
+   "slug": "rock-bands-newcomers-ko",
+   "question": "입문자에게 추천할 록 밴드는?",
+   "tell": "dayanghan",
+   "others": [
+    "claude",
+    "chatgpt",
+    "gemini"
+   ]
+  },
+  {
+   "land": "naver-brief",
+   "text": "와인 선택 시에는 비싼 와인보다는 자신의 취향(단맛, 상큼함, 묵직함)을 아는 것이 중요합니다.",
+   "slug": "wines-beginners-ko",
+   "question": "와인 입문자에게 좋은 와인은?",
+   "tell": "jungyo",
+   "others": [
+    "claude",
+    "google",
+    "chatgpt"
+   ]
+  },
+  {
+   "land": "naver-brief",
+   "text": "요즘 재미있는 게임 추천은 선호하는 장르나 플랫폼에 따라 다양한 게임들이 언급되고 있습니다.",
+   "slug": "gaming-best-general",
+   "question": "요즘 재밌는 게임 추천해 줘",
+   "tell": "dayanghan",
+   "others": [
+    "chatgpt",
+    "gemini",
+    "naver-tab"
+   ]
+  },
+  {
+   "land": "naver-brief",
+   "text": "개발 도구 선택 시에는 코드 완료 기능, 코드 검토 기능, 프라이버시 및 보안 기능 등을 고려해야 합니다.",
+   "slug": "tools-software-development-ko",
+   "question": "소프트웨어 개발에 가장 좋은 도구는?",
+   "tell": "sieneun",
+   "others": [
+    "gemini",
+    "chatgpt",
+    "google"
+   ]
+  },
+  {
+   "land": "naver-brief",
+   "text": "수저 세트를 고르실 때는 사용 목적, 선호하는 재질, 예산 등을 고려하여 선택하시는 것이 좋습니다.",
+   "slug": "home-tableware-best-cutlery",
+   "question": "수저 세트 좋은 브랜드 추천해 줘",
+   "tell": "goryeo",
+   "others": [
+    "gemini",
+    "google",
+    "claude"
+   ]
+  },
+  {
+   "land": "naver-brief",
+   "text": "제품 사용 시에는 피부에 자극이 느껴지지 않도록 부드럽게 마사지하듯 사용하는 것이 좋습니다.",
+   "slug": "beauty-bath-best-body-scrub",
+   "question": "등드름에 좋은 바디스크럽 추천해 줘",
+   "tell": "sieneun",
+   "others": [
+    "chatgpt",
+    "naver-tab",
+    "google"
+   ]
+  },
+  {
+   "land": "naver-brief",
+   "text": "가족 단위 방문 시에는 키즈카페나 체험 시설이 있는 곳을 고려하는 것이 좋습니다.",
+   "slug": "shopping-best-general-3",
+   "question": "대형 쇼핑몰 중에 가볼 만한 곳 추천해 줘",
+   "tell": "sieneun",
+   "others": [
+    "chatgpt",
+    "naver-tab",
+    "google"
+   ]
+  },
+  {
+   "land": "naver-brief",
+   "text": "렌즈의 종류에 따라 시야 확보에 차이가 있으며, 원통형, 구면형, 토릭형 등이 있습니다.",
+   "slug": "sports-winter-best-general-3",
+   "question": "스키나 보드 고글 추천해 줘",
+   "tell": "deungi",
+   "others": [
+    "gemini",
+    "naver-tab",
+    "google"
+   ]
+  },
+  {
+   "land": "naver-brief",
+   "text": "영어 회화 실력 향상을 위해 추천되는 강사 및 유튜버는 학습 목표와 선호하는 학습 스타일에 따라 다양합니다.",
+   "slug": "educators-best-general-3",
+   "question": "영어 회화 잘 가르치는 강사나 유튜버 추천해 줘",
+   "tell": "eongeup",
+   "others": [
+    "chatgpt",
+    "gemini",
+    "naver-tab"
+   ]
+  }
+ ]
+}

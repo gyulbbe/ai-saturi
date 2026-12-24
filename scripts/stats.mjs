@@ -1,0 +1,138 @@
+// 집계. 받아 둔 답 원문에서 말투 통계만 뽑아 data/stats/ 에 남긴다. 원문은 저장소에 올리지 않는다.
+//
+//   npm run stats              AI 쪽을 다시 센다 (새 주를 받은 뒤)
+//   npm run stats -- --human   사람 글 기준도 다시 센다 (사전을 고친 뒤, 말뭉치가 있을 때만)
+
+import { existsSync } from "node:fs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
+import { HUMAN, RUMORS, WORDS } from "../engine/lexicon.mjs";
+import { ROOT } from "./lib/genrank.mjs";
+import { weeksOnDisk } from "./lib/corpus.mjs";
+import { LANDS, RETIRED } from "./lib/models.mjs";
+import { ENTRIES, tallyHuman, tallyWeek } from "./lib/tally.mjs";
+
+const { values } = parseArgs({ options: { human: { type: "boolean", default: false } } });
+const OUT = join(ROOT, "data", "stats");
+await mkdir(OUT, { recursive: true });
+const save = (name, data) => writeFile(join(OUT, name), JSON.stringify(data, null, 1) + "\n");
+const load = async (name) => JSON.parse(await readFile(join(OUT, name), "utf8"));
+const round = (n, d = 2) => Number(n.toFixed(d));
+const live = LANDS.map((l) => l.id);
+
+let humanMarks = null;
+
+// ── 사람 글 기준 ────────────────────────────────────────────────────
+if (values.human) {
+  if (!existsSync(join(ROOT, "data", "corpus", "mc4-ko"))) throw new Error("사람 글 말뭉치가 없다. README 의 ‘사람 글 기준’을 보고 먼저 받는다.");
+  const { total, marks } = await tallyHuman();
+  humanMarks = Object.values(marks).flat();
+  await save("human.json", {
+    source: "mC4 한국어판(ODC-BY). 2013~2020년 한국 누리집 글",
+    pieces: total.all.docs, advicePieces: total.advice.docs, words: total.all.words,
+    curve: [],
+    entries: Object.fromEntries(ENTRIES.map((e, i) => [e.id, {
+      share: round((total.all.df[i] / total.all.docs) * 100), adviceShare: round((total.advice.df[i] / total.advice.docs) * 100),
+      per10k: round((total.all.tf[i] / total.all.words) * 1e4, 3), advicePer10k: round((total.advice.tf[i] / total.advice.words) * 1e4, 3),
+    }])),
+  });
+  console.log(`사람 글 ${total.all.docs}토막`);
+}
+const human = await load("human.json");
+
+// ── 주마다 세기 ─────────────────────────────────────────────────────
+// 원문은 받은 컴퓨터에만 있다. 원문이 없는 지난 주는 전에 세어 둔 숫자(weeks.json)를 그대로 쓴다.
+const disk = weeksOnDisk();
+if (!disk.length) throw new Error("받아 둔 답이 없다. npm run collect 를 먼저 돌린다.");
+const latest = disk.at(-1);
+const tallies = new Map();
+for (let i = 0; i < disk.length; i += 3) {
+  await Promise.all(disk.slice(i, i + 3).map(async (w) => tallies.set(w, await tallyWeek(w, w === latest ? 6 : 2))));
+}
+
+const now = tallies.get(latest);
+const base = (id) => Math.max(human.entries[id].per10k, human.entries[id].advicePer10k, 0.02);
+/** 억양. 100어절마다 빨간 줄이 몇 군데인가 */
+const density = (pairs) => pairs.map(([ids, w]) => (ids.filter((id) => entries[id].grade === "red").length / w) * 100).sort((a, b) => a - b);
+const quantiles = (pairs) => {
+  const v = density(pairs);
+  return [0.1, 0.5, 0.9].map((q) => round(v[Math.floor(q * (v.length - 1))], 1));
+};
+const entries = {};
+ENTRIES.forEach((e, i) => {
+  const share = {}, per10k = {}, times = {};
+  let docs = 0, hits = 0;
+  for (const m of live) {
+    const { full, fair } = now.total[m];
+    share[m] = round((full.df[i] / full.docs) * 100, 1);
+    per10k[m] = round((fair.tf[i] / fair.words) * 1e4, 2);
+    times[m] = round(per10k[m] / base(e.id), 1);
+    docs += full.docs;
+    hits += full.df[i];
+  }
+  const top = live.reduce((a, b) => (times[b] > times[a] ? b : a));
+  entries[e.id] = { share, per10k, times, top, answers: hits, of: docs };
+});
+/** 5배 이상이면 빨간 줄, 3배 이상이면 연필 줄, 그 아래면 긋지 않는다. 답 100편에 2편도 안 나오는 말도 긋지 않는다. */
+for (const w of WORDS) {
+  const e = entries[w.id];
+  const strong = Math.max(...live.map((m) => (e.share[m] >= 2 ? e.times[m] : 0)));
+  e.grade = strong >= 5 ? "red" : strong >= 3 ? "pencil" : "none";
+}
+if (humanMarks) {
+  // [억양, 사람 글 1,000편 가운데 이보다 짙은 글의 수]
+  const v = density(humanMarks);
+  human.curve = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10, 12, 15, 20].map((at) => [at, round((v.filter((d) => d > at).length / v.length) * 1000, 1)]);
+  await save("human.json", human);
+}
+await save("latest.json", {
+  week: latest,
+  answers: live.reduce((s, m) => s + now.total[m].full.docs, 0),
+  lands: Object.fromEntries(live.map((m) => [m, { answers: now.total[m].full.docs, words: Math.round(now.total[m].full.words / now.total[m].full.docs), per100: quantiles(now.marks[m]) }])),
+  entries,
+});
+
+// ── 여러 주 ─────────────────────────────────────────────────────────
+// 주끼리, 세대끼리 견주려면 질문이 같아야 한다. 늘 재 온 질문(패널)만 센다.
+const panel = JSON.parse(await readFile(join(ROOT, "data", "panel.json"), "utf8"));
+const ids = [...WORDS, ...HUMAN].map((e) => e.id);
+const at = ids.map((id) => ENTRIES.findIndex((e) => e.id === id));
+const before = existsSync(join(OUT, "weeks.json")) ? await load("weeks.json") : { ids: [], weeks: {} };
+const history = {};
+for (const w of [...new Set([...Object.keys(before.weeks), ...disk])].sort()) {
+  if (!disk.includes(w)) {
+    // 사전에 새로 넣은 말은 원문이 없는 주에서 셀 수 없으므로 비워 둔다.
+    history[w] = Object.fromEntries(Object.entries(before.weeks[w]).map(([m, r]) => {
+      const pick = (list) => ids.map((id) => list[before.ids.indexOf(id)] ?? null);
+      return [m, { ...r, df: pick(r.df), tf: pick(r.tf) }];
+    }));
+    continue;
+  }
+  const { total } = await tallyWeek(w, 4, panel);
+  for (const [model, { full, fair }] of Object.entries(total)) {
+    if (full.docs < 20) continue;
+    (history[w] ??= {})[model] = { answers: full.docs, words: fair.words, df: at.map((i) => full.df[i]), tf: at.map((i) => fair.tf[i]) };
+  }
+}
+await writeFile(join(OUT, "weeks.json"), JSON.stringify({ panel: panel.length, ids, weeks: history }) + "\n");
+
+// ── 섬마다 1만 어절에 몇 번 (해도와 말투 맞히기에 쓴다) ────────────────────
+// 지금 재는 여섯은 이번 주 답 전부로, 이제 재지 않는 옛 모델은 남아 있는 주를 모두 더해 낸다.
+const known = new Set([...live, ...RETIRED.map((r) => r.id)]);
+const rates = {};
+for (const m of live) {
+  const { fair } = now.total[m];
+  rates[m] = { words: fair.words, per10k: WORDS.map((w) => round((fair.tf[ENTRIES.indexOf(w)] / fair.words) * 1e4, 2)) };
+}
+for (const { id } of RETIRED) {
+  const seen = Object.values(history).flatMap((w) => (w[id] ? [w[id]] : []));
+  const words = seen.reduce((s, r) => s + r.words, 0);
+  if (words) rates[id] = { words, per10k: WORDS.map((w) => round((seen.reduce((s, r) => s + (r.tf[ids.indexOf(w.id)] ?? 0), 0) / words) * 1e4, 2)) };
+}
+rates.saram = { words: human.words, per10k: WORDS.map((w) => round(Math.max(human.entries[w.id].per10k, human.entries[w.id].advicePer10k), 2)) };
+await save("profile.json", { week: latest, ids: WORDS.map((w) => w.id), rates });
+const strangers = Object.keys(now.total).filter((m) => !known.has(m));
+if (strangers.length) console.log(`처음 보는 모델: ${strangers.join(", ")}. scripts/lib/models.mjs 에 이름을 붙인다.`);
+const count = (g) => WORDS.filter((w) => entries[w.id].grade === g).length;
+console.log(`${latest} 주까지 ${Object.keys(history).length}개 주. 빨간 줄 ${count("red")}, 연필 줄 ${count("pencil")}, 긋지 않음 ${count("none")}: ${WORDS.filter((w) => entries[w.id].grade === "none").map((w) => w.head).join(", ")}`);
