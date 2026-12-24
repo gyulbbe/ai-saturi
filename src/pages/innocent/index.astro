@@ -1,0 +1,51 @@
+---
+import Source from "../../components/Source.astro";
+import Page from "../../layouts/Page.astro";
+import { human, j, landOf, latest, num, per, to, trials } from "../../lib/site";
+
+type Trial = (typeof trials)[number];
+const free = trials.filter((r) => r.fair >= 1.5).sort((a, b) => b.fair - a.fair);
+const guilty = trials.filter((r) => r.unfair >= 1.5).sort((a, b) => b.unfair - a.unfair);
+const even = trials.filter((r) => r.fair < 1.5 && r.unfair < 1.5).sort((a, b) => b.fair - a.fair);
+const times = (n: number) => (n >= 10 ? Math.round(n) : n.toFixed(1).replace(/\.0$/, ""));
+const groups = [
+  { name: "누명을 벗은 말", note: "여섯 AI 어느 쪽보다 사람이 더 자주 쓴다. 지우지 않아도 된다.", rows: free, say: (r: Trial) => (r.ai < 0.05 ? "AI는 거의 쓰지 않는다" : `사람이 ${times(r.fair)}배 더 쓴다`) },
+  { name: "비긴 말", note: "사람도 AI도 비슷하게 쓴다. 이 말만 보고 AI가 썼다고 할 수 없다.", rows: even, say: () => "비슷하다" },
+  { name: "소문이 맞은 말", note: "가장 자주 쓰는 AI가 사람보다 많이 쓴다. 빨간 줄을 그을 만큼은 아니어서 사전에는 넣지 않았다.", rows: guilty, say: (r: Trial) => `${j(landOf(r.top).name, "가")} ${times(r.unfair)}배 더 쓴다` },
+];
+/** 한 줄 안에서만 견주면 되므로 줄마다 긴 쪽을 꽉 채운다. */
+const bar = (n: number, r: Trial) => `width:calc((100% - 3rem)*${(n / Math.max(r.human, r.ai, 0.01)).toFixed(4)});min-width:2px`;
+---
+
+<Page
+  path="/innocent/"
+  og="innocent"
+  title={`AI 말투로 몰린 억울한 말 ${free.length}가지: 또한, 무엇보다, 따라서`}
+  description={`‘또한’을 쓰면 AI 글이라는 소문을 재 보았다. 여섯 AI의 답 ${num(latest.answers)}편과 사람 글 ${num(human.pieces)}토막을 견주니 오히려 사람이 더 자주 쓰는 말이 ${free.length}가지였다.`}
+>
+  <div class="mx-auto max-w-[76rem] px-5 md:px-8">
+    <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">‘또한’은 지우지 않아도 된다</h1>
+    <p class="mt-4 max-w-[42rem]">AI 말투라고들 하는 말 {trials.length}가지를 재 보았다. {free.length}가지는 거꾸로 사람이 더 자주 쓰는 말이었다. 소문만 믿고 지우면 멀쩡한 우리말을 잃는다.</p>
+    <Source class="mt-2" what="숫자는 1만 어절에 몇 번 나오는지다. AI는 여섯 가운데 가장 자주 쓰는 쪽을 적었고, 막대는 줄마다 긴 쪽에 맞추었다." />
+
+    {groups.map((g) => g.rows.length > 0 && (
+      <section class="mt-14">
+        <h2 class="font-serif text-2xl font-black md:text-3xl">{g.name} {g.rows.length}가지</h2>
+        <p class="mt-1 max-w-[42rem]">{g.note}</p>
+        <ul class="border-ink mt-4 border-t-2">
+          {g.rows.map((r) => (
+            <li class="border-hair grid items-center gap-x-10 gap-y-2 border-b py-4 md:grid-cols-[13rem_1fr_14rem]">
+              <h3 class="font-serif text-xl font-bold">{r.head}</h3>
+              <dl class="grid grid-cols-[7.25rem_1fr] items-center gap-x-3 text-sm leading-6">
+                <dt class="font-semibold">사람 글</dt><dd class="flex items-center gap-2"><span class="bg-pen h-2 rounded-r-xs" style={bar(r.human, r)}></span><span class="font-semibold tabular-nums">{per(r.human)}</span></dd>
+                <dt class="whitespace-nowrap">{landOf(r.top).name}</dt><dd class="flex items-center gap-2"><span class="bg-ink h-2 rounded-r-xs" style={bar(r.ai, r)}></span><span class="tabular-nums">{per(r.ai)}</span></dd>
+              </dl>
+              <p class="md:text-right">{g.say(r)}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <p class="mt-10 max-w-[42rem]">진짜로 AI가 달고 사는 말은 <a class="hover:text-pen underline underline-offset-4" href={to("/word/")}>사전</a>에 있다.</p>
+  </div>
+</Page>

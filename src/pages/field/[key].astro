@@ -1,0 +1,66 @@
+---
+import Quote from "../../components/Quote.astro";
+import Source from "../../components/Source.astro";
+import Page from "../../layouts/Page.astro";
+import { cards, categoryUrl, fields, num, per, questionUrl, to, wordOf } from "../../lib/site";
+
+export function getStaticPaths() {
+  return fields.map((f) => ({ params: { key: f.key }, props: { f } }));
+}
+const { f } = Astro.props;
+const average = fields.reduce((s, x) => s + x.per100, 0) / fields.length;
+const heads = f.special.slice(0, 3).map((s) => `‘${wordOf(s.id).head}’`);
+const sheets = cards.filter((c) => c.field === f.key);
+const questions = [...sheets.map((c) => ({ slug: c.slug, text: c.text, card: true })), ...f.ask.filter((q) => !sheets.some((c) => c.slug === q.slug)).map((q) => ({ ...q, card: false }))].slice(0, 7);
+---
+
+<Page
+  path={`/field/${f.key}/`}
+  og={`field-${f.key}`}
+  title={`${f.name} 글에 밴 AI 말투: ${heads.join(", ")}`}
+  description={`여섯 AI에게 ${f.name}을(를) 물은 질문 ${f.questions}개의 답 ${num(f.answers)}편에서 다른 업종보다 유난히 자주 나온 말 ${f.special.length}가지. 내 글에서 먼저 살필 자리다.`.replace("을(를)", "에 관해")}
+>
+  <article class="mx-auto max-w-[76rem] px-5 md:px-8">
+    <p class="pt-8 text-[0.95rem] md:pt-12"><a href={to("/field/")} class="hover:text-pen underline underline-offset-4">업종</a></p>
+    <h1 class="font-serif mt-2 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:text-5xl">{f.name} 글에서 먼저 살필 말</h1>
+    <p class="mt-5 max-w-[42rem] text-lg leading-8">GenRank.com이 {f.name}에 관해 물은 질문 {f.questions}개와 여섯 AI의 답 {num(f.answers)}편을 읽었다. 100어절에 빨간 줄이 {per(f.per100)}곳으로 업종 평균 {per(average)}곳보다 {f.per100 >= average ? "많다" : "적다"}.</p>
+
+    <div class="desk:grid-cols-[minmax(0,1fr)_22rem] desk:gap-x-16 mt-10 grid gap-y-12">
+      <section>
+        <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">이 업종에서 유난히 잦은 말</h2>
+        <ul class="mt-2">
+          {f.special.map((s) => {
+            const w = wordOf(s.id) as { head: string; mean: string; ask?: string };
+            return (
+              <li class="border-hair border-b py-4">
+                <p class="flex flex-wrap items-baseline gap-x-2"><a href={to(`/word/${s.id}/`)} class="font-serif hover:text-pen text-2xl font-black whitespace-nowrap">{w.head}</a><span class="leader" aria-hidden="true"></span><span class="ml-auto whitespace-nowrap">100편에 {per(s.share)}편, <b class="font-semibold">{per(s.lift)}배</b></span></p>
+                <p class="mt-1">{w.mean}</p>
+                {w.ask && <p class="font-pen text-pen mt-1 text-[1.6rem] leading-8">{w.ask}</p>}
+              </li>
+            );
+          })}
+        </ul>
+        <Source class="mt-3" what="배수는 모든 업종을 합친 비율과 견준 것이다." href={categoryUrl(f.key)} />
+        <p class="mt-6"><a href={to("/")} class="bg-ink text-paper hover:bg-pen inline-flex min-h-11 items-center px-5 font-semibold transition-colors">내 글에서 찾아보기</a></p>
+      </section>
+
+      <div class="space-y-12">
+        <section>
+          <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">어떤 질문이었나</h2>
+          <ul class="mt-2">
+            {questions.map((q) => (
+              <li class="border-hair border-b py-2.5">{q.card ? <a href={to(`/q/${q.slug}/`)} class="hover:text-pen underline-offset-4 hover:underline">{q.text}</a> : <a href={questionUrl(q.slug)} class="hover:text-pen underline-offset-4 hover:underline">{q.text}</a>}</li>
+            ))}
+          </ul>
+          <p class="mt-4"><a href={categoryUrl(f.key)} class="hover:text-pen underline underline-offset-4">GenRank.com에서 {f.name} 보기</a></p>
+        </section>
+        {f.said.length > 0 && (
+          <section>
+            <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">실제 답에서</h2>
+            <div class="mt-2 space-y-5">{f.said.map(({ id, ...quote }) => <Quote {...quote} only={id} />)}</div>
+          </section>
+        )}
+      </div>
+    </div>
+  </article>
+</Page>

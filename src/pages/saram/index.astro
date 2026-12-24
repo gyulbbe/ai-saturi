@@ -1,0 +1,46 @@
+---
+import Source from "../../components/Source.astro";
+import Page from "../../layouts/Page.astro";
+import { human, j, mute, num, per, saramRows, to } from "../../lib/site";
+
+const rest = saramRows.filter((r) => r.times < 2);
+const never = mute.filter((r) => r.e.share[r.top.id] < 1);
+---
+
+<Page
+  path="/saram/"
+  og="saram"
+  title={`AI가 못 하는 말 ${mute.length}가지: -더라고요, 그런데, 아무튼`}
+  description={`사람 글에는 흔한데 여섯 AI의 답에는 거의 없는 말. 겪은 일이 없어서 ‘-더라고요’를 못 쓰고, 꺾을 이야기가 없어서 ‘그런데’를 못 쓴다. 사람 글 ${num(human.pieces)}토막과 견주었다.`}
+>
+  <div class="mx-auto max-w-[76rem] px-5 md:px-8">
+    <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">AI가 못 하는 말 {mute.length}가지</h1>
+    <p class="mt-4 max-w-[42rem]">빨간 줄을 지운 자리에 넣어 볼 만한 말이다. 겪은 일, 망설임, 딴소리가 담겼다. 이 가운데 {never.length}가지는 여섯 AI 어느 쪽에서도 답 100편에 한 편이 안 나왔다.</p>
+    <Source class="mt-2" what={`사람 글은 2013~2020년에 쓴 ${num(human.pieces)}토막이다. AI 답은`} />
+
+    <ol class="mt-10 md:columns-2 md:gap-x-16">
+      {mute.map((w) => (
+        <li id={w.id} class="border-ink target:bg-blot scroll-mt-6 break-inside-avoid border-t pt-4 pb-8">
+          <h2 class="font-serif text-3xl font-black">{w.head}</h2>
+          <p class="mt-1">{w.mean}</p>
+          <p class="font-pen text-pen mt-2 text-[1.75rem] leading-9">{w.ex}</p>
+          <p class="mt-2 text-[0.95rem]">사람 글 100편에 <b class="font-semibold">{per(w.human)}편</b>. {w.e.share[w.top.id] < 0.05 ? "여섯 AI에서는 한 번도 나오지 않았다." : `가장 자주 쓰는 ${j(w.top.name, "가")} ${per(w.e.share[w.top.id])}편.`}</p>
+        </li>
+      ))}
+    </ol>
+
+    {rest.length > 0 && (
+      <section class="mt-10">
+        <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">AI도 곧잘 쓰는 말</h2>
+        <p class="mt-2 max-w-[42rem]">사람 말인 줄 알고 재 보았는데 크게 다르지 않았다. 넣는다고 뭍에 가까워지지는 않는다.</p>
+        <ul class="mt-4 grid gap-x-16 md:grid-cols-2">
+          {rest.map((w) => (
+            <li id={w.id} class="border-hair target:bg-blot flex scroll-mt-6 items-baseline gap-2 border-b py-3"><span class="font-serif text-lg font-bold">{w.head}</span><span class="leader" aria-hidden="true"></span><span class="whitespace-nowrap">사람 {per(w.human)}, {w.top.name} {per(w.e.share[w.top.id])}</span></li>
+          ))}
+        </ul>
+      </section>
+    )}
+    <p class="text-pencil mt-8 text-sm">빨간 손글씨는 이 말을 어떻게 쓰는지 보이려고 지은 문장이다. 숫자는 100편 가운데 몇 편에 나왔는지다.</p>
+    <p class="mt-6"><a href={to("/")} class="bg-ink text-paper hover:bg-pen inline-flex min-h-11 items-center px-5 font-semibold transition-colors">내 글 고치러 가기</a></p>
+  </div>
+</Page>

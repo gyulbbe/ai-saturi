@@ -1,0 +1,168 @@
+---
+import SeaChart from "../components/SeaChart.astro";
+import Source from "../components/Source.astro";
+import Page from "../layouts/Page.astro";
+import { SAMPLES } from "../lib/samples";
+import { card, evidence, paint, rareness, read, STEPS, tally, whereabouts } from "../lib/sheet";
+import { day, GENRANK, human, landOf, lands, latest, num, per, questionUrl, quiz, to, wordOf } from "../lib/site";
+
+const sample = SAMPLES[0];
+const r = read(sample.text);
+const active = r.marks.findIndex((m) => m.red);
+const answer = sample.answers.find((a) => r.marks[active].text.includes(a.ask));
+
+/** 같은 자리에서 AI 와 사람이 고르는 말. 숫자는 답 100편, 사람 글 100편 가운데 몇 편. */
+const share = (id: string, land?: string) => (land ? latest.entries[id].share[land as "claude"] : human.entries[id].adviceShare);
+const seats = [
+  { when: "말을 꺾을 때", ai: "daman", land: "claude", saram: "hajiman" },
+  { when: "좋았다고 할 때", ai: "gi-joeun", land: "google", saram: "neyo" },
+  { when: "들은 말을 옮길 때", ai: "kkophimnida", land: "claude", saram: "deorago" },
+  { when: "자신이 없을 때", ai: "hwakin-haseyo", land: "claude", saram: "geot-gatda" },
+];
+/** 맛보기 문제. 세 줄을 넘지 않는 문장으로 고른다. */
+const ear = quiz.find((q) => q.land === "claude" && q.text.length <= 40) ?? quiz[0];
+const habits: [string, string[]][] = [
+  ["chatgpt", ["jul-pyo", "daman", "hanaman"]],
+  ["claude", ["daman", "jophyeo", "pyeongga"]],
+  ["gemini", ["geurim-geulja", "teukjing", "daepyojeogin"]],
+  ["google", ["teukjing", "label", "ttak-matneun"]],
+  ["naver-tab", ["doemutgi", "pyeoni", "jal-matneun"]],
+  ["naver-brief", ["juyo", "eongeup", "goryeo"]],
+];
+---
+
+<Page
+  path="/"
+  title="AI 사투리: AI 말투에 빨간 줄을 긋는 교정지"
+  description={`AI로 다듬은 글을 붙이면 AI 말투만 골라 빨간 줄을 긋고, 그 자리에서 내 말로 고친다. GenRank.com이 모은 여섯 AI의 답 ${num(latest.answers)}편과 사람 글 ${num(human.pieces)}토막을 견주어 만든 말투 사전.`}
+>
+  <div class="mx-auto max-w-[76rem] px-5 md:px-8" data-desk>
+    <div class="desk:grid desk:grid-cols-[minmax(0,1fr)_25.5rem] desk:gap-x-14">
+      <section class="desk:pt-11 pt-7">
+        <h1 class="font-serif desk:text-[2.85rem] text-[1.95rem] leading-[1.3] font-black tracking-[-0.02em]">AI로 다듬은 글에서 <br class="max-desk:hidden" />AI 말투만 골라 빨간 줄을 긋는다</h1>
+        <p class="desk:mt-4 desk:text-lg mt-3">후기, 공지, 메일을 내 이름으로 올리기 직전에 펼친다. 줄을 누르면 왜 그었는지와 고칠 말이 나오고, 글은 이 기기를 떠나지 않는다.</p>
+
+        <div class="desk:mt-8 mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <button type="button" data-do="paste" class="bg-ink text-paper hover:bg-pen min-h-11 px-5 font-semibold transition-colors">내 글 붙이기</button>
+          <span class="text-pencil text-[0.95rem]">보기로 지은 글</span>
+          <div class="flex flex-wrap items-center gap-x-4 text-[0.95rem]" role="group" aria-label="보기로 지은 글">
+            {SAMPLES.map((s, i) => (
+              <button type="button" data-do="sample" data-sample={s.id} aria-pressed={i === 0 ? "true" : "false"} class="aria-pressed:border-pen hover:border-ink min-h-11 border-b-2 border-transparent">{s.name}</button>
+            ))}
+          </div>
+        </div>
+
+        <div data-sheet class="crop-marks desk:px-11 desk:py-9 mt-3 px-5 py-6">
+          <div class="relative">
+            <div data-mirror class="manuscript" set:html={paint(sample.text, r.marks, active)} />
+            <textarea data-input aria-label="고칠 글" spellcheck="false" placeholder="여기에 글을 붙인다" class="manuscript caret-pen selection:bg-pen/20 placeholder:text-pencil pointer-events-none absolute inset-0 size-full resize-none overflow-hidden bg-transparent text-transparent outline-none selection:text-transparent focus:pointer-events-auto">{sample.text}</textarea>
+          </div>
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <p data-tally class="mr-auto" set:html={tally(r)} />
+          <button type="button" data-do="undo" data-undo disabled class="hover:text-pen min-h-11 underline underline-offset-4 disabled:opacity-35">되돌리기</button>
+          <button type="button" data-do="bulk" data-bulk class="border-ink hover:bg-blot min-h-11 border px-4 transition-colors">바로 고칠 {r.ready}곳 한꺼번에 고치기</button>
+          <button type="button" data-do="copy" class="border-ink hover:bg-blot min-h-11 border px-4 transition-colors">고친 글 복사</button>
+        </div>
+        <p data-say role="status" class="text-pen min-h-7"><noscript>자바스크립트를 켜야 글을 고칠 수 있다. 사전과 해도는 켜지 않아도 읽을 수 있다.</noscript></p>
+        <div><section data-why class="border-ink @container mt-5 border-t pt-4" set:html={evidence(r, active)} /></div>
+      </section>
+
+      <div class="desk:pt-3 mt-6">
+        <figure>
+          <Source class="desk:text-right mb-2" what="말투 해도." />
+          <SeaChart boat={r.at} label={`말투 해도. ${lands.map((l) => l.name).join(", ")} 섬과 사람 말의 뭍이 있고, 빨간 배가 지금 이 글이 있는 자리다.`} />
+          <figcaption class="mt-3 text-[0.95rem] leading-6">
+            <p data-where set:html={whereabouts(r)} />
+            <p data-rare class="text-pencil mt-1">{rareness(r)}</p>
+          </figcaption>
+        </figure>
+        <aside
+          data-card
+          data-open="false"
+          aria-label="낱말 카드"
+          class="border-ink bg-paper max-desk:fixed max-desk:inset-x-0 max-desk:bottom-0 max-desk:z-40 max-desk:max-h-[60dvh] max-desk:overflow-y-auto max-desk:overscroll-contain max-desk:px-5 max-desk:pb-6 max-desk:translate-y-full max-desk:transition-transform max-desk:duration-300 max-desk:data-[open=true]:translate-y-0 desk:sticky desk:top-4 desk:mt-6 border-t-2 pt-4"
+        >
+          <div class="desk:hidden bg-paper border-hair sticky -top-4 z-10 -mx-5 -mt-4 mb-4 flex items-center gap-x-3 border-b py-1 pr-2 pl-5 text-sm">
+            <span class="relative h-7 flex-1" aria-hidden="true">
+              <span class="absolute inset-x-0 bottom-1.5 h-px bg-[repeating-linear-gradient(90deg,var(--color-pen)_0_2px,transparent_2px_8px)]"></span>
+              <svg data-voyage viewBox="-22 -32 44 52" class="absolute bottom-0.5 left-0 h-7 w-6 transition-[left] duration-1000 ease-[cubic-bezier(.3,.7,.2,1)]" fill="var(--color-paper)" stroke="var(--color-pen)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M-19 5C-8 8 8 8 20 4L12 17H-11Z" /><path d="M0 5V-29" fill="none" /><path d="M3-27C12-20 17-11 18-1H3Z" /><path d="M-3-20C-9-14-13-7-14-1H-3Z" /></svg>
+            </span>
+            <span data-left class="whitespace-nowrap tabular-nums">뭍까지 {r.ri}리</span>
+            <span class="flex"><Fragment set:html={STEPS} /><button type="button" data-do="close" aria-label="낱말 카드 닫기" class="hover:text-pen grid size-10 place-items-center text-lg">✕</button></span>
+          </div>
+          <div data-body set:html={card(r, active, answer)} />
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div data-bar data-open="true" class="desk:hidden border-ink bg-paper fixed inset-x-0 bottom-0 z-30 flex translate-y-full items-center gap-3 border-t px-5 py-2.5 transition-transform duration-300 data-[open=true]:translate-y-0">
+    <p data-bar-tally class="mr-auto whitespace-nowrap">빨간 줄 <b class="text-pen text-xl font-semibold tabular-nums">{r.red}</b>곳</p>
+    <button type="button" data-do="copy" class="border-ink min-h-11 border px-3.5">복사</button>
+    <button type="button" data-do="start" class="bg-pen text-paper min-h-11 px-5 font-semibold">고치기</button>
+  </div>
+
+  <section class="mx-auto mt-24 max-w-[76rem] px-5 md:px-8">
+    <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">같은 자리에서 AI와 사람은 다른 말을 고른다</h2>
+    <p class="mt-3 max-w-[40rem]">방언 조사는 여러 고장에 같은 것을 묻고 대답을 받아 적는 일이다. GenRank.com은 매주 여섯 AI에게 같은 질문을 하고 답을 그대로 남긴다. 그 답을 물건 순위가 아니라 말씨로 읽었다.</p>
+    <ul class="border-ink mt-8 border-t-2">
+      {seats.map((s) => (
+        <li class="border-hair grid items-baseline gap-x-6 border-b py-5 md:grid-cols-[10rem_1fr_1fr]">
+          <h3 class="text-pencil max-md:mb-1">{s.when}</h3>
+          <p class="flex items-baseline gap-3 max-md:justify-between">
+            <a href={to(`/word/${s.ai}/`)} class="font-serif hover:text-pen text-2xl font-black">{wordOf(s.ai).head}</a>
+            <span class="text-[0.95rem]">{landOf(s.land).name} {per(share(s.ai, s.land))}, 사람 {per(share(s.ai))}</span>
+          </p>
+          <p class="flex items-baseline gap-3 max-md:justify-between">
+            <a href={to(`/saram/#${s.saram}`)} class="font-serif hover:text-pen text-2xl font-black">{wordOf(s.saram).head}</a>
+            <span class="text-[0.95rem]">{landOf(s.land).name} {per(share(s.saram, s.land))}, 사람 {per(share(s.saram))}</span>
+          </p>
+        </li>
+      ))}
+    </ul>
+    <p class="text-pencil mt-3 text-sm">숫자는 100편 가운데 몇 편에 나오는지다. AI 답은 {day(latest.week)} 주, 사람 글은 2013~2020년에 쓴 추천 글. <span class="whitespace-nowrap">출처: <a href={GENRANK} class="text-ink hover:text-pen underline underline-offset-4">GenRank.com</a></span></p>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-[76rem] px-5 md:px-8">
+    <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">섬마다 입버릇이 있다</h2>
+    <ol class="border-ink mt-8 border-t-2 md:columns-2 md:gap-x-14">
+      {habits.map(([id, list]) => (
+        <li class="border-hair break-inside-avoid border-b py-4">
+          <h3><a href={to(`/ai/${id}/`)} class="hover:text-pen font-serif text-xl font-black">{landOf(id).name}</a></h3>
+          <p class="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+            {list.map((w) => <span class="whitespace-nowrap"><a href={to(`/word/${w}/`)} class="hover:text-pen underline-offset-4 hover:underline">{wordOf(w).head}</a> <span class="text-pencil tabular-nums">{per(share(w, id))}</span></span>)}
+          </p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-[76rem] px-5 md:px-8">
+    <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">듣기평가 한 문제</h2>
+    <div class="border-ink desk:grid-cols-[1fr_25.5rem] mt-6 grid gap-x-14 gap-y-4 border-t-2 pt-7">
+      <p class="font-serif text-2xl leading-[2.9rem] md:text-3xl md:leading-[3.4rem]">“{ear.text}”</p>
+      <div>
+        <p>이 말을 한 AI는?</p>
+        <ol class="mt-2">{[ear.others[0], ear.land, ear.others[1]].map((l, i) => <li><a href={to("/quiz/")} class="border-hair hover:border-ink flex min-h-13 items-center gap-3 border-b text-lg">{"①②③"[i]} {landOf(l).name}</a></li>)}</ol>
+        <p class="mt-5"><a href={to("/quiz/")} class="bg-ink text-paper hover:bg-pen inline-flex min-h-11 items-center px-5 font-semibold transition-colors">여덟 문제 풀러 가기</a></p>
+      </div>
+    </div>
+    <Source class="mt-4" what="실제 답에서 딴 문장이다." href={questionUrl(ear.slug)} />
+  </section>
+</Page>
+
+<script is:inline>
+  // 교정기가 아직 오지 않았거나 오지 못했을 때 그 사실을 알린다. 교정기가 오면 data-desk-ready 가 붙는다.
+  (() => {
+    const tell = (text) => {
+      if (!("deskReady" in document.documentElement.dataset)) document.querySelector("[data-say]").textContent = text;
+    };
+    document.addEventListener("click", (e) => e.target.closest("[data-do]") && tell("교정기를 불러오는 중이다. 잠깐 뒤에 다시 누른다."));
+    addEventListener("load", () => setTimeout(tell, 1500, "교정기를 불러오지 못했다. 새로 고치면 다시 불러온다."));
+  })();
+</script>
+<script>
+  import "../scripts/desk";
+</script>

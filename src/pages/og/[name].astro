@@ -1,0 +1,168 @@
+---
+// 주소를 보냈을 때 뜨는 그림(og:image)의 원판. scripts/og.mjs 가 찍어 dist/og/<이름>.png 로 남기고 이 쪽은 지운다.
+import SeaChart from "../../components/SeaChart.astro";
+import { SAMPLES } from "../../lib/samples";
+import { bars, pen, read } from "../../lib/sheet";
+import { cards, drawn, fields, habits, human, humanShare, landOf, lands, latest, mute, num, per, quiz, trials, wordOf, type Card, type Field, type Land, type LandId } from "../../lib/site";
+import polish from "../../../data/stats/polish.json";
+import "../../styles/fonts.css";
+import "../../styles/global.css";
+
+type Props = { kind: string; land?: Land; word?: (typeof drawn)[number]; field?: Field; card?: Card };
+export function getStaticPaths() {
+  const single = ["home", "map", "word", "quiz", "saram", "field", "method", "q", "innocent", "prompt"];
+  return [
+    ...single.map((name) => ({ params: { name }, props: { kind: name } })),
+    ...lands.map((land) => ({ params: { name: `ai-${land.id}` }, props: { kind: "one-ai", land } })),
+    ...drawn.map((word) => ({ params: { name: `word-${word.id}` }, props: { kind: "one-word", word } })),
+    ...fields.map((field) => ({ params: { name: `field-${field.key}` }, props: { kind: "one-field", field } })),
+    ...cards.map((card) => ({ params: { name: `q-${card.slug}` }, props: { kind: "one-q", card } })),
+  ];
+}
+const { kind, land, word, field, card } = Astro.props as Props;
+
+/** 글자 수에 맞춘 제목 크기 */
+const fit = (text: string, steps: [number, string][]) => steps.find(([most]) => [...text].length <= most)![1];
+const head = (text: string) => text.replace(/\*\*/g, "");
+const cafe = read(SAMPLES[0].text);
+const ear = quiz.find((q) => q.land === "claude" && q.text.length <= 40) ?? quiz[0];
+/** 가장 억울한 말. 제목에 쓰는 ‘또한’이 먼저다. */
+const wronged = trials.find((w) => w.head === "또한") ?? trials.reduce((a, b) => (b.fair > a.fair ? b : a));
+/** 이름이 짧은 업종 여섯. 칸 안에 낱말과 배수가 한 줄로 들어가야 한다. */
+const briefly = fields.filter((f) => f.name.length + head(wordOf(f.special[0].id).head).length <= 16).sort((a, b) => b.special[0].lift - a.special[0].lift).slice(0, 6);
+const firsts = (c: Card) => (["chatgpt", "claude", "gemini", "naver-tab", "google"] as LandId[]).filter((l) => c.now[l]).slice(0, 3).map((l) => ({ name: landOf(l).name, first: c.now[l]!.first }));
+const row = "border-hair flex items-baseline gap-4 border-b py-2.5";
+const big = "font-serif font-black leading-[1.22] tracking-[-0.025em]";
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>{kind}</title>
+  </head>
+  <body class="relative h-[630px] w-[1200px] overflow-hidden text-[26px] leading-[1.5]">
+    <div class="crop-marks absolute inset-6"></div>
+    <main class="absolute inset-x-[76px] top-[70px] bottom-[126px]">
+      {kind === "home" && (
+        <div class="grid h-full grid-cols-[1fr_466px] gap-x-12">
+          <div>
+            <h1 class={`${big} text-[70px]`}>AI 말투만 골라<br />빨간 줄을 긋는다</h1>
+            <p data-quote class="font-serif mt-6 text-[29px] leading-[2.35]" set:html={pen("이곳은 뛰어난 커피 맛으로 많은 사랑을 받고 있는 대표적인 로스터리입니다. 다만 주말에는 대기가 있을 수 있습니다.")} />
+          </div>
+          <SeaChart label="말투 해도" boat={cafe.at} />
+        </div>
+      )}
+      {kind === "map" && (
+        <div class="grid h-full grid-cols-[660px_1fr] items-center gap-x-12">
+          <SeaChart label="말투 해도" view="full" class="-mt-3" />
+          <h1 class={`${big} text-[64px]`}>여섯 AI는 섬이고<br />사람 말은 뭍이다</h1>
+        </div>
+      )}
+      {kind === "word" && (
+        <>
+          <h1 class={`${big} text-[80px]`}>AI 사투리 사전</h1>
+          <p class="mt-3">표제어 {drawn.length}가지. 누가 얼마나 쓰는지와 고칠 말을 적었다.</p>
+          <ul class="font-serif mt-9 flex flex-wrap gap-x-9 gap-y-3 text-[40px] font-bold">{["daman", "teukjing", "daepyojeogin", "jophyeo", "gi-joeun", "eongeup", "hanaman", "ttak-matneun", "pyeoni"].map((id) => <li>{wordOf(id).head}</li>)}</ul>
+        </>
+      )}
+      {kind === "quiz" && (
+        <>
+          <p>AI 사투리 듣기평가</p>
+          <h1 class="font-serif mt-5 text-[58px] leading-[1.5] font-semibold">“{ear.text}”</h1>
+          <p class="mt-6 text-[34px]">이 말을 한 AI는?</p>
+          <p class="mt-4 flex gap-x-10 text-[34px] font-semibold">{[ear.others[0], ear.land, ...ear.others.slice(1)].map((l, i) => <span>{"①②③④"[i]} {landOf(l).name}</span>)}</p>
+        </>
+      )}
+      {kind === "saram" && (
+        <>
+          <h1 class={`${big} text-[80px]`}>AI가 못 하는 말 {mute.length}가지</h1>
+          <p class="mt-3">빨간 줄을 지운 자리에 넣어 볼 만한 말이다.</p>
+          <ul class="font-pen text-pen mt-9 flex flex-wrap gap-x-14 gap-y-4 text-[66px] leading-none">{mute.filter((w) => /^[-가-힣]+$/.test(w.head)).slice(0, 9).map((w) => <li>{w.head}</li>)}</ul>
+        </>
+      )}
+      {kind === "field" && (
+        <>
+          <h1 class={`${big} text-[66px]`}>업종마다 AI가 달고 사는 말이 다르다</h1>
+          <ul class="border-ink mt-8 grid grid-cols-2 gap-x-14 border-t-2">{briefly.map((f) => <li class={`${row} py-4`}><span class="whitespace-nowrap">{f.name}</span><span class="leader"></span><b class="font-serif text-[34px] whitespace-nowrap">{head(wordOf(f.special[0].id).head)}</b><span>{per(f.special[0].lift)}배</span></li>)}</ul>
+        </>
+      )}
+      {kind === "method" && (
+        <>
+          <h1 class={`${big} text-[80px]`}>빨간 줄은 이렇게 긋는다</h1>
+          <ul class="border-ink mt-10 border-t-2 text-[32px]">
+            <li class={row}>GenRank.com이 매주 여섯 AI에게 묻고 받은 답<span class="leader"></span><b class="font-semibold">{num(latest.answers)}편</b></li>
+            <li class={row}>챗GPT가 나오기 전 사람이 쓴 글<span class="leader"></span><b class="font-semibold">{num(human.pieces)}토막</b></li>
+            <li class={row}>사람보다 다섯 배 넘게 잦으면<span class="leader"></span><b class="text-pen font-semibold">빨간 줄</b></li>
+          </ul>
+        </>
+      )}
+      {kind === "q" && (
+        <>
+          <h1 class={`${big} text-[72px]`}>같은 질문, 여섯 가지 첫마디</h1>
+          <p class="mt-4">{cards[0].text}</p>
+          <ul class="border-ink mt-5 border-t-2">{firsts(cards[0]).map((r) => <li class={row}><b class="w-40 shrink-0 font-semibold">{r.name}</b><span class="font-serif truncate text-[30px]">“{r.first}”</span></li>)}</ul>
+        </>
+      )}
+      {kind === "innocent" && (
+        <div class="grid h-full grid-cols-[1fr_440px] items-center gap-x-16">
+          <h1 class={`${big} text-[78px]`}>‘또한’은<br />지우지 않아도<br />된다</h1>
+          <div class="text-[30px]">
+            <p class="text-pencil mb-6 text-[24px]">1만 어절에 몇 번 쓰나</p>
+            {[{ name: "사람 글", v: wronged.human, color: "bg-pen" }, { name: `${landOf(wronged.top).name}, AI 가운데 으뜸`, v: wronged.ai, color: "bg-ink" }].map((r, _, all) => <div class="mb-7"><p>{r.name}</p><p class="mt-2 flex items-center gap-4"><span class={`${r.color} h-6 rounded-r-xs`} style={`width:${(r.v / all[0].v) * 330}px`}></span><b class="text-[40px] font-semibold">{per(r.v)}</b></p></div>)}
+          </div>
+        </div>
+      )}
+      {kind === "prompt" && (
+        <div class="grid h-full grid-cols-[1fr_400px] items-center gap-x-12">
+          <div><h1 class={`${big} text-[78px]`}>맡기기 전에<br />한 번만 시켜 둔다</h1><p class="mt-6">챗GPT, 클로드, 제미나이의 입버릇을 막는 부탁말</p></div>
+          <div><p class="text-pencil text-[24px]">100어절에 빨간 줄</p><p class="mt-2 flex items-center gap-7 text-[130px] leading-none font-semibold tabular-nums">{per(polish.plain.per100)}<span class="text-[70px]">→</span><span class="text-pen">{per(polish.asked.per100)}</span></p></div>
+        </div>
+      )}
+      {land && (
+        <div class="grid h-full grid-cols-[1fr_466px] gap-x-14">
+          <div>
+            <h1 class={`${big} ${fit(land.name, [[5, "text-[96px]"], [9, "text-[72px]"], [99, "text-[56px]"]])}`}>{land.name} 섬</h1>
+            <p class="text-pencil mt-3">이 섬의 입버릇, 답 100편에 몇 편</p>
+            <ul class="border-ink mt-3 border-t-2">{habits(land.id as LandId, 12).filter((r) => r.word.kind !== "짜임" && r.word.kind !== "기호").slice(0, 3).sort((a, b) => b.share - a.share).map((r) => <li class={row}><b class="font-serif text-[36px]">{r.word.head}</b><span class="leader"></span><b class="text-[36px] font-semibold tabular-nums">{per(r.share)}</b></li>)}</ul>
+          </div>
+          <SeaChart label={`${land.name} 섬의 자리`} here={land.id} />
+        </div>
+      )}
+      {word && (
+        <div class="grid h-full grid-cols-[1fr_430px] gap-x-14">
+          <div class="flex flex-col">
+            <p class="text-pencil">이 말은 누구 말투인가</p>
+            <h1 class={`${big} mt-3 ${fit(head(word.head), [[4, "text-[132px]"], [6, "text-[98px]"], [8, "text-[80px]"], [12, "text-[62px]"], [99, "text-[54px]"]])}`}>{head(word.head)}</h1>
+            <p class="mt-6 text-[29px] leading-[1.55]">{word.mean}</p>
+            {word.ask && <p class={`font-pen text-pen mt-auto leading-[1.05] ${fit(word.ask, [[14, "text-[56px]"], [22, "text-[46px]"], [99, "text-[40px]"]])}`}>{word.ask}</p>}
+          </div>
+          <div class="pt-2"><p class="text-pencil mb-4 text-[22px]">100편 가운데 몇 편에 나오나</p><div class="origin-top-left scale-[1.62]" style="width:265px" set:html={bars(lands.map((l) => latest.entries[word.id].share[l.id]), humanShare(word.id))} /></div>
+        </div>
+      )}
+      {field && (
+        <>
+          <p class="text-pencil">이 업종 글에서 먼저 살필 말</p>
+          <h1 class={`${big} mt-2 ${fit(field.name, [[11, "text-[84px]"], [16, "text-[68px]"], [99, "text-[56px]"]])}`}>{field.name}</h1>
+          <ul class="border-ink mt-5 border-t-2">{field.special.slice(0, 3).map((s) => <li class={row}><b class="font-serif text-[40px]">{head(wordOf(s.id).head)}</b><span class="leader"></span><span class="text-[30px]">다른 업종의 <b class="text-pen font-semibold">{per(s.lift)}배</b></span></li>)}</ul>
+        </>
+      )}
+      {card && (
+        <>
+          <p class="text-pencil">같은 질문, 여섯 AI의 첫마디</p>
+          <h1 class={`${big} mt-2 ${fit(card.text, [[16, "text-[76px]"], [21, "text-[58px]"], [99, "text-[46px]"]])}`}>{card.text}</h1>
+          <ul class="border-ink mt-6 border-t-2">{firsts(card).map((r) => <li class={row}><b class="w-44 shrink-0 font-semibold">{r.name}</b><span class="font-serif truncate text-[31px]">“{r.first}”</span></li>)}</ul>
+        </>
+      )}
+    </main>
+    <footer class="absolute inset-x-[76px] bottom-[58px] flex items-baseline justify-between">
+      <p class="font-serif text-[34px] font-black">AI 사투리</p>
+      <p class="text-pencil text-[24px]">출처: GenRank.com</p>
+    </footer>
+    <script>
+      import { settleQuotes } from "../../scripts/notes";
+      settleQuotes();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+---
+// 실제 답에서 따온 한 문장. 빨간 줄을 긋고, 물은 질문의 GenRank.com 쪽으로 잇는다.
+import { pen } from "../lib/sheet";
+import { landOf, questionUrl } from "../lib/site";
+interface Props { text: string; slug: string; question: string; land?: string; only?: string }
+const { text, slug, question, land, only } = Astro.props;
+---
+
+<figure>
+  <blockquote data-quote class="font-serif pt-2 text-lg leading-[2.35]" set:html={`“${pen(text, only)}”`} />
+  <figcaption class="text-pencil text-sm leading-6">
+    {land && <>{landOf(land).name}, </>}‘{question}’에 한 답. <a href={questionUrl(slug)} class="text-ink hover:text-pen whitespace-nowrap underline underline-offset-4">GenRank.com에서 보기</a>
+  </figcaption>
+</figure>
+
+<script>
+  import { settleQuotes } from "../scripts/notes";
+  settleQuotes();
+</script>

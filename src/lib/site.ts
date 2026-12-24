@@ -1,0 +1,140 @@
+import { LANDS, RETIRED } from "../../scripts/lib/models.mjs";
+import cardsFile from "../../data/stats/cards.json";
+import fieldsFile from "../../data/stats/fields.json";
+import humanFile from "../../data/stats/human.json";
+import landsFile from "../../data/stats/lands.json";
+import latestFile from "../../data/stats/latest.json";
+import mapFile from "../../data/stats/map.json";
+import statusFile from "../../data/status.json";
+import profileFile from "../../data/stats/profile.json";
+import quizFile from "../../data/stats/quiz.json";
+import quotesFile from "../../data/stats/quotes.json";
+import weeksFile from "../../data/stats/weeks.json";
+import { HUMAN, josa, RUMORS, WORDS } from "../../engine/index.mjs";
+
+export type LandId = "chatgpt" | "claude" | "gemini" | "google" | "naver-tab" | "naver-brief";
+export type Land = { id: LandId; name: string; model: string; mark: string; particle: string };
+export type Entry = { share: Record<LandId, number>; per10k: Record<LandId, number>; times: Record<LandId, number>; top: LandId; answers: number; of: number; grade?: "red" | "pencil" | "none" };
+export type Quote = { land: LandId; text: string; from: number; to: number; slug: string; question: string };
+export type Line = { text: string; slug: string; question: string; marks: [number, number][] };
+export type Answer = { first: string; last: string | null; words: number; red: number };
+export type Card = { slug: string; text: string; field: string | null; now: Partial<Record<LandId, Answer>>; old: Record<string, { week: string; first: string; words: number; red: number }> };
+export type Quiz = { land: LandId; text: string; slug: string; question: string; tell: string; others: LandId[] };
+export type Field = { key: string; name: string; questions: number; answers: number; per100: number; special: { id: string; share: number; lift: number }[]; common: { id: string; share: number }[]; said: (Quote & { id: string })[]; ask: { slug: string; text: string }[] };
+
+export const lands = LANDS as Land[];
+export const retired = RETIRED as { id: string; name: string; successor: LandId | null }[];
+export const landOf = (id: string) => lands.find((l) => l.id === id)!;
+
+export const words = WORDS;
+export const saram = HUMAN;
+export const rumors = RUMORS;
+export const wordOf = (id: string) => [...WORDS, ...HUMAN, ...RUMORS].find((w) => w.id === id)!;
+
+export const latest = latestFile as unknown as { week: string; answers: number; lands: Record<LandId, { answers: number; words: number; per100: number[] }>; entries: Record<string, Entry> };
+export const human = humanFile as unknown as { source: string; pieces: number; advicePieces: number; words: number; curve: [number, number][]; entries: Record<string, { share: number; adviceShare: number; per10k: number; advicePer10k: number }> };
+export const quotes = quotesFile.quotes as unknown as Record<string, Quote[]>;
+export const voices = landsFile.lands as unknown as Record<LandId, { open: Line[]; close: Line[] }>;
+export const fields = fieldsFile.fields as unknown as Field[];
+export const cards = cardsFile.cards as unknown as Card[];
+export const quiz = quizFile.quiz as unknown as Quiz[];
+const history = weeksFile as unknown as { panel: number; ids: string[]; weeks: Record<string, Record<string, { answers: number; df: (number | null)[] }>> };
+/** 똑같은 질문(패널)만 놓고 센 여러 주. */
+export const weeks = Object.keys(history.weeks);
+export const panelSize = history.panel;
+const shareIn = (week: string, model: string) => {
+  const { answers, df } = history.weeks[week][model];
+  return Object.fromEntries(history.ids.map((id, i) => [id, ((df[i] ?? 0) / answers) * 100]));
+};
+export const chart = mapFile as unknown as { week: string; width: number; height: number; crop: number[]; unit: number; stress: number; lands: Record<LandId, { at: [number, number]; shape: string; toSaram: number }>; saram: { at: [number, number]; shape: string }; sunk: Record<string, { at: [number, number]; toSaram: number }>; waves: string[]; distance: Record<string, Record<string, number>> };
+
+/** 새 주가 나왔는지 GenRank API 에 마지막으로 물은 날과 그 결과 */
+export const status = statusFile as { checked: string; week: string; trouble: string };
+
+/** 화면에 긋는 표제어만, 빨간 줄이 먼저 오게 */
+export const drawn = words.filter((w) => latest.entries[w.id].grade !== "none");
+export const humanShare = (id: string) => Math.max(human.entries[id].share, human.entries[id].adviceShare);
+
+/** 사람 말을 여섯 AI 와 하나씩 견준 것. 글 길이를 맞춘 빈도로 줄 세운다. */
+export const saramRows = saram
+  .map((w) => {
+    const e = latest.entries[w.id];
+    const own = human.entries[w.id];
+    const top = lands.reduce((a, b) => (e.share[b.id] > e.share[a.id] ? b : a));
+    const ai = Math.max(...lands.map((l) => e.per10k[l.id]), 0.02);
+    return { ...w, e, top, human: humanShare(w.id), times: Math.max(own.per10k, own.advicePer10k) / ai };
+  })
+  .sort((a, b) => b.times - a.times);
+/** 사람이 여섯 AI 어느 쪽보다 두 배 넘게 쓰는 말 */
+export const mute = saramRows.filter((r) => r.times >= 2);
+
+/** AI 말투라는 소문이 도는 말을 재 본 것. 1만 어절에 몇 번으로 견주고, 사람 쪽은 전체 글과 추천 글 가운데 결론에 불리한 쪽을 쓴다. */
+export const trials = rumors.map((w) => {
+  const { per10k } = latest.entries[w.id];
+  const own = [human.entries[w.id].per10k, human.entries[w.id].advicePer10k];
+  const top = lands.reduce((a, b) => (per10k[b.id] > per10k[a.id] ? b : a)).id;
+  const ai = per10k[top];
+  const fair = Math.min(...own) / Math.max(ai, 0.05);
+  return { ...w, top, ai, fair, unfair: ai / Math.max(...own), human: fair >= 1.5 ? Math.min(...own) : Math.max(...own) };
+});
+
+/** 같은 회사의 모델을 나온 차례로 늘어놓은 것. 옛 모델은 마지막으로 잰 주의 값을 쓴다. */
+export const lines = (["chatgpt", "claude", "gemini"] as LandId[]).map((land) => {
+  const models = [...retired.filter((r) => r.successor === land), { id: land as string, name: landOf(land).model }];
+  return {
+    land,
+    models: models
+      .map((m) => ({ ...m, week: weeks.findLast((w) => history.weeks[w][m.id]) }))
+      .filter((m) => m.week)
+      .map((m) => ({ ...m, share: shareIn(m.week!, m.id) })),
+  };
+});
+/** 첫 세대에서 지금까지 가장 많이 늘거나 줄어든 말 */
+export function drift(land: string, count = 1) {
+  const line = lines.find((l) => l.land === land);
+  if (!line || line.models.length < 2) return null;
+  const [first, last] = [line.models[0], line.models.at(-1)!];
+  const rows = words
+    .filter((w) => w.kind !== "짜임" && w.kind !== "기호")
+    .map((w) => ({ word: w, from: first.share[w.id], to: last.share[w.id], path: line.models.map((m) => m.share[w.id]) }))
+    .sort((a, b) => b.to - b.from - (a.to - a.from));
+  return { first, last, up: rows.slice(0, count), down: rows.slice(-count).reverse() };
+}
+
+/** 이 섬에서 유난히 자주 나오는 말. 다른 다섯 섬의 평균과 견준 배수에 흔한 정도를 곱해 줄 세운다. */
+export function habits(land: LandId, count = 10) {
+  const others = lands.filter((l) => l.id !== land);
+  return drawn
+    .filter((w) => latest.entries[w.id].grade === "red" && latest.entries[w.id].share[land] >= 5)
+    .map((w) => {
+      const e = latest.entries[w.id];
+      const rest = others.reduce((s, l) => s + e.share[l.id], 0) / others.length;
+      const lift = (e.per10k[land] + 1) / (others.reduce((s, l) => s + e.per10k[l.id], 0) / others.length + 1);
+      return { word: w, share: e.share[land], rest, human: humanShare(w.id), score: Math.log2(lift) * Math.sqrt(e.share[land]) };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, count);
+}
+/** 말투 거리를 '리'로 적은 것. 해도의 거리 1 이 100리다. */
+export const ri = (a: string, b: string) => Math.round(chart.distance[a][b] * 100);
+/** 지금 재는 여섯 가운데 가장 가까운 섬 */
+export const nearest = (id: string) => lands.filter((l) => l.id !== id).reduce((a, b) => (ri(id, b.id) < ri(id, a.id) ? b : a));
+/** 사람 글 1,000편 가운데 100어절당 빨간 줄이 이보다 많은 글의 수 */
+export const rareAt = (per100: number) => (human.curve.findLast(([at]) => at <= per100) ?? human.curve[0])[1];
+export const answerCount = (id: string) => (profileFile.rates as Record<string, { words: number }>)[id].words;
+
+// ── 주소 ────────────────────────────────────────────────────────────
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+export const to = (path: string) => `${base}${path}`;
+export const GENRANK = "https://www.genrank.com/ko-kr";
+export const questionUrl = (slug: string) => `${GENRANK}/q/${encodeURIComponent(slug)}`;
+export const categoryUrl = (key: string) => `${GENRANK}/c/${key}`;
+export const REPO = "https://github.com/gyulbbe/ai-saturi";
+
+// ── 적기 ────────────────────────────────────────────────────────────
+export const num = (n: number) => n.toLocaleString("ko-KR");
+/** 낱말에 맞는 조사를 붙인다. j("네이버 AI탭", "가") → "네이버 AI탭이" */
+export const j = (word: string, particle: string) => word + josa(word, particle);
+export const per = (n: number) => (n >= 10 ? String(Math.round(n)) : n >= 1 ? n.toFixed(1).replace(/\.0$/, "") : n < 0.05 ? "0" : n.toFixed(1));
+export const day = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); return `${y}년 ${m}월 ${d}일`; };
+export const shortDay = (iso: string) => { const [, m, d] = iso.split("-").map(Number); return `${m}.${d}`; };

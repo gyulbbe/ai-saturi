@@ -1,0 +1,80 @@
+---
+import Page from "../../layouts/Page.astro";
+import { day, drawn, fields, GENRANK, human, j, lands, latest, num, panelSize, per, REPO, weeks, type LandId } from "../../lib/site";
+import validate from "../../../data/stats/validate.json";
+import polish from "../../../data/stats/polish.json";
+import self from "../../../data/stats/self.json";
+
+const red = drawn.filter((w) => latest.entries[w.id].grade === "red").length;
+const sizes = [["all", "글 전체"], ["160", "160어절"], ["80", "80어절"], ["40", "40어절"]] as const;
+const table = validate.sizes as Record<string, { right: number; falseAlarm: number; miss: number; human: number; answers: number; lands: Record<LandId, number> }>;
+const weakest = lands.reduce((a, b) => (table.all.lands[b.id] < table.all.lands[a.id] ? b : a));
+const over = (n: number) => human.curve.find(([at]) => at === n)![1];
+---
+
+<Page
+  path="/method/"
+  og="method"
+  title="재는 법: 빨간 줄은 어떻게 긋고 얼마나 맞나"
+  description={`여섯 AI의 답 ${num(latest.answers)}편과 사람 글 ${num(human.pieces)}토막을 어떻게 견주었는지, 익히지 않은 답으로 시험했을 때 얼마나 맞고 언제 틀리는지 적었다.`}
+>
+  <div class="mx-auto max-w-[76rem] px-5 md:px-8">
+    <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">빨간 줄은 이렇게 긋는다</h1>
+    <div class="desk:grid-cols-[minmax(0,42rem)_1fr] mt-10 grid gap-x-16 gap-y-12 [&_h2]:border-ink [&_h2]:border-t-2 [&_h2]:pt-3 [&_h2]:text-xl [&_h2]:font-semibold [&_p]:mt-3">
+      <section>
+        <h2>무엇과 무엇을 견주나</h2>
+        <p><b class="font-semibold">AI 답 {num(latest.answers)}편.</b> GenRank.com은 매주 같은 질문을 여섯 AI에게 던지고 답을 글자 그대로 남긴다. {day(latest.week)} 주의 답을 공개 API로 받아 읽었다. 출처 표시, 주소, 화면에 붙는 안내 문구는 말투가 아니어서 걷어 냈다.</p>
+        <p><b class="font-semibold">사람 글 {num(human.pieces)}토막.</b> 챗GPT가 나오기 전인 2013~2020년의 한국 누리집 글이다. 웹 글 모음 mC4 한국어판에서 한국 누리집만 골라 200어절 안팎으로 잘랐다. 추천하고 비교하는 글 {num(human.advicePieces)}토막은 따로도 세어, 둘 중 사람이 더 많이 쓴 쪽과 견주었다. AI에게 불리하게 재지 않으려는 것이다.</p>
+
+        <h2 class="mt-12">언제 줄을 긋나</h2>
+        <p>글 길이를 맞춘 빈도가 사람보다 <b class="font-semibold">다섯 배</b> 넘게 잦으면 빨간 줄, <b class="font-semibold">세 배</b> 넘으면 연필 줄이다. 지금 빨간 줄 {red}가지, 연필 줄 {drawn.length - red}가지다. 답 100편에 두 편도 안 나오는 말은 긋지 않는다. 표제어와 뜻풀이, 고칠 말은 답 원문을 읽으며 Claude Code로 적었고, 숫자는 새 주가 나올 때마다 다시 센다.</p>
+        <p>사람 글이라도 100어절에 한두 곳은 그어진다. 세 곳이 넘는 글은 1,000편에 {Math.round(over(3))}편, 일곱 곳이 넘는 글은 {per(over(7))}편이다.</p>
+
+        <h2 class="mt-12">어느 섬 말씨인지는 얼마나 맞나</h2>
+        <p>질문을 다섯 묶음으로 나누어 네 묶음으로 익히고 남은 묶음으로 맞혀 보았다. 찍어서 맞힐 확률은 17%다.</p>
+        <table class="mt-5 w-full text-right tabular-nums">
+          <thead><tr class="text-pencil text-sm [&>th]:py-2 [&>th]:pl-3 [&>th]:font-normal"><td></td><th scope="col">섬을 맞힘</th><th scope="col">사람 글을 AI로 잘못 봄</th><th scope="col">AI 글을 놓침</th></tr></thead>
+          <tbody>
+            {sizes.map(([key, name]) => (
+              <tr class="border-hair border-t [&>td]:py-2.5"><th scope="row" class="py-2.5 text-left font-normal">{name}</th><td class="text-lg font-semibold">{table[key].right}%</td><td>{table[key].falseAlarm}%</td><td>{table[key].miss}%</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="text-pencil text-sm">AI 답 {num(table.all.answers)}편, 사람 글 {num(table.all.human)}토막. 가장 헷갈리는 섬은 {j(weakest.name, "로")} {table.all.lands[weakest.id]}%를 맞혔다.</p>
+
+        <h2 class="mt-12">언제 틀리나</h2>
+        <ul class="mt-3 list-outside list-disc space-y-2 pl-5">
+          <li>짧은 글. 40어절이 안 되면 어느 섬인지 말하지 않는다.</li>
+          <li>AI에게 메모를 주고 다듬게 한 글. 질문에 답한 글로 익혔기 때문에 섬은 거의 맞히지 못한다. 클로드(Opus 5.6)가 다듬은 글 {polish.memos}편으로 재니 빨간 줄은 100어절에 {per(polish.plain.per100)}곳 그어졌지만 클로드 섬이라고 짚은 것은 {polish.plain.located}편뿐이었다.</li>
+          <li>공문, 안내문, 상품 설명처럼 사람도 틀대로 쓰는 글. AI가 바로 그런 글에서 말을 배웠다.</li>
+        </ul>
+        <p>그래서 이 교정지는 남의 글이 AI 글인지 가리는 데 쓸 수 없다. 줄이 없다고 사람이 쓴 것도, 줄이 많다고 AI가 쓴 것도 아니다. 내 글을 내 말로 고칠 때만 쓴다.</p>
+      </section>
+
+      <aside class="space-y-12">
+        <section>
+          <h2>내 글은 어디로 가나</h2>
+          <p>아무 데도 가지 않는다. 교정은 브라우저 안에서 끝나고 글을 받는 서버가 없다. 쓰던 글은 창을 닫으면 사라진다.</p>
+        </section>
+        <section>
+          <h2>자료와 도구</h2>
+          <ul class="mt-3 space-y-3">
+            <li><a class="hover:text-pen underline underline-offset-4" href={GENRANK}>GenRank.com</a> 공개 API v2. 답 원문은 저장소에 올리지 않고 세어 낸 숫자와 60자 이하 인용만 싣는다.</li>
+            <li><a class="hover:text-pen underline underline-offset-4" href="https://huggingface.co/datasets/allenai/c4">mC4 한국어판</a>. Allen AI가 ODC-BY로 공개한 웹 글 모음. 원문은 싣지 않는다.</li>
+            <li>글꼴은 본명조, IBM Plex Sans KR, 나눔손글씨 펜. 모두 OFL이다.</li>
+            <li>코드와 사전은 <a class="hover:text-pen underline underline-offset-4" href={REPO}>GitHub</a>에 있다. 사전, 코드, 화면 글은 Claude Code로 썼다. 첫 화면의 보기 글 네 편도 AI 말투가 잘 보이게 지은 글이다.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>이 누리집의 글은</h2>
+          <p>우리가 쓴 글 {num(self.words)}어절에도 같은 빨간 펜을 대 보았다. {self.marks ? `남은 빨간 줄은 ${self.marks}곳이다.` : "빨간 줄이 하나도 남지 않을 때까지 고쳤다."} 누리집을 새로 낼 때마다 다시 댄다. 인용한 답과 표제어, 보기 글은 빼고 재었다.</p>
+        </section>
+        <section>
+          <h2>언제 다시 재나</h2>
+          <p>GenRank.com은 일요일마다 새 주의 답을 낸다. 월요일에 새 답을 받아 다시 센다. 지금 자료는 {day(latest.week)} 주다.</p>
+          <p>모델이 바뀌며 말투가 어떻게 달라졌는지는 {day(weeks[0])} 주부터 {day(weeks.at(-1)!)} 주까지 {weeks.length}번, 똑같은 질문 {panelSize}개에 한 답을 견주었다. 업종은 질문이 12개 넘는 {fields.length}개만 나누었다.</p>
+        </section>
+      </aside>
+    </div>
+  </div>
+</Page>

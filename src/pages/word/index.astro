@@ -1,0 +1,75 @@
+---
+import Source from "../../components/Source.astro";
+import Page from "../../layouts/Page.astro";
+import { drawn, humanShare, landOf, lands, latest, num, per, to, words } from "../../lib/site";
+
+const kinds = [
+  ["맺음말", "문장을 닫는 말"], ["첫마디", "글을 여는 말"], ["끝인사", "글을 접는 말"], ["이음말", "문장을 잇는 말"],
+  ["꾸밈말", "치켜세우고 얼버무리는 말"], ["이름씨", "자주 부르는 이름"], ["짜임", "글을 쌓는 꼴"], ["기호", "자판에 없는 버릇"],
+] as const;
+const rows = drawn.map((w) => {
+  const e = latest.entries[w.id];
+  const top = lands.reduce((a, b) => (e.share[b.id] > e.share[a.id] ? b : a));
+  return { ...w, grade: e.grade, top, share: e.share[top.id], saram: humanShare(w.id) };
+});
+const strongest = [...rows].sort((a, b) => b.share - a.share)[0];
+---
+
+<Page
+  path="/word/"
+  title={`AI 사투리 사전: AI가 입에 달고 사는 말 ${rows.length}가지`}
+  description={`‘다만’, ‘-기 좋은’, ‘알려주시면’. 여섯 AI의 답 ${num(latest.answers)}편에서 사람보다 세 배 넘게 자주 나온 말을 모아 뜻풀이와 고칠 말을 달았다.`}
+>
+  <div class="mx-auto max-w-[76rem] px-5 md:px-8">
+    <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">AI가 입에 달고 사는 말 {rows.length}가지</h1>
+    <p class="mt-4 max-w-[42rem]">여섯 AI의 답에서 사람 글보다 세 배 넘게 자주 나온 말만 실었다. 다섯 배가 넘으면 빨간 줄, 그 아래는 연필 줄이다. 첫 숫자는 그 말을 가장 자주 하는 AI가 답 100편 가운데 몇 편에서 썼는지, 뒤 숫자는 사람 글에서 센 것이다.</p>
+    <Source class="mt-2" what={`${num(latest.answers)}편을 세었다.`} />
+
+    <form class="border-ink mt-8 flex max-w-[30rem] items-end border-b-2" role="search" data-find>
+      <label for="q" class="sr-only">사전에서 찾기</label>
+      <input id="q" type="search" autocomplete="off" placeholder="사전에서 찾기. 이를테면 ‘꼽힙니다’" class="placeholder:text-pencil min-h-12 flex-1 bg-transparent text-lg outline-none" />
+    </form>
+    <p data-none hidden class="mt-6">사전에 없는 말이다. 사람도 흔히 쓰거나, AI가 생각보다 덜 쓰는 말일 수 있다. <a class="hover:text-pen underline underline-offset-4" href={to("/innocent/")}>억울한 말</a>도 찾아본다.</p>
+
+    {kinds.map(([kind, note]) => {
+      const list = rows.filter((w) => w.kind === kind).sort((a, b) => b.share - a.share);
+      return (
+        <section class="mt-14" data-kind>
+          <h2 class="flex items-baseline gap-3"><span class="font-serif text-2xl font-black md:text-3xl">{kind}</span><span class="text-pencil">{note}</span></h2>
+          <ul class="border-ink mt-3 border-t md:columns-2 md:gap-x-14">
+            {list.map((w) => (
+              <li class="border-hair break-inside-avoid border-b" data-word={`${w.head} ${w.mean} ${w.find.source}`}>
+                <a href={to(`/word/${w.id}/`)} class="hover:text-pen block py-3">
+                  <span class="flex flex-wrap items-baseline gap-x-2">
+                    <span class:list={["font-serif text-xl font-bold whitespace-nowrap", w.grade === "pencil" && "text-pencil"]}>{w.head}</span>
+                    <span class="leader" aria-hidden="true"></span>
+                    <span class="ml-auto text-[0.95rem] whitespace-nowrap">{w.top.name} <b class="font-semibold tabular-nums">{per(w.share)}</b>, 사람 <span class="tabular-nums">{per(w.saram)}</span></span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })}
+    <p class="text-pencil mt-10 text-sm">제일 흔한 말은 {landOf(strongest.top.id).name}의 ‘{strongest.head}’로, 답 100편 가운데 {per(strongest.share)}편에 나온다. 재 보았으나 사람과 크게 다르지 않아 뺀 말은 {words.length - rows.length}개다.</p>
+  </div>
+</Page>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>("#q")!;
+  const words = [...document.querySelectorAll<HTMLElement>("[data-word]")];
+  const kinds = [...document.querySelectorAll<HTMLElement>("[data-kind]")];
+  const find = () => {
+    const want = input.value.trim().replace(/^-/, "");
+    let shown = 0;
+    for (const w of words) {
+      w.hidden = want !== "" && !w.dataset.word!.includes(want);
+      if (!w.hidden) shown++;
+    }
+    for (const k of kinds) k.hidden = !k.querySelector("[data-word]:not([hidden])");
+    document.querySelector<HTMLElement>("[data-none]")!.hidden = shown > 0;
+  };
+  input.addEventListener("input", find);
+  input.form!.addEventListener("submit", (e) => e.preventDefault());
+</script>

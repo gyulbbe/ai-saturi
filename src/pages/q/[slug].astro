@@ -1,0 +1,73 @@
+---
+import Source from "../../components/Source.astro";
+import Page from "../../layouts/Page.astro";
+import { pen } from "../../lib/sheet";
+import { cards, fields, j, landOf, lands, per, questionUrl, retired, shortDay, to, type LandId } from "../../lib/site";
+
+export function getStaticPaths() {
+  return cards.map((c, i) => ({ params: { slug: c.slug }, props: { c, before: cards[i - 1] ?? cards.at(-1), after: cards[i + 1] ?? cards[0] } }));
+}
+const { c, before, after } = Astro.props;
+const density = (a: { red: number; words: number }) => (a.red / a.words) * 100;
+const rows = lands.filter((l) => c.now[l.id]).map((l) => ({ ...l, a: c.now[l.id]! }));
+const thick = rows.reduce((a, b) => (density(b.a) > density(a.a) ? b : a));
+const thin = rows.reduce((a, b) => (density(b.a) < density(a.a) ? b : a));
+const field = fields.find((f) => f.key === c.field);
+const families = (["chatgpt", "claude", "gemini"] as LandId[])
+  .map((land) => ({ land, list: [...retired.filter((r) => r.successor === land && c.old[r.id]).map((r) => ({ name: r.name, when: c.old[r.id].week, first: c.old[r.id].first })), ...(c.now[land] ? [{ name: landOf(land).model, when: "", first: c.now[land]!.first }] : [])] }))
+  .filter((f) => f.list.length > 1);
+---
+
+<Page
+  path={`/q/${c.slug}/`}
+  og={`q-${c.slug}`}
+  title={`“${c.text}” 여섯 AI의 첫마디`}
+  description={`같은 질문에 ${rows.slice(0, 2).map((r) => `${j(r.name, "는")} “${r.a.first}”`).join(", ")} 하고 입을 뗀다. 여섯 AI와 옛 모델의 첫마디를 나란히 적고 AI 말투에 빨간 줄을 그었다.`}
+>
+  <article class="mx-auto max-w-[76rem] px-5 md:px-8">
+    <p class="pt-8 text-[0.95rem] md:pt-12"><a href={to("/q/")} class="hover:text-pen underline underline-offset-4">조사지</a>{field && <> <a href={to(`/field/${field.key}/`)} class="text-pencil hover:text-pen">{field.name}</a></>}</p>
+    <h1 class="font-serif mt-2 max-w-[52rem] text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:text-5xl">{c.text}</h1>
+    <p class="mt-4 max-w-[42rem]">빨간 줄은 {thick.name}의 답이 100어절에 {per(density(thick.a))}곳으로 가장 짙고 {thin.name}의 답이 {per(density(thin.a))}곳으로 가장 옅다.</p>
+
+    <ol class="border-ink mt-8 border-t-2">
+      {rows.map((r) => (
+        <li class="border-hair grid gap-x-8 gap-y-1 border-b py-5 md:grid-cols-[11rem_1fr]">
+          <h2><a href={to(`/ai/${r.id}/`)} class="font-serif hover:text-pen text-xl font-black">{r.name}</a><span class="text-pencil block text-sm">{r.a.words}어절에 {r.a.red}곳</span></h2>
+          <div>
+            <p data-quote class="font-serif pt-1 text-lg leading-[2.3]" set:html={`“${pen(r.a.first)}”`} />
+            {r.a.last && <p data-quote class="font-serif mt-3 text-lg leading-[2.3]"><span class="text-pencil font-sans text-sm">맺는 말 </span><Fragment set:html={`“${pen(r.a.last)}”`} /></p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <Source class="mt-3" href={questionUrl(c.slug)} what="60자가 넘는 문장은 줄였다. 답 전체는 GenRank.com의 이 질문 쪽에 있다." />
+
+    {families.length > 0 && (
+      <section class="mt-16">
+        <h2 class="font-serif text-2xl font-black md:text-3xl">옛 모델은 이렇게 입을 뗐다</h2>
+        <div class="desk:grid-cols-3 mt-6 grid gap-x-12 gap-y-10">
+          {families.map((f) => (
+            <section>
+              <h3 class="border-ink border-t-2 pt-2 font-semibold">{landOf(f.land).name}</h3>
+              <ol class="mt-2">
+                {f.list.map((m) => (
+                  <li class="border-hair border-b py-3"><p class="text-pencil text-sm">{m.name}{m.when && `, ${shortDay(m.when)} 주`}</p><p class="font-serif">“{m.first}”</p></li>
+                ))}
+              </ol>
+            </section>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <nav class="border-ink mt-16 flex justify-between gap-6 border-t pt-4" aria-label="앞뒤 질문">
+      <a href={to(`/q/${before!.slug}/`)} class="hover:text-pen">← {before!.text}</a>
+      <a href={to(`/q/${after!.slug}/`)} class="hover:text-pen text-right">{after!.text} →</a>
+    </nav>
+  </article>
+</Page>
+
+<script>
+  import { settleQuotes } from "../../scripts/notes";
+  settleQuotes();
+</script>

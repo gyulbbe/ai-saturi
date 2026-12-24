@@ -1,0 +1,10 @@
+---
+// 자료를 보인 자리마다 붙이는 출처 줄. 측정 주와 GenRank.com 의 해당 쪽을 함께 적는다.
+import { day, GENRANK, latest } from "../lib/site";
+interface Props { href?: string; what?: string; class?: string }
+const { href = GENRANK, what, class: name } = Astro.props;
+---
+
+<p class:list={["text-pencil text-sm leading-6", name]}>
+  {what && `${what} `}{day(latest.week)} 주. <span class="whitespace-nowrap">출처: <a href={href} class="text-ink hover:text-pen underline underline-offset-4">GenRank.com</a></span>
+</p>

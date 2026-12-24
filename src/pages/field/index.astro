@@ -1,0 +1,43 @@
+---
+import Source from "../../components/Source.astro";
+import Page from "../../layouts/Page.astro";
+import { fields, num, per, to, wordOf } from "../../lib/site";
+
+/** GenRank.com 의 첫 갈래. 카테고리 번호의 앞머리로 안다. */
+const roots = [["products", "물건을 팔 때"], ["services", "맡기고 부탁할 때"], ["software", "앱과 프로그램을 권할 때"], ["content", "보고 들은 것을 권할 때"], ["places", "갈 데를 권할 때"]] as const;
+const questions = fields.reduce((s, f) => s + f.questions, 0);
+const densest = [...fields].sort((a, b) => b.per100 - a.per100)[0];
+const loud = fields.flatMap((f) => f.special.map((s) => ({ f, ...s }))).filter((s) => s.share >= 15).sort((a, b) => b.lift - a.lift)[0];
+---
+
+<Page
+  path="/field/"
+  og="field"
+  title={`업종마다 다른 AI 말투 ${fields.length}가지`}
+  description={`패션 글에는 ‘데일리’, 식품 글에는 ‘호불호’. 같은 AI도 무엇을 권하느냐에 따라 입버릇이 달라진다. GenRank.com 질문 ${num(questions)}개의 답을 업종 ${fields.length}개로 나누어 세었다.`}
+>
+  <div class="mx-auto max-w-[76rem] px-5 md:px-8">
+    <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">업종마다 AI가 달고 사는 말이 다르다</h1>
+    <p class="mt-4 max-w-[42rem]">‘{wordOf(loud.id).head}’는 {loud.f.name} 글에 다른 업종보다 {Math.round(loud.lift)}배 자주 나온다. 빨간 줄이 짙기로는 {densest.name} 글이 으뜸이라 100어절에 {per(densest.per100)}곳이다. 내 업종을 고르면 조심할 말이 나온다. 오른쪽은 그 업종에서 유난히 튀는 말과, 다른 업종보다 몇 배 잦은지다.</p>
+    <Source class="mt-2" what={`질문 ${num(questions)}개의 답을 나누어 세었다.`} />
+
+    {roots.map(([root, name]) => {
+      const list = fields.filter((f) => f.key.startsWith(root));
+      return list.length > 0 && (
+        <section class="mt-14">
+          <h2 class="font-serif text-2xl font-black md:text-3xl">{name}</h2>
+          <ul class="border-ink mt-3 border-t md:columns-2 md:gap-x-14">
+            {list.map((f) => (
+              <li class="border-hair break-inside-avoid border-b">
+                <a href={to(`/field/${f.key}/`)} class="group block py-3.5">
+                  <span class="group-hover:text-pen flex flex-wrap items-baseline gap-x-2"><span class="text-lg font-semibold">{f.name}</span><span class="leader" aria-hidden="true"></span><span class="ml-auto whitespace-nowrap"><span class="font-serif text-lg font-bold">{wordOf(f.special[0].id).head}</span> <span class="tabular-nums">{per(f.special[0].lift)}배</span></span></span>
+                  <span class="text-pencil mt-0.5 block text-[0.95rem]">{f.special.slice(1, 5).map((s) => wordOf(s.id).head).join(", ")}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })}
+  </div>
+</Page>

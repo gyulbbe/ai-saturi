@@ -1,0 +1,81 @@
+---
+import Generations from "../../components/Generations.astro";
+import SeaChart from "../../components/SeaChart.astro";
+import Source from "../../components/Source.astro";
+import Page from "../../layouts/Page.astro";
+import { chart, humanShare, j, landOf, lands, latest, lines, nearest, per, retired, ri, to, wordOf } from "../../lib/site";
+
+const rows = [
+  ...lands.map((l) => ({ id: l.id as string, name: l.name, note: l.model, ri: ri(l.id, "saram"), now: true })),
+  ...retired.filter((r) => chart.sunk[r.id]).map((r) => ({ id: r.id, name: r.name, note: "이제 재지 않는다", ri: ri(r.id, "saram"), now: false })),
+].sort((a, b) => a.ri - b.ri);
+const farthest = Math.max(...rows.map((r) => r.ri));
+/** 후손보다 남의 집 섬에 더 가까운 옛 모델 */
+const strays = retired
+  .filter((r) => r.successor && chart.sunk[r.id])
+  .map((r) => ({ ...r, near: nearest(r.id), heir: landOf(r.successor!) }))
+  .filter((r) => r.near.id !== r.heir.id && ri(r.id, r.heir.id) - ri(r.id, r.near.id) >= 30)
+  .sort((a, b) => ri(b.id, b.heir.id) - ri(b.id, b.near.id) - (ri(a.id, a.heir.id) - ri(a.id, a.near.id)));
+const stay = lines.map((l) => ({ land: landOf(l.land), first: l.models[0], drift: chart.sunk[l.models[0].id] ? ri(l.models[0].id, l.land) : 0 })).sort((a, b) => a.drift - b.drift);
+const plates = ["daman", "gi-joeun", "juyo", "pyeoni", "jophyeo", "geurim-geulja"].map(wordOf);
+---
+
+<Page
+  path="/map/"
+  og="map"
+  title="말투 해도: 여섯 AI는 섬이고 사람 말은 뭍이다"
+  description="챗GPT, 클로드, 제미나이, 구글 AI 개요, 네이버 AI탭, 네이버 AI 브리핑의 말투가 서로 얼마나 다르고 사람 말에서 얼마나 떨어져 있는지 재어 그린 지도. 옛 모델이 떠 있던 자리도 함께 놓았다."
+>
+  <div class="mx-auto max-w-[76rem] px-5 md:px-8">
+    <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">여섯 AI는 섬이고 사람 말은 뭍이다</h1>
+    <p class="mt-4 max-w-[42rem]">두 자리가 멀수록 쓰는 말이 다르다. 작은 동그라미는 이제 GenRank.com이 재지 않는 옛 모델이고, 점선은 같은 회사의 모델이 바뀌며 옮겨 온 길이다.</p>
+    <figure class="mt-8">
+      <SeaChart view="full" label={`말투 해도. ${rows.map((r) => `${r.name} 뭍까지 ${r.ri}리`).join(", ")}`} class="max-md:hidden" />
+      <SeaChart label={`말투 해도. ${lands.map((l) => `${l.name} 뭍까지 ${ri(l.id, "saram")}리`).join(", ")}`} class="md:hidden" />
+      <figcaption><Source class="mt-3" what="표제어마다 100어절에 몇 번 나오는지를 견주어 거리를 냈다." /></figcaption>
+    </figure>
+
+    <div class="mt-16 grid gap-x-16 gap-y-14 md:grid-cols-2">
+      <section>
+        <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">뭍까지 몇 리인가</h2>
+        <ul class="mt-3">
+          {rows.map((r) => (
+            <li class="py-1.5">
+              <p class="flex items-baseline justify-between gap-4">
+                <span class="whitespace-nowrap">{r.now ? <a href={to(`/ai/${r.id}/`)} class="hover:text-pen font-semibold">{r.name}</a> : <span class="text-pencil">{r.name}</span>}</span>
+                <span class:list={["tabular-nums", !r.now && "text-pencil"]}>{r.ri}리</span>
+              </p>
+              <span class:list={["mt-1 block h-1.5 rounded-r-xs", r.now ? "bg-ink" : "border-pencil border"]} style={`width:${((r.ri / farthest) * 100).toFixed(1)}%`}></span>
+            </li>
+          ))}
+        </ul>
+        <p class="text-pencil mt-3 text-sm">빈 막대는 옛 모델이다. 말투 거리 1을 100리로 적었다.</p>
+      </section>
+
+      <section class="space-y-8">
+        <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">모델이 바뀌면 말투도 바뀐다</h2>
+        {strays.map((r) => (
+          <p class="!mt-4"><b class="font-serif text-xl font-black">{j(r.name, "는")} {r.heir.name}보다 {j(r.near.name, "를")} 닮았다.</b><br />{r.heir.name}의 옛 모델인데 지금 {r.heir.name} 섬까지는 {ri(r.id, r.heir.id)}리, {r.near.name} 섬까지는 {ri(r.id, r.near.id)}리다.</p>
+        ))}
+        <p class="!mt-6"><b class="font-serif text-xl font-black">{stay[0].land.name}만 제자리를 지켰다.</b><br />{stay[0].first.name}에서 지금까지 {stay[0].drift}리를 움직였다. {stay.slice(1).map((s) => `${s.land.name}는 ${s.drift}리`).join(", ")}를 옮겨 왔다.</p>
+        <Generations />
+      </section>
+    </div>
+
+    <section class="mt-20">
+      <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">같은 말이 어느 섬에서 나는가</h2>
+      <p class="mt-3 max-w-[42rem]">방언 지도처럼 낱말 하나에 지도 한 장을 그렸다. 빗금이 짙을수록 그 섬에서 자주 쓰고, 숫자는 답 100편 가운데 몇 편인지다. {" "}<a href={to("/word/")} class="hover:text-pen underline underline-offset-4">나머지 낱말의 지도</a>는 사전에 있다.</p>
+      <ul class="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {plates.map((w) => (
+          <li>
+            <a href={to(`/word/${w.id}/`)} class="group block">
+              <span class="font-serif group-hover:text-pen mb-2 block text-2xl font-black">{w.head}</span>
+              <SeaChart share={latest.entries[w.id].share} human={humanShare(w.id)} label={`‘${w.head}’ 지도. ${lands.map((l) => `${l.name} ${per(latest.entries[w.id].share[l.id])}`).join(", ")}, 사람 ${per(humanShare(w.id))}`} />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <Source class="mt-6" />
+    </section>
+  </div>
+</Page>

@@ -1,0 +1,102 @@
+---
+import Generations from "../../components/Generations.astro";
+import Quote from "../../components/Quote.astro";
+import SeaChart from "../../components/SeaChart.astro";
+import Source from "../../components/Source.astro";
+import Page from "../../layouts/Page.astro";
+import { bars, mended } from "../../lib/sheet";
+import { drawn, fields, humanShare, landOf, lands, latest, per, quotes, to, wordOf } from "../../lib/site";
+
+export function getStaticPaths() {
+  return drawn.map((w, i) => ({ params: { id: w.id }, props: { w, before: drawn[i - 1] ?? drawn.at(-1), after: drawn[i + 1] ?? drawn[0] } }));
+}
+const { w, before, after } = Astro.props;
+const e = latest.entries[w.id];
+const saram = humanShare(w.id);
+const top = lands.reduce((a, b) => (e.share[b.id] > e.share[a.id] ? b : a));
+const times = e.times[e.top];
+const list = quotes[w.id] ?? [];
+const repairs = list.map((q) => ({ ...q, after: mended(q.text, w.id) })).filter((q) => q.after && q.after !== q.text).slice(0, 2);
+const pair = w.pair ? wordOf(w.pair) : null;
+const thick = fields.map((f) => ({ ...f, hit: f.special.find((s) => s.id === w.id) })).filter((f) => f.hit).sort((a, b) => b.hit!.lift - a.hit!.lift).slice(0, 5);
+const head = w.head.replace(/\*\*/g, "");
+---
+
+<Page
+  path={`/word/${w.id}/`}
+  og={`word-${w.id}`}
+  title={`‘${head}’는 누구 말투인가: AI 사투리 사전`}
+  description={`${w.mean} ${top.name}의 답 100편 가운데 ${per(e.share[top.id])}편, 사람 글 100편 가운데 ${per(saram)}편에 나온다. 고칠 말과 실제로 쓰인 문장을 함께 실었다.`}
+>
+  <article class="mx-auto max-w-[76rem] px-5 md:px-8">
+    <p class="pt-8 text-[0.95rem] md:pt-12"><a href={to("/word/")} class="hover:text-pen underline underline-offset-4">사전</a> <span class="text-pencil">{w.kind}, {e.grade === "red" ? "빨간 줄" : "연필 줄"}</span></p>
+    <h1 class="font-serif mt-2 text-[2.6rem] leading-[1.2] font-black tracking-[-0.02em] md:text-7xl">{w.head}</h1>
+    <p class="mt-5 max-w-[40rem] text-lg leading-8 md:text-xl md:leading-9">{w.mean}</p>
+
+    <div class="desk:grid-cols-[minmax(0,1fr)_27rem] desk:gap-x-16 mt-10 grid gap-y-12">
+      <div class="space-y-12">
+        <section>
+          <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">누가 얼마나 쓰나</h2>
+          <p class="mt-2 mb-4">{saram < 0.05 ? <>{top.name}의 답 100편 가운데 {per(e.share[top.id])}편에 나오고, 사람 글에서는 거의 찾지 못했다.</> : <>{top.name}의 답 100편 가운데 {per(e.share[top.id])}편, 사람 글 100편 가운데 {per(saram)}편에 나온다. 글 길이를 맞추면 {landOf(e.top).name}{times >= 3 ? <>의 버릇이 가장 심해서 사람의 {times >= 10 ? Math.round(times) : times}배다.</> : "가 가장 잦다."}</>}</p>
+          <Fragment set:html={bars(lands.map((l) => e.share[l.id]), saram, { wide: true })} />
+          <Source class="mt-3" what="숫자는 100편 가운데 몇 편." />
+        </section>
+
+        {list.length > 0 && (
+          <section>
+            <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">이렇게 쓴다</h2>
+            <div class="mt-2 space-y-5">{list.map((q) => <Quote {...q} only={w.id} />)}</div>
+          </section>
+        )}
+
+        <section>
+          <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">이렇게 고친다</h2>
+          {repairs.length > 0 ? (
+            <ul class="mt-3 space-y-4">
+              {repairs.map((q) => (
+                <li><p class="text-pencil font-serif line-through decoration-1">{q.text}</p><p class="font-serif text-lg">{q.after}</p></li>
+              ))}
+            </ul>
+          ) : <p class="mt-3">기계가 대신 고쳐 줄 수 없는 말이다. 내가 겪은 것을 적어야 한다.</p>}
+          {w.ask && <p class="mt-5">고치기 전에 스스로 묻는다. <span class="font-pen text-pen text-[1.7rem] leading-8">{w.ask}</span></p>}
+          <p class="mt-6"><a href={to("/")} class="bg-ink text-paper hover:bg-pen inline-flex min-h-11 items-center px-5 font-semibold transition-colors">내 글에서 찾아보기</a></p>
+        </section>
+
+        {pair && (
+          <section>
+            <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">사람은 이렇게 말한다</h2>
+            <p class="mt-3"><a href={to(`/saram/#${pair.id}`)} class="font-serif hover:text-pen text-2xl font-black">{pair.head}</a></p>
+            <p class="mt-1">{pair.mean}</p>
+          </section>
+        )}
+      </div>
+
+      <div class="space-y-12">
+        <figure>
+          <SeaChart label={`‘${head}’를 쓰는 섬. ${lands.map((l) => `${l.name} ${per(e.share[l.id])}`).join(", ")}, 사람 ${per(saram)}`} share={e.share} human={saram} />
+          <figcaption class="text-pencil mt-3 text-sm leading-6">빗금이 짙을수록 그 섬에서 자주 쓴다. 숫자는 100편 가운데 몇 편.</figcaption>
+        </figure>
+        {thick.length > 0 && (
+          <section>
+            <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">유난히 많은 업종</h2>
+            <ul class="mt-2">
+              {thick.map((f) => (
+                <li class="border-hair flex items-baseline gap-2 border-b py-2"><a href={to(`/field/${f.key}/`)} class="hover:text-pen underline-offset-4 hover:underline">{f.name}</a><span class="leader" aria-hidden="true"></span><span class="whitespace-nowrap">다른 업종의 {f.hit!.lift}배</span></li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
+
+    <section class="mt-14">
+      <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">모델이 바뀔 때마다</h2>
+      <div class="mt-5"><Generations id={w.id} /></div>
+    </section>
+
+    <nav class="border-ink mt-16 flex justify-between gap-6 border-t pt-4" aria-label="앞뒤 낱말">
+      <a href={to(`/word/${before.id}/`)} class="hover:text-pen">← {before.head}</a>
+      <a href={to(`/word/${after.id}/`)} class="hover:text-pen text-right">{after.head} →</a>
+    </nav>
+  </article>
+</Page>

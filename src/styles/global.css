@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Noto Serif KR Variable", "Apple SD Gothic Neo", serif;
+  --font-sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-pen: "Nanum Pen Script", cursive;
+
+  /* 종이, 잉크, 빨간 펜, 연필. 색은 이 넷뿐이다. */
+  --color-paper: #ffffff;
+  --color-ink: #171614;
+  --color-pen: #cf2418;
+  --color-pencil: #6f6e69;
+  --color-hair: #d8d7d1;
+  --color-blot: #fbe9e6;
+
+  --breakpoint-desk: 64rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper text-ink font-sans text-[1.0625rem] leading-[1.75] antialiased;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-pen);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ── 빨간 펜 ─────────────────────────────────────────────────────────
+   줄은 그림이라 글이 두 줄로 꺾여도 줄마다 새로 그어진다. */
+@utility pen-strike {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M.5 11.6C18 9.6 41 12.4 63 10.4 78 9 90 10.2 99.5 8.6' fill='none' stroke='%23cf2418' stroke-width='1.7' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+@utility pen-wave {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='6'%3E%3Cpath d='M0 3.6C2.3.8 4.6.8 7 3.2S11.7 5.8 14 3.6' fill='none' stroke='%23cf2418' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-position: 0 100%;
+  background-size: 14px 6px;
+  background-repeat: repeat-x;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+@utility pencil-line {
+  background-image: linear-gradient(var(--color-pencil), var(--color-pencil));
+  background-position: 0 calc(100% - 0.1em);
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+/* 글 위에 적는 손글씨. 옆 손글씨와 부딪치면 스크립트가 --slide 로 비켜 놓는다. */
+@utility pen-note {
+  &::before {
+    content: attr(data-pen);
+    display: var(--note, block);
+    position: absolute;
+    left: var(--slide, 0.1em);
+    top: -0.84em;
+    font: 400 1.2em / 1 var(--font-pen);
+    letter-spacing: -0.01em;
+    color: var(--color-pen);
+    white-space: nowrap;
+    transform: rotate(-2.2deg);
+    transform-origin: 0 100%;
+    pointer-events: none;
+  }
+}
+/* 빼라는 표시, 돼지꼬리 */
+@utility pen-tail {
+  &::after {
+    content: "";
+    position: absolute;
+    right: -0.55em;
+    bottom: 0.5em;
+    width: 0.9em;
+    height: 0.9em;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M1 13.5C6 13 10.5 11 13 7.6 14.8 5 13.6 2 11.2 2.6 8.6 3.3 9 7.4 11.8 9.4 13.8 10.8 16.4 10.8 19 9.6' fill='none' stroke='%23cf2418' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    pointer-events: none;
+  }
+}
+/* 교정지 네 귀퉁이의 재단 표시 */
+@utility crop-marks {
+  --m: var(--color-ink);
+  background:
+    linear-gradient(var(--m), var(--m)) 0 14px / 9px 1px,
+    linear-gradient(var(--m), var(--m)) 14px 0 / 1px 9px,
+    linear-gradient(var(--m), var(--m)) 100% 14px / 9px 1px,
+    linear-gradient(var(--m), var(--m)) calc(100% - 14px) 0 / 1px 9px,
+    linear-gradient(var(--m), var(--m)) 0 calc(100% - 14px) / 9px 1px,
+    linear-gradient(var(--m), var(--m)) 14px 100% / 1px 9px,
+    linear-gradient(var(--m), var(--m)) 100% calc(100% - 14px) / 9px 1px,
+    linear-gradient(var(--m), var(--m)) calc(100% - 14px) 100% / 1px 9px;
+  background-repeat: no-repeat;
+}
+/* 차례표처럼 점으로 잇는 줄 */
+@utility leader {
+  flex: 1 1 1.5rem;
+  min-width: 1rem;
+  height: 1em;
+  background: radial-gradient(circle, var(--color-pencil) 0.8px, transparent 1px) 0 0.72em / 7px 3px repeat-x;
+}
+
+@keyframes stamp {
+  0% { opacity: 0; transform: rotate(-9deg) scale(1.7); }
+  60% { opacity: 1; transform: rotate(-9deg) scale(0.96); }
+  100% { opacity: 1; transform: rotate(-9deg) scale(1); }
+}
+/* 교정지의 글. 거울 층과 입력 칸이 한 글자도 어긋나지 않게 같은 모양을 쓴다. */
+@utility manuscript {
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  font-weight: 450;
+  line-height: 2.5;
+  letter-spacing: -0.005em;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  @variant desk {
+    font-size: 1.3125rem;
+  }
+}
+@utility animate-stamp {
+  animation: stamp 0.42s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+@keyframes wet {
+  from { color: var(--color-pen); }
+  to { color: inherit; }
+}
+@utility animate-wet {
+  animation: wet 2.4s ease-out both;
+}

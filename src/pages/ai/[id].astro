@@ -1,0 +1,120 @@
+---
+import Quote from "../../components/Quote.astro";
+import SeaChart from "../../components/SeaChart.astro";
+import Source from "../../components/Source.astro";
+import Page from "../../layouts/Page.astro";
+import { promptFor } from "../../lib/prompt";
+import { drift, habits, landOf, lands, latest, lines, num, per, rareAt, ri, to, voices, type LandId } from "../../lib/site";
+
+export function getStaticPaths() {
+  return lands.map((l) => ({ params: { id: l.id }, props: { l } }));
+}
+const { l } = Astro.props;
+const id = l.id as LandId;
+const own = latest.lands[id];
+const list = habits(id, 12);
+const middle = own.per100[1];
+const rare = rareAt(middle);
+const changed = drift(id, 6);
+const line = lines.find((x) => x.land === id);
+const near = [...lands.filter((x) => x.id !== id).map((x) => ({ name: `${x.name} 섬`, ri: ri(id, x.id), href: `/ai/${x.id}/` })), { name: "뭍 (사람 말)", ri: ri(id, "saram"), href: "/saram/" }].sort((a, b) => a.ri - b.ri);
+/** 지시문을 받아 주는 AI 만 부탁말을 싣는다. 검색 결과에 붙는 답에는 부탁할 창구가 없다. */
+const asks = ["chatgpt", "claude", "gemini"].includes(id);
+const top3 = list.filter((r) => r.word.kind !== "짜임" && r.word.kind !== "기호").slice(0, 3).map((r) => r.word.head);
+---
+
+<Page
+  path={`/ai/${id}/`}
+  og={`ai-${id}`}
+  title={`${l.name} 말투: ${top3.map((h) => `‘${h}’`).join(", ")}`}
+  description={`${l.name}(${l.model})의 답 ${num(own.answers)}편을 세어 뽑은 입버릇. 첫마디와 끝마디, 다른 AI와 얼마나 다른지, 사람 말에서 얼마나 떨어져 있는지 적었다.`}
+>
+  <article class="mx-auto max-w-[76rem] px-5 md:px-8">
+    <p class="pt-8 text-[0.95rem] md:pt-12"><a href={to("/map/")} class="hover:text-pen underline underline-offset-4">해도</a> <span class="text-pencil">{l.model}</span></p>
+    <h1 class="font-serif mt-2 text-[2.6rem] leading-[1.2] font-black tracking-[-0.02em] md:text-7xl">{l.name} 섬</h1>
+    <p class="mt-5 max-w-[42rem] text-lg leading-8 md:text-xl md:leading-9">답 {num(own.answers)}편을 읽었다. 100어절에 빨간 줄이 {per(middle)}곳 그어진다. 사람 글 1,000편을 재도 이보다 짙은 글은 {rare < 1 ? "한 편이 안 된다" : `${Math.round(rare)}편뿐이다`}.</p>
+
+    <div class="desk:grid-cols-[minmax(0,1fr)_27rem] desk:gap-x-16 mt-10 grid gap-y-12">
+      <section>
+        <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">이 섬의 입버릇</h2>
+        <table class="mt-3 w-full text-[0.95rem]">
+          <thead>
+            <tr class="text-pencil text-right text-sm [&>th]:py-1 [&>th]:pl-4 [&>th]:font-normal"><th scope="col" class="!pl-0 text-left">답 100편 가운데 몇 편에 나오나</th><th scope="col">{l.name}</th><th scope="col">다른 다섯</th><th scope="col">사람</th></tr>
+          </thead>
+          <tbody>
+            {list.map((r) => (
+              <tr class="border-hair border-t text-right tabular-nums [&>td]:py-2.5 [&>td]:pl-4">
+                <th scope="row" class="py-2.5 text-left"><a href={to(`/word/${r.word.id}/`)} class="font-serif hover:text-pen text-xl font-bold">{r.word.head}</a></th>
+                <td class="text-lg font-semibold">{per(r.share)}</td>
+                <td>{per(r.rest)}</td>
+                <td class="text-pen">{per(r.human)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <Source class="mt-3" what="다른 다섯은 나머지 섬의 평균이다." />
+      </section>
+
+      <div class="space-y-10">
+        <figure>
+          <SeaChart here={id} label={`${l.name} 섬의 자리. ${near.map((n) => `${n.name}까지 ${n.ri}리`).join(", ")}`} />
+          <figcaption class="mt-4">
+            <ul>
+              {near.map((n) => (
+                <li class="flex items-baseline gap-2 py-0.5"><a href={to(n.href)} class:list={["hover:text-pen", n.name.startsWith("뭍") && "text-pen font-semibold"]}>{n.name}</a><span class="leader" aria-hidden="true"></span><span class="tabular-nums">{n.ri}리</span></li>
+              ))}
+            </ul>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <section class="mt-16 grid gap-x-16 gap-y-10 md:grid-cols-2">
+      <div>
+        <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">입을 떼는 말</h2>
+        <div class="mt-3 space-y-5">{voices[id].open.slice(0, 3).map((q) => <Quote {...q} />)}</div>
+      </div>
+      <div>
+        <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">말을 맺는 말</h2>
+        <div class="mt-3 space-y-5">{voices[id].close.slice(0, 3).map((q) => <Quote {...q} />)}</div>
+      </div>
+    </section>
+
+    {changed && line && (
+      <section class="mt-16">
+        <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">모델이 바뀌면서 달라진 말</h2>
+        <p class="mt-2 max-w-[42rem]">같은 질문에 {line.models.map((m) => m.name).join(", ")}가 차례로 한 답을 세었다. 숫자는 답 100편 가운데 몇 편이다.</p>
+        <div class="mt-5 grid gap-x-16 gap-y-8 md:grid-cols-2">
+          {([["늘어난 말", changed.up], ["줄어든 말", changed.down]] as const).map(([name, rows]) => (
+            <div>
+              <h3 class="text-pencil">{name}</h3>
+              <ul class="border-hair mt-1 border-t">
+                {rows.map((r) => (
+                  <li class="border-hair flex flex-wrap items-baseline gap-x-2 border-b py-2.5"><a href={to(`/word/${r.word.id}/`)} class="font-serif hover:text-pen text-lg font-bold">{r.word.head}</a><span class="leader" aria-hidden="true"></span><span class="ml-auto tabular-nums whitespace-nowrap">{r.path.map((v, i) => <><span class:list={[i === r.path.length - 1 ? "text-lg font-semibold" : "text-pencil"]}>{per(v)}</span>{i < r.path.length - 1 && <span class="text-pencil"> → </span>}</>)}</span></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {asks && (
+      <section class="mt-16">
+        <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">{l.name}에게 미리 시키기</h2>
+        <p class="mt-2 max-w-[42rem]">글을 맡기기 전에 이 부탁말을 먼저 붙인다. 위에서 센 입버릇을 막고, 모르는 일은 지어내지 말고 비워 두라고 시킨다.</p>
+        <pre class="border-ink mt-4 max-h-80 overflow-auto border p-5 font-sans text-[0.95rem] leading-7 whitespace-pre-wrap" data-prompt tabindex="0">{promptFor(id)}</pre>
+        <button type="button" data-copy-prompt class="bg-ink text-paper hover:bg-pen mt-3 min-h-11 px-5 font-semibold transition-colors">부탁말 복사</button>
+      </section>
+    )}
+  </article>
+</Page>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("[data-copy-prompt]");
+  button?.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(document.querySelector("[data-prompt]")!.textContent!);
+    button.textContent = "복사했다";
+    setTimeout(() => (button.textContent = "부탁말 복사"), 2500);
+  });
+</script>

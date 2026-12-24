@@ -1,0 +1,13 @@
+---
+import Page from "../layouts/Page.astro";
+import { to } from "../lib/site";
+---
+
+<Page path="/404/" title="여기는 바다다: AI 사투리" description="찾는 쪽이 없다. 교정지, 해도, 사전으로 돌아가는 길.">
+  <meta slot="head" name="robots" content="noindex" />
+  <div class="mx-auto max-w-[76rem] px-5 pt-20 md:px-8">
+    <h1 class="font-serif text-5xl font-black">여기는 바다다</h1>
+    <p class="mt-4">찾는 쪽이 없다. 주소가 바뀌었거나, 새 주의 자료에서 빠진 질문일 수 있다.</p>
+    <p class="mt-8 flex flex-wrap gap-5"><a href={to("/")} class="bg-ink text-paper hover:bg-pen inline-flex min-h-11 items-center px-5 font-semibold transition-colors">교정지로 돌아가기</a><a href={to("/word/")} class="hover:text-pen inline-flex min-h-11 items-center underline underline-offset-4">사전 펼치기</a></p>
+  </div>
+</Page>

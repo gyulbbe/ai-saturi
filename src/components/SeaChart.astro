@@ -1,0 +1,148 @@
+---
+// 말투 해도. 여섯 AI 는 섬, 사람은 오른쪽 뭍이다. 섬과 섬 사이 거리는 말투를 재서 놓았다.
+import { chart, lands, per, retired } from "../lib/site";
+
+interface Props {
+  label: string;
+  /** desk: 섬과 뭍만 잘라 보인다. full: 왼쪽 바다의 옛 모델까지 보인다. */
+  view?: "desk" | "full";
+  boat?: [number, number];
+  /** 빨간 테두리로 짚어 보일 섬 */
+  here?: string;
+  /** 섬마다 답 100편에 몇 편. 주면 빗금으로 짙기를 그린다. */
+  share?: Record<string, number>;
+  human?: number;
+  class?: string;
+}
+const { label, view = "desk", boat, here, share, human = 0, class: name } = Astro.props;
+/** 섬 모양을 모두 담는 네모 */
+const box = (id: string) => {
+  const points = chart.lands[id as "claude"].shape.match(/-?[\d.]+ -?[\d.]+/g)!.map((p) => p.split(" ").map(Number));
+  const [xs, ys] = [0, 1].map((k) => points.map((p) => p[k]));
+  return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+};
+const boxes = lands.map((l) => box(l.id));
+const [x, y, w, h] = (() => {
+  if (view === "full") return [0, 0, chart.width, chart.height];
+  const [left, top] = [Math.min(...boxes.map((b) => b.x)) - 26, Math.min(...boxes.map((b) => b.y)) - 26].map(Math.round);
+  return [left, top, Math.round(chart.saram.at[0]) + 162 - left, Math.round(Math.max(...boxes.map((b) => b.y + b.h))) + 26 - top];
+})();
+const names: Record<string, string[]> = { chatgpt: ["챗GPT"], claude: ["클로드"], gemini: ["제미나이"], google: ["구글", "AI 개요"], "naver-tab": ["네이버", "AI탭"], "naver-brief": ["네이버", "AI 브리핑"] };
+const shade = (v: number) => (v >= 50 ? 5 : v >= 30 ? 4 : v >= 15 ? 3 : v >= 5 ? 2 : v >= 1 ? 1 : 0);
+const gaps = [0, 15, 9.5, 6.5, 4.4, 3];
+const land = chart.saram.at;
+const boatAt = boat ?? [0, 0];
+// 한 쪽에 해도가 여럿일 때 무늬 이름이 겹치지 않게 한다. 빌드할 때마다 같은 이름이 나온다.
+const uid = [...`${label}${view}`].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
+
+/** 가라앉은 옛 모델. 가까이 붙은 같은 집안은 이름표 하나로 묶고, 이름표는 섬과 겹치지 않는 쪽에 놓는다. */
+const SHORT: Record<string, string> = { "gpt-5-4": "GPT-5.4", "gpt-5-6": "GPT-5.6", "claude-4-5": "하이쿠 4.5", "claude-5": "소네트 5", "gemini-3": "3", "gemini-3-1": "3.1", "gemini-3-7": "3.7", "gemini-3-6": "3.6", "google-mode": "구글 AI 모드", copilot: "코파일럿", sonar: "퍼플렉시티", grok: "그록 4.3" };
+const sunk = retired.filter((r) => chart.sunk[r.id]).map((r) => ({ ...r, at: chart.sunk[r.id].at }));
+const routes = lands.map((l) => [...sunk.filter((r) => r.successor === l.id).map((r) => r.at), chart.lands[l.id].at]).filter((r) => r.length > 2);
+const tags = (() => {
+  if (view !== "full") return [];
+  const gemini = sunk.filter((r) => r.id.startsWith("gemini"));
+  const rest = sunk.filter((r) => !r.id.startsWith("gemini")).map((r) => ({ text: SHORT[r.id], at: r.at, half: 0 }));
+  const middle = [0, 1].map((k) => gemini.reduce((s, r) => s + r.at[k], 0) / gemini.length) as [number, number];
+  const half = Math.max(0, ...gemini.map((r) => Math.abs(r.at[0] - middle[0])));
+  const all = gemini.length ? [...rest, { text: `제미나이 ${gemini.map((r) => SHORT[r.id]).sort().filter((_, i, a) => i === 0 || i === a.length - 1).join("~")}`, at: middle, half }] : rest;
+  const steps = routes.flatMap((r) => r.slice(1).flatMap(([bx, by], i) => {
+    const [ax, ay] = r[i];
+    const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 10);
+    return Array.from({ length: n }, (_, k) => ({ x: ax + ((bx - ax) * k) / n - 5, y: ay + ((by - ay) * k) / n - 5, w: 10, h: 10 }));
+  }));
+  const busy = [...sunk.map((r) => ({ x: r.at[0] - 8, y: r.at[1] - 8, w: 16, h: 16 })), ...steps, ...boxes];
+  return all.sort((a, b) => a.at[0] - b.at[0]).map((t) => {
+    const width = [...t.text].reduce((s, c) => s + (/[가-힣]/.test(c) ? 15 : 8.5), 0);
+    const seats = [
+      { x: t.at[0] + 14 + t.half, y: t.at[1] + 5, anchor: "start" }, { x: t.at[0] - 14 - t.half, y: t.at[1] + 5, anchor: "end" },
+      { x: t.at[0], y: t.at[1] - 15, anchor: "middle" }, { x: t.at[0], y: t.at[1] + 27, anchor: "middle" },
+      { x: t.at[0] - 16, y: t.at[1] + 40, anchor: "middle" }, { x: t.at[0], y: t.at[1] - 32, anchor: "middle" },
+    ].map((s) => {
+      const left = s.anchor === "start" ? s.x : s.anchor === "end" ? s.x - width : s.x - width / 2;
+      const box = { x: left - 2, y: s.y - 15, w: width + 4, h: 20 };
+      const hit = busy.reduce((n, b) => n + Math.max(0, Math.min(box.x + box.w, b.x + b.w) - Math.max(box.x, b.x)) * Math.max(0, Math.min(box.y + box.h, b.y + b.h) - Math.max(box.y, b.y)), 0) + (left < 18 ? 4000 : 0);
+      return { ...s, box, hit };
+    });
+    const best = seats.reduce((a, b) => (b.hit < a.hit ? b : a));
+    busy.push(best.box);
+    return { text: t.text, x: best.x, y: best.y, anchor: best.anchor };
+  });
+})();
+---
+
+<svg viewBox={`${x} ${y} ${w} ${h}`} role="img" aria-label={label} class:list={["block h-auto w-full select-none", name]}>
+  <defs>
+    <clipPath id={`f${uid}`}><rect x={x + 9} y={y + 9} width={w - 18} height={h - 18} /></clipPath>
+    {share && gaps.slice(1).map((gap, i) => (
+      <pattern id={`h${uid}${i + 1}`} width={gap} height={gap} patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><path d={`M0 0V${gap}`} stroke="var(--color-ink)" stroke-width="1.5" /></pattern>
+    ))}
+  </defs>
+  <g clip-path={`url(#f${uid})`}>
+    <rect x={x} y={y} width={w} height={h} fill="var(--color-paper)" />
+    <g fill="none" stroke="var(--color-ink)" stroke-width=".8">
+      {chart.waves.map((d, i) => <path d={d} opacity={[0.6, 0.4, 0.24, 0.14][i]} />)}
+    </g>
+    {view === "full" && routes.map((r) => <path d={"M" + r.map(([px, py]) => `${px} ${py}`).join("L")} fill="none" stroke="var(--color-ink)" stroke-width="1.8" stroke-dasharray="1 7" stroke-linecap="round" />)}
+    <path d={chart.saram.shape} fill="var(--color-paper)" stroke="var(--color-ink)" stroke-width="1.8" />
+    {share && shade(human) > 0 && <path d={chart.saram.shape} fill={`url(#h${uid}${shade(human)})`} opacity=".5" />}
+    {lands.map((l) => (
+      <g>
+        <path d={chart.lands[l.id].shape} fill={l.id === here ? "var(--color-blot)" : "var(--color-paper)"} stroke={l.id === here ? "var(--color-pen)" : "var(--color-ink)"} stroke-width={l.id === here ? 3.4 : 1.8} stroke-linejoin="round" />
+        {share && shade(share[l.id]) > 0 && <path d={chart.lands[l.id].shape} fill={`url(#h${uid}${shade(share[l.id])})`} opacity=".62" />}
+      </g>
+    ))}
+  </g>
+
+  <g font-family="var(--font-serif)" font-weight="800" text-anchor="middle" fill="var(--color-ink)" stroke="var(--color-paper)" stroke-width={share ? 7 : 5} stroke-linejoin="round" paint-order="stroke">
+    {lands.map((l) => {
+      const [cx, cy] = chart.lands[l.id].at;
+      const lines = names[l.id];
+      const top = cy + 8 - (lines.length - 1) * 13 - (share ? 13 : 0);
+      return (
+        <>
+          {lines.map((line, i) => <text x={cx} y={top + i * 26} font-size={lines.length > 1 ? 21 : 24}>{line}</text>)}
+          {share && <text x={cx} y={top + lines.length * 26 + 2} font-size="25" font-family="var(--font-sans)" font-weight="600">{per(share[l.id])}</text>}
+        </>
+      );
+    })}
+    <text x={land[0] + 92} y={land[1] - (share ? 14 : 4)} font-size="34" font-weight="900">뭍</text>
+    <text x={land[0] + 92} y={land[1] + (share ? 14 : 26)} font-size="20">사람 말</text>
+    {share && <text x={land[0] + 92} y={land[1] + 44} font-size="25" font-family="var(--font-sans)" font-weight="600">{per(human)}</text>}
+  </g>
+
+  {view === "full" && (
+    <g font-family="var(--font-sans)" font-size="16" fill="var(--color-ink)">
+      {sunk.map((r) => <circle cx={r.at[0]} cy={r.at[1]} r="6.5" fill="var(--color-paper)" stroke="var(--color-ink)" stroke-width="1.4"><title>{`${r.name}, 뭍까지 ${Math.round(chart.sunk[r.id].toSaram * 100)}리`}</title></circle>)}
+      <g stroke="var(--color-paper)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">
+        {tags.map((t) => <text x={t.x} y={t.y} text-anchor={t.anchor}>{t.text}</text>)}
+      </g>
+    </g>
+  )}
+
+  {boat && (
+    <g>
+      <path data-track d="" fill="none" stroke="var(--color-pen)" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 9" />
+      <g data-boat class="transition-transform duration-1000 ease-[cubic-bezier(.3,.7,.2,1)]" style={`transform:translate(${boatAt[0].toFixed(1)}px,${boatAt[1].toFixed(1)}px)`}>
+        <g fill="var(--color-paper)" stroke="var(--color-pen)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M-19 5C-8 8 8 8 20 4L12 17H-11Z" />
+          <path d="M0 5V-29" fill="none" />
+          <path d="M3-27C12-20 17-11 18-1H3Z" />
+          <path d="M-3-20C-9-14-13-7-14-1H-3Z" />
+        </g>
+        <text y="-34" text-anchor="middle" font-family="var(--font-pen)" font-size="34" fill="var(--color-pen)" stroke="var(--color-paper)" stroke-width="6" stroke-linejoin="round" paint-order="stroke">내 글</text>
+      </g>
+    </g>
+  )}
+
+  <g fill="none" stroke="var(--color-ink)">
+    <rect x={x + 1} y={y + 1} width={w - 2} height={h - 2} stroke-width="1.4" />
+    <rect x={x + 4.6} y={y + 4.6} width={w - 9.2} height={h - 9.2} stroke-width="4.4" stroke-dasharray={`${w / 14} ${w / 14}`} />
+    <rect x={x + 8.4} y={y + 8.4} width={w - 16.8} height={h - 16.8} stroke-width="1" />
+  </g>
+  <g transform={`translate(${x + w - chart.unit - 26} ${y + h - 26})`} font-family="var(--font-sans)" font-size="15">
+    <rect x="-8" y="-20" width={chart.unit + 16} height="32" fill="var(--color-paper)" />
+    <path d={`M0-5V3H${chart.unit}V-5`} fill="none" stroke="var(--color-ink)" stroke-width="1.6" />
+    <text x={chart.unit / 2} y="-6" text-anchor="middle" fill="var(--color-ink)">100리</text>
+  </g>
+</svg>
