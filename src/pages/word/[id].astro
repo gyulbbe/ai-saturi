@@ -5,10 +5,11 @@ import SeaChart from "../../components/SeaChart.astro";
 import Source from "../../components/Source.astro";
 import Page from "../../layouts/Page.astro";
 import { bars, mended, UNFAIR } from "../../lib/sheet";
-import { categoryUrl, drawn, fields, humanShare, j, landOf, lands, latest, per, quotes, to, wordOf } from "../../lib/site";
+import { categoryUrl, fields, humanShare, j, landOf, lands, latest, per, quotes, to, wordOf, words } from "../../lib/site";
 
 export function getStaticPaths() {
-  return drawn.map((w, i) => ({ params: { id: w.id }, props: { w, before: drawn[i - 1] ?? drawn.at(-1), after: drawn[i + 1] ?? drawn[0] } }));
+  // 이번 주에 줄을 긋지 않는 말도 쪽은 남긴다. 주마다 셈이 달라져도 공유된 주소가 끊기지 않는다.
+  return words.map((w, i) => ({ params: { id: w.id }, props: { w, before: words[i - 1] ?? words.at(-1), after: words[i + 1] ?? words[0] } }));
 }
 const { w, before, after } = Astro.props;
 const e = latest.entries[w.id];
@@ -32,7 +33,7 @@ const said = `${top.name}의 답 100편 가운데 ${per(e.share[top.id])}편`;
   description={`${w.mean} ${said}${saram === null ? "" : `, 사람 글 100편 가운데 ${per(saram)}편`}에 나온다. 고칠 말과 실제로 쓰인 문장을 함께 실었다.`}
 >
   <article class="mx-auto max-w-[76rem] px-5 md:px-8">
-    <p class="pt-8 text-[0.95rem] md:pt-12"><a href={to("/word/")} class="hover:text-pen underline underline-offset-4">사전</a> <span class="text-pencil">{w.kind}, {e.grade === "red" ? "빨간 줄" : "연필 줄"}</span></p>
+    <p class="pt-8 text-[0.95rem] md:pt-12"><a href={to("/word/")} class="hover:text-pen underline underline-offset-4">사전</a> <span class="text-pencil">{w.kind}, {{ red: "빨간 줄", pencil: "연필 줄", none: "지금은 줄을 긋지 않는다" }[e.grade!]}</span></p>
     <h1 class="font-serif mt-2 text-[2.6rem] leading-[1.2] font-black tracking-[-0.02em] md:text-7xl">{w.head}</h1>
     <p class="mt-5 max-w-[40rem] text-lg leading-8 md:text-xl md:leading-9">{w.mean}</p>
 

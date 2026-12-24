@@ -4,6 +4,7 @@
   {
    "key": "content-music",
    "name": "음악 아티스트",
+   "week": "2026-12-20",
    "questions": 61,
    "answers": 364,
    "per100": 9.5,
@@ -148,6 +149,7 @@
   {
    "key": "content-books",
    "name": "도서 및 문학",
+   "week": "2026-12-20",
    "questions": 52,
    "answers": 308,
    "per100": 9.6,
@@ -292,6 +294,7 @@
   {
    "key": "content-tv",
    "name": "TV 및 스트리밍",
+   "week": "2026-12-20",
    "questions": 51,
    "answers": 306,
    "per100": 9.8,
@@ -436,6 +439,7 @@
   {
    "key": "content-film",
    "name": "영화 및 시네마",
+   "week": "2026-12-20",
    "questions": 49,
    "answers": 294,
    "per100": 9.2,
@@ -580,6 +584,7 @@
   {
    "key": "products-home",
    "name": "홈 및 리빙",
+   "week": "2026-12-20",
    "questions": 46,
    "answers": 276,
    "per100": 11.7,
@@ -724,6 +729,7 @@
   {
    "key": "products-beauty",
    "name": "뷰티 및 퍼스널케어",
+   "week": "2026-12-20",
    "questions": 40,
    "answers": 238,
    "per100": 11,
@@ -868,6 +874,7 @@
   {
    "key": "services-health",
    "name": "의료 서비스",
+   "week": "2026-12-20",
    "questions": 36,
    "answers": 212,
    "per100": 10.6,
@@ -1012,6 +1019,7 @@
   {
    "key": "places-travel",
    "name": "여행지 및 관광",
+   "week": "2026-12-20",
    "questions": 34,
    "answers": 201,
    "per100": 12.4,
@@ -1156,6 +1164,7 @@
   {
    "key": "products-food",
    "name": "식품 및 음료",
+   "week": "2026-12-20",
    "questions": 34,
    "answers": 201,
    "per100": 12.4,
@@ -1300,6 +1309,7 @@
   {
    "key": "content-gaming",
    "name": "게임",
+   "week": "2026-12-20",
    "questions": 32,
    "answers": 190,
    "per100": 10.6,
@@ -1439,6 +1449,7 @@
   {
    "key": "products-electronics",
    "name": "전자기기 및 가젯",
+   "week": "2026-12-20",
    "questions": 31,
    "answers": 185,
    "per100": 11.5,
@@ -1583,6 +1594,7 @@
   {
    "key": "products-fashion",
    "name": "패션 및 의류",
+   "week": "2026-12-20",
    "questions": 30,
    "answers": 180,
    "per100": 13.2,
@@ -1727,6 +1739,7 @@
   {
    "key": "services-home",
    "name": "홈 서비스",
+   "week": "2026-12-20",
    "questions": 26,
    "answers": 136,
    "per100": 9.9,
@@ -1871,6 +1884,7 @@
   {
    "key": "software-productivity",
    "name": "생산성 및 비즈니스",
+   "week": "2026-12-20",
    "questions": 25,
    "answers": 148,
    "per100": 11.2,
@@ -2015,6 +2029,7 @@
   {
    "key": "software-ecommerce",
    "name": "이커머스 및 쇼핑",
+   "week": "2026-12-20",
    "questions": 24,
    "answers": 144,
    "per100": 11.7,
@@ -2159,6 +2174,7 @@
   {
    "key": "services-education",
    "name": "교육 서비스",
+   "week": "2026-12-20",
    "questions": 23,
    "answers": 137,
    "per100": 11.8,
@@ -2303,6 +2319,7 @@
   {
    "key": "services-fitness",
    "name": "피트니스 및 트레이닝 서비스",
+   "week": "2026-12-20",
    "questions": 22,
    "answers": 117,
    "per100": 11.8,
@@ -2447,6 +2464,7 @@
   {
    "key": "software-ai",
    "name": "AI 및 자동화",
+   "week": "2026-12-20",
    "questions": 21,
    "answers": 126,
    "per100": 11.5,
@@ -2591,6 +2609,7 @@
   {
    "key": "products-baby",
    "name": "베이비 및 키즈",
+   "week": "2026-12-20",
    "questions": 21,
    "answers": 126,
    "per100": 10.6,
@@ -2705,6 +2724,7 @@
   {
    "key": "services-legal",
    "name": "법률 서비스",
+   "week": "2026-12-20",
    "questions": 19,
    "answers": 114,
    "per100": 10.5,
@@ -2849,6 +2869,7 @@
   {
    "key": "products-health",
    "name": "건강 및 웰빙 제품",
+   "week": "2026-12-20",
    "questions": 19,
    "answers": 114,
    "per100": 11.1,
@@ -2993,6 +3014,7 @@
   {
    "key": "software-creative",
    "name": "크리에이티브 및 디자인",
+   "week": "2026-12-20",
    "questions": 18,
    "answers": 108,
    "per100": 12.7,
@@ -3137,6 +3159,7 @@
   {
    "key": "software-security",
    "name": "보안 및 개인정보",
+   "week": "2026-12-20",
    "questions": 18,
    "answers": 103,
    "per100": 10.2,
@@ -3271,6 +3294,7 @@
   {
    "key": "software-industry",
    "name": "산업별 전문 소프트웨어",
+   "week": "2026-12-20",
    "questions": 18,
    "answers": 107,
    "per100": 11.5,
@@ -3415,6 +3439,7 @@
   {
    "key": "software-finance",
    "name": "재무 및 회계 소프트웨어",
+   "week": "2026-12-20",
    "questions": 17,
    "answers": 102,
    "per100": 12.3,
@@ -3559,6 +3584,7 @@
   {
    "key": "software-marketing",
    "name": "마케팅 및 영업 소프트웨어",
+   "week": "2026-12-20",
    "questions": 16,
    "answers": 95,
    "per100": 11.4,
@@ -3703,6 +3729,7 @@
   {
    "key": "services-beauty",
    "name": "뷰티 및 미용 서비스",
+   "week": "2026-12-20",
    "questions": 16,
    "answers": 83,
    "per100": 12.6,
@@ -3847,6 +3874,7 @@
   {
    "key": "services-care",
    "name": "돌봄 서비스",
+   "week": "2026-12-20",
    "questions": 16,
    "answers": 90,
    "per100": 10.8,
@@ -3991,6 +4019,7 @@
   {
    "key": "software-education",
    "name": "교육 및 학습 앱",
+   "week": "2026-12-20",
    "questions": 16,
    "answers": 95,
    "per100": 12,
@@ -4135,6 +4164,7 @@
   {
    "key": "products-pets",
    "name": "반려동물 용품",
+   "week": "2026-12-20",
    "questions": 16,
    "answers": 96,
    "per100": 10.1,
@@ -4279,6 +4309,7 @@
   {
    "key": "products-sports",
    "name": "스포츠 및 아웃도어 장비",
+   "week": "2026-12-20",
    "questions": 15,
    "answers": 90,
    "per100": 12.7,
@@ -4423,6 +4454,7 @@
   {
    "key": "software-development",
    "name": "개발 및 기술",
+   "week": "2026-12-20",
    "questions": 15,
    "answers": 90,
    "per100": 10.7,
@@ -4567,6 +4599,7 @@
   {
    "key": "services-auto",
    "name": "자동차 서비스",
+   "week": "2026-12-20",
    "questions": 14,
    "answers": 76,
    "per100": 9.6,
@@ -4711,6 +4744,7 @@
   {
    "key": "software-social",
    "name": "소셜 및 커뮤니케이션",
+   "week": "2026-12-20",
    "questions": 13,
    "answers": 78,
    "per100": 11.6,
@@ -4840,6 +4874,7 @@
   {
    "key": "services-events",
    "name": "웨딩 및 이벤트 서비스",
+   "week": "2026-12-20",
    "questions": 13,
    "answers": 71,
    "per100": 13.1,
@@ -4984,6 +5019,7 @@
   {
    "key": "services-financial",
    "name": "금융 서비스",
+   "week": "2026-12-20",
    "questions": 13,
    "answers": 78,
    "per100": 10.2,
@@ -5118,6 +5154,7 @@
   {
    "key": "software-health",
    "name": "건강 및 피트니스 앱",
+   "week": "2026-12-20",
    "questions": 13,
    "answers": 78,
    "per100": 12.6,
@@ -5252,6 +5289,7 @@
   {
    "key": "software-hr",
    "name": "인사 및 채용 소프트웨어",
+   "week": "2026-12-20",
    "questions": 12,
    "answers": 72,
    "per100": 12,

@@ -6,11 +6,13 @@ interface Props {
   what?: string;
   /** 센 답이 나온 질문 하나. 주면 첫 화면 대신 그 질문으로 잇는다. */
   from?: { slug: string; question: string };
+  /** 이번 주 것이 아니면 센 주를 적는다. */
+  week?: string;
   class?: string;
 }
-const { from, href = from ? questionUrl(from.slug) : GENRANK, what, class: name } = Astro.props;
+const { from, href = from ? questionUrl(from.slug) : GENRANK, what, week = latest.week, class: name } = Astro.props;
 ---
 
 <p class:list={["text-pencil text-sm leading-6", name]}>
-  {what && `${what} `}{day(latest.week)} 주. <span class="whitespace-nowrap">출처: <a href={href} class="text-ink hover:text-pen underline underline-offset-4">GenRank.com</a></span>{from && <> ‘{from.question}’ 등 질문 {num(latest.questions.read)}개</>}
+  {what && `${what} `}{day(week)} 주. <span class="whitespace-nowrap">출처: <a href={href} class="text-ink hover:text-pen underline underline-offset-4">GenRank.com</a></span>{from && <> ‘{from.question}’ 등 질문 {num(latest.questions.read)}개</>}
 </p>

@@ -3,6 +3,7 @@
 //
 //   npm run evidence
 
+import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { countWords, findAll, HUMAN, RUMORS, scan, splitSentences, WORDS } from "../engine/index.mjs";
@@ -104,14 +105,23 @@ for (const f of fields.values()) {
   const words = f.docs.reduce((s, d) => s + countWords(d.text), 0);
   const marks = f.docs.reduce((s, d) => s + scan(d.text).filter((h) => stats.entries[h.id].grade === "red").length, 0);
   out.push({
-    key: f.key, name: f.name, questions: f.slugs.size, answers: f.docs.length, per100: Number(((marks / words) * 100).toFixed(1)),
+    key: f.key, name: f.name, week, questions: f.slugs.size, answers: f.docs.length, per100: Number(((marks / words) * 100).toFixed(1)),
     special: special.map((r) => ({ id: r.id, share: Number((r.share * 100).toFixed(1)), lift: Number(r.lift.toFixed(1)) })),
     said,
     common: rows.sort((a, b) => b.share - a.share).slice(0, 8).map((r) => ({ id: r.id, share: Number((r.share * 100).toFixed(1)) })),
     ask: [...f.slugs].sort((a, b) => hash(a[0]) - hash(b[0])).slice(0, 5).map(([slug, text]) => ({ slug, text })),
   });
 }
+// 하루 한도 때문에 이번 주에 질문 열두 개를 못 채운 업종은 전에 센 것을 그 주 날짜와 함께 남긴다. 공유된 주소가 끊기지 않게 한다.
+const file = join(OUT, "fields.json");
+const known = new Set(marked.map((w) => w.id));
+for (const f of existsSync(file) ? JSON.parse(await readFile(file, "utf8")).fields : []) {
+  if (!f.week || f.week >= week || out.some((o) => o.key === f.key)) continue;
+  const still = (list) => list.filter((r) => known.has(r.id));
+  const old = { ...f, special: still(f.special), said: still(f.said), common: still(f.common) };
+  if (old.special.length) out.push(old);
+}
 out.sort((a, b) => b.questions - a.questions);
-await writeFile(join(OUT, "fields.json"), JSON.stringify({ week, fields: out }, null, 1) + "\n");
+await writeFile(file, JSON.stringify({ week, fields: out }, null, 1) + "\n");
 
 console.log(`인용 ${Object.values(quotes).flat().length}개(인용 없는 표제어 ${WORDS.filter((w) => !quotes[w.id].length).map((w) => w.head).join(", ") || "없음"}), 업종 ${out.length}개`);

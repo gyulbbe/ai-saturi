@@ -49,7 +49,7 @@ const better = Object.entries(cures.words as Record<string, number[]>).map(([wor
             ))}
           </tbody>
         </table>
-        <p class="text-pencil text-sm">AI 답 {num(table.all.answers)}편, 사람 글 {num(table.all.human)}토막. 가장 헷갈리는 섬은 {j(weakest.name, "로")} {table.all.lands[weakest.id]}%를 맞혔다.</p>
+        <p class="text-pencil text-sm">{day(validate.week)} 주의 AI 답 {num(table.all.answers)}편, 사람 글 {num(table.all.human)}토막. 가장 헷갈리는 섬은 {j(weakest.name, "로")} {table.all.lands[weakest.id]}%를 맞혔다.</p>
 
         <h2 class="mt-12">뭍까지 몇 리인지는 어떻게 재나</h2>
         <p>섬과 섬 사이를 잴 때와 같은 자를 쓴다. 사전에 실린 말을 사람보다 얼마나 더 자주 썼는지 말마다 견주어 더하므로, 그런 말을 하나 지울 때마다 배가 뭍으로 간다. 짧은 글에서는 한 번 쓴 말도 크게 튀어서 사람 글 50어절을 섞어 잰다. 이렇게 재니 AI의 답 한 편은 {Math.min(...reach)}~{Math.max(...reach)}리로 제 섬 언저리에 놓였고, 사람 글 한 편은 {validate.reach.saram[1]}리였다(가운데값).</p>
@@ -68,7 +68,7 @@ const better = Object.entries(cures.words as Record<string, number[]>).map(([wor
       <aside class="space-y-12">
         <section>
           <h2>내 글은 어디로 가나</h2>
-          <p>아무 데도 가지 않는다. 교정은 브라우저 안에서 끝나고 글을 받는 서버가 없다. 쓰던 글은 창을 닫으면 사라진다.</p>
+          <p>아무 데도 가지 않는다. 교정은 브라우저 안에서 끝나고 글을 받는 서버가 없다. 쓰던 글은 창을 닫으면 사라진다. <a class="hover:text-pen underline underline-offset-4" href={to("/#ledger")}>장부</a>에는 날짜와 길이, 그어진 말의 이름만 이 기기에 남고, 언제든 지울 수 있다.</p>
         </section>
         <section>
           <h2>자료와 도구</h2>

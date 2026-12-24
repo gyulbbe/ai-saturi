@@ -20,9 +20,9 @@ export type Entry = { share: Record<LandId, number>; per10k: Record<LandId, numb
 export type Quote = { land: LandId; text: string; from: number; to: number; slug: string; question: string };
 export type Line = { text: string; slug: string; question: string; marks: [number, number][] };
 export type Answer = { first: string; last: string | null; words: number; red: number };
-export type Card = { slug: string; text: string; field: string | null; now: Partial<Record<LandId, Answer>>; old: Record<string, { week: string; first: string; words: number; red: number }> };
+export type Card = { slug: string; week: string; text: string; field: string | null; now: Partial<Record<LandId, Answer>>; old: Record<string, { week: string; first: string; words: number; red: number }> };
 export type Quiz = { land: LandId; text: string; slug: string; question: string; tell: string; others: LandId[] };
-export type Field = { key: string; name: string; questions: number; answers: number; per100: number; special: { id: string; share: number; lift: number }[]; common: { id: string; share: number }[]; said: (Quote & { id: string })[]; ask: { slug: string; text: string }[] };
+export type Field = { key: string; name: string; week: string; questions: number; answers: number; per100: number; special: { id: string; share: number; lift: number }[]; common: { id: string; share: number }[]; said: (Quote & { id: string })[]; ask: { slug: string; text: string }[] };
 
 /** 잰 주와 주 사이에 옮겨 간 거리. was 와 now 가 같으면 이름이 그대로인 구간이다. */
 export type Step = { from: string; to: string; was: string; now: string; ri: number | null };

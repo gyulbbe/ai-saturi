@@ -1,11 +1,12 @@
 ---
 import Source from "../../components/Source.astro";
 import Page from "../../layouts/Page.astro";
-import { fields, j, num, per, to, wordOf } from "../../lib/site";
+import { fields, j, latest, num, per, to, wordOf } from "../../lib/site";
 
 /** GenRank.com 의 첫 갈래. 카테고리 번호의 앞머리로 안다. */
 const roots = [["products", "물건을 팔 때"], ["services", "맡기고 부탁할 때"], ["software", "앱과 프로그램을 권할 때"], ["content", "보고 들은 것을 권할 때"], ["places", "갈 데를 권할 때"]] as const;
 const questions = fields.reduce((s, f) => s + f.questions, 0);
+const older = fields.filter((f) => f.week < latest.week).length;
 const densest = [...fields].sort((a, b) => b.per100 - a.per100)[0];
 const loud = fields.flatMap((f) => f.special.map((s) => ({ f, ...s }))).filter((s) => s.share >= 15).sort((a, b) => b.lift - a.lift)[0];
 ---
@@ -19,7 +20,7 @@ const loud = fields.flatMap((f) => f.special.map((s) => ({ f, ...s }))).filter((
   <div class="mx-auto max-w-[76rem] px-5 md:px-8">
     <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">업종마다 AI가 달고 사는 말이 다르다</h1>
     <p class="mt-4 max-w-[42rem]">‘{wordOf(loud.id).head}’{j(wordOf(loud.id).head, "는").slice(wordOf(loud.id).head.length)} {loud.f.name} 글에 전체 업종 평균의 {Math.round(loud.lift)}배로 나온다. 빨간 줄이 짙기로는 {densest.name} 글이 으뜸이라 100어절에 {per(densest.per100)}곳이다. 내 업종을 고르면 조심할 말이 나온다. 오른쪽은 그 업종에서 유난히 튀는 말과, 전체 업종 평균의 몇 배인지다.</p>
-    <Source class="mt-2" what={`질문 ${num(questions)}개의 답을 나누어 세었다.`} />
+    <Source class="mt-2" what={`질문 ${num(questions)}개의 답을 나누어 세었다.${older ? ` 이번 주에 적게 읽은 업종 ${older}개는 전에 센 숫자다.` : ""}`} />
 
     {roots.map(([root, name]) => {
       const list = fields.filter((f) => f.key.startsWith(root));

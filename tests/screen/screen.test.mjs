@@ -1,7 +1,7 @@
 // 다 만든 누리집을 진짜 브라우저로 눌러 보는 시험. dist 가 있어야 하므로 npm run site 다음에 돌린다.
 //
 //   npm run test:screen          쪽 갈래마다 몇 쪽씩 골라 본다 (배포할 때마다)
-//   ALL=1 npm run test:screen    305쪽을 다 본다
+//   ALL=1 npm run test:screen    한 쪽도 빼지 않고 다 본다
 //   SHOTS=화면 npm run test:screen   눌러 본 화면을 그림으로 남긴다
 
 import assert from "node:assert/strict";

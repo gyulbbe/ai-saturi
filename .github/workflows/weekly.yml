@@ -36,7 +36,7 @@ jobs:
         if: steps.key.outputs.ready
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
-        run: node scripts/collect.mjs index && node scripts/collect.mjs latest --new --max 900
+        run: node scripts/collect.mjs index && node scripts/collect.mjs latest --new --max 950
         # 받지 못했으면 까닭이 data/status.json 에 남고 화면 위에 뜬다. 지난 숫자는 그대로 둔다.
         continue-on-error: true
       - name: 다시 세기

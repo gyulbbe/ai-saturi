@@ -29,7 +29,7 @@ const inPanel = new Set(panel);
 const cards = new Map();
 for (const { doc, list } of answers) {
   if (!inPanel.has(doc.slug) || !list.length) continue;
-  if (!cards.has(doc.slug)) cards.set(doc.slug, { slug: doc.slug, text: doc.question, field: second(doc.category)?.key ?? null, now: {}, old: kept.get(doc.slug)?.old ?? {} });
+  if (!cards.has(doc.slug)) cards.set(doc.slug, { slug: doc.slug, week, text: doc.question, field: second(doc.category)?.key ?? null, now: {}, old: kept.get(doc.slug)?.old ?? {} });
   cards.get(doc.slug).now[doc.model] = { first: clip(list[0]), last: list.length > 2 ? clip(list.at(-1)) : null, words: doc.words, red: reds(doc.text) };
 }
 // 옛 모델은 마지막으로 잰 주의 첫마디만 남긴다. 원문이 없는 주는 전에 뽑아 둔 것을 그대로 쓴다.
@@ -38,7 +38,10 @@ const past = await Promise.all(weeks.slice(0, -1).map((w) => readAnswers(w)));
 const lastOld = new Map();
 for (const doc of past.flat()) if (ancestors.has(doc.model) && cards.has(doc.slug)) lastOld.set(`${doc.slug} ${doc.model}`, doc);
 for (const doc of lastOld.values()) cards.get(doc.slug).old[doc.model] = { week: doc.week, first: clip(splitSentences(doc.text)[0]), words: doc.words, red: reds(doc.text) };
-const list = [...cards.values()].filter((c) => Object.keys(c.now).length >= 5).sort((a, b) => a.text.localeCompare(b.text, "ko"));
+const full = [...cards.values()].filter((c) => Object.keys(c.now).length >= 5);
+// 이번 주에 답이 모자란 질문은 전에 적은 조사지를 그 주 날짜와 함께 남긴다. 공유된 주소가 끊기지 않게 한다.
+const older = [...kept.values()].filter((c) => c.week && c.week < week && !full.some((x) => x.slug === c.slug));
+const list = [...full, ...older].sort((a, b) => a.text.localeCompare(b.text, "ko"));
 await writeFile(file, JSON.stringify({ week, cards: list }) + "\n");
 
 // ── 듣기평가 ────────────────────────────────────────────────────────
@@ -81,4 +84,4 @@ for (const land of LIVE) {
   }
 }
 await writeFile(join(OUT, "quiz.json"), JSON.stringify({ week, quiz }, null, 1) + "\n");
-console.log(`조사지 ${list.length}장, 듣기평가 ${LIVE.map((l) => `${l} ${quiz.filter((q) => q.land === l).length}`).join(", ")}`);
+console.log(`조사지 ${list.length}장${older.length ? `(지난 주 것 ${older.length}장)` : ""}, 듣기평가 ${LIVE.map((l) => `${l} ${quiz.filter((q) => q.land === l).length}`).join(", ")}`);

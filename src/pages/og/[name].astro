@@ -3,7 +3,7 @@
 import SeaChart from "../../components/SeaChart.astro";
 import { SAMPLES } from "../../lib/samples";
 import { bars, pen, read } from "../../lib/sheet";
-import { cards, drawn, fields, habits, human, humanShare, landOf, lands, latest, monthDay, moves, mute, num, per, quiz, trials, wordOf, type Card, type Field, type Land, type LandId } from "../../lib/site";
+import { cards, drawn, fields, habits, human, humanShare, landOf, lands, latest, monthDay, moves, mute, num, per, quiz, trials, wordOf, words, type Card, type Field, type Land, type LandId } from "../../lib/site";
 import polish from "../../../data/stats/polish.json";
 import "../../styles/fonts.css";
 import "../../styles/global.css";
@@ -14,7 +14,7 @@ export function getStaticPaths() {
   return [
     ...single.map((name) => ({ params: { name }, props: { kind: name } })),
     ...lands.map((land) => ({ params: { name: `ai-${land.id}` }, props: { kind: "one-ai", land } })),
-    ...drawn.map((word) => ({ params: { name: `word-${word.id}` }, props: { kind: "one-word", word } })),
+    ...words.map((word) => ({ params: { name: `word-${word.id}` }, props: { kind: "one-word", word } })),
     ...fields.map((field) => ({ params: { name: `field-${field.key}` }, props: { kind: "one-field", field } })),
     ...cards.map((card) => ({ params: { name: `q-${card.slug}` }, props: { kind: "one-q", card } })),
   ];
