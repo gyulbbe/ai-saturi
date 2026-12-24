@@ -80,7 +80,7 @@ for (const [name, size] of [["휴대폰", PHONE], ["컴퓨터", DESK]]) {
 
   test(`${name}: 붙이고, 한꺼번에 고치고, 되돌리고, 복사한다`, async (t) => {
     const page = await visit(t, "", size);
-    await paste(page, REVIEW);
+    await paste(page, NOTICE);
     const first = await reds(page);
     assert.ok(first >= 7, `줄 ${first}곳`);
     await press(page, "bulk");
@@ -88,7 +88,7 @@ for (const [name, size] of [["휴대폰", PHONE], ["컴퓨터", DESK]]) {
     assert.ok(second < first, `${first}곳에서 ${second}곳`);
     const mended = await text(page);
     await press(page, "undo");
-    assert.equal(await text(page), REVIEW);
+    assert.equal(await text(page), NOTICE);
     await press(page, "bulk");
     if (size === PHONE) await press(page, "close");
     await press(page, "copy");
@@ -98,14 +98,14 @@ for (const [name, size] of [["휴대폰", PHONE], ["컴퓨터", DESK]]) {
   test(`${name}: 고친 자리를 누르면 앞 글을 보이고 그 자리만 되돌린다`, async (t) => {
     const page = await visit(t, "", size);
     const spots = page.locator("[data-mirror] [data-s]");
-    await paste(page, REVIEW);
+    await paste(page, NOTICE);
     await press(page, "bulk");
     const all = await spots.count();
     assert.ok(all >= 2, `고친 자리 ${all}곳`);
     // 뺀 자리는 폭이 없어서 누르는 일만 흉내 낸다.
     await spots.first().dispatchEvent("click");
     const was = (await page.locator("[data-body] s").textContent()).trim();
-    assert.ok(REVIEW.includes(was) && !(await text(page)).includes(was), was);
+    assert.ok(NOTICE.includes(was) && !(await text(page)).includes(was), was);
     await press(page, "revert");
     assert.ok((await text(page)).includes(was));
     assert.equal(await spots.count(), all - 1);
@@ -138,6 +138,42 @@ for (const [name, size] of [["휴대폰", PHONE], ["컴퓨터", DESK]]) {
     assert.match(card, /사람이 썼다는 뜻은 아니다/);
     assert.doesNotMatch(card, /교료|고친 글 복사/);
     assert.equal(await page.locator("[data-do=copy]:visible:enabled").count(), 0);
+  });
+
+  test(`${name}: 짧은 글, 남의 말, 공지를 알아보고 할 말을 가린다`, async (t) => {
+    const page = await visit(t, "", size);
+    const finish = async () => {
+      if (size === PHONE) await press(page, "start");
+      for (let i = 0; i < 20 && (await page.locator("[data-body] [data-do=keep]").count()); i++) await page.locator("[data-body] [data-do=fix], [data-body] [data-do=keep]").first().click();
+      return page.locator("[data-body]").innerText();
+    };
+    await paste(page, "커피가 매우 좋습니다.");
+    assert.match(await page.locator("[data-where]").innerText(), /20어절이 넘어야 띄운다/);
+    assert.match(await finish(), /교정을 마쳤다/);
+    for (const place of ["[data-body]", "[data-say]", "[data-heard]"]) assert.doesNotMatch(await page.locator(place).textContent(), /뭍/, `${place}: 띄우지 않은 배가 뭍에 닿았다고 한다`);
+    if (size === PHONE) await press(page, "close");
+    await paste(page, NOTICE);
+    assert.doesNotMatch(await finish(), /겪은 일|사람 냄새/);
+    if (size === PHONE) await press(page, "close");
+    await paste(page, `사장님은 “${REVIEW}”라고 적어 두었다.`);
+    assert.ok((await page.locator("[data-mirror] [data-pen='남의 말?']").count()) >= 5);
+    assert.equal(await page.locator("[data-do=bulk]:visible").count(), 0, "남의 말은 한꺼번에 고치지 않는다");
+  });
+
+  test(`${name}: 더 보기를 열고 닫는다`, async (t) => {
+    const page = await visit(t, "word/", size);
+    const [more, link] = [page.locator("[data-more] summary"), page.locator("[data-more] a", { hasText: "재는 법" })];
+    assert.equal(await link.isVisible(), false);
+    await more.click();
+    assert.equal(await link.isVisible(), true);
+    await page.keyboard.press("Escape");
+    assert.equal(await link.isVisible(), false);
+    await more.click();
+    await page.locator("h1").dispatchEvent("click");
+    assert.equal(await link.isVisible(), false, "바깥을 눌러도 닫힌다");
+    await more.click();
+    await link.click();
+    await page.waitForURL("**/method/");
   });
 
   test(`${name}: 장부에 글은 남기지 않고 되풀이된 말만 남긴다`, async (t) => {
@@ -236,6 +272,26 @@ test("새 방식의 복사를 막은 브라우저에서도 복사가 된다", as
   await page.locator("#ledger [data-do=ask]").click();
   await page.locator("#ledger [data-do=ask]", { hasText: "복사했다" }).waitFor();
   assert.match(await page.evaluate(() => window.took), /^내 글을 다듬을 때/);
+});
+
+test("종이에는 줄 그은 글과 지도와 출처만 찍힌다", async (t) => {
+  const page = await visit(t, "");
+  await paste(page, REVIEW);
+  await page.emulateMedia({ media: "print" });
+  for (const shown of ["[data-mirror]", "[data-tally]", "[data-where]", "footer"]) assert.equal(await page.locator(shown).isVisible(), true, shown);
+  assert.ok((await reds(page)) >= 7);
+  assert.equal(await page.locator("button:visible, nav:visible, [data-body]:visible, [data-why]:visible, #ledger:visible, a[href='#main']:visible").count(), 0);
+});
+
+test("그림 그리는 코드를 받지 못하면 그렇다고 알린다", async (t) => {
+  const context = await browser.newContext({ viewport: DESK });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await page.route(/_astro\/picture\..*\.js$/, (r) => r.abort());
+  await page.goto(site.origin);
+  await page.waitForSelector("html[data-desk-ready]");
+  await page.locator("[data-map-picture]").click();
+  await page.locator("[data-say]", { hasText: "받지 못했다" }).waitFor();
 });
 
 test("교정기를 받지 못하면 그렇다고 알린다", async (t) => {

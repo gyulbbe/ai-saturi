@@ -3,11 +3,11 @@ import { ask, isSign, said } from "./ask";
 import { read } from "./sheet";
 import { habits, per, quotes, type LandId } from "./site";
 
-/** 바꿀 말. 실제 답에서 따온 문장을 교정기에 넣어 첫 번째 고칠 말을 꺼낸다. */
+/** 바꿀 말. 실제 답에서 따온 문장을 교정기에 넣어, 묻지 않고 바꿔도 되는 말만 꺼낸다. */
 function swap(id: string): string {
   for (const q of quotes[id] ?? []) {
     const m = read(q.text).marks.find((x) => x.id === id);
-    const fix = m?.fixes.find((f) => f.kind === "바꾸기" && !f.only);
+    const fix = m?.how === "swap" && m.fixes.find((f) => f.kind === "바꾸기" && !f.only);
     if (m && fix && fix.label !== m.text && m.text.length < 16) return `. ${m.text} → ${fix.label}`;
   }
   return "";

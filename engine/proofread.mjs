@@ -11,7 +11,15 @@ const globalOf = (re) => {
   return globals.get(re);
 };
 
-/** 한 표제어가 글에 나온 자리를 모두 찾는다. */
+/** 작품과 글, 법의 이름. 『다만 악에서 구하소서』의 "다만"은 글쓴이의 말투가 아니다. */
+const NAME = /[『《「〈][^『』《》「」〈〉\n]{1,60}[』》」〉]/g;
+let [seen, names] = ["", []];
+const namesIn = (flat) => {
+  if (seen !== flat) [seen, names] = [flat, Array.from(flat.matchAll(NAME), (m) => [m.index, m.index + m[0].length])];
+  return names;
+};
+
+/** 한 표제어가 글에 나온 자리를 모두 찾는다. 이름 안에 든 말은 건너뛴다. */
 export function findAll(entry, flat) {
   const re = globalOf(entry.find);
   re.lastIndex = 0;
@@ -21,6 +29,7 @@ export function findAll(entry, flat) {
       re.lastIndex++;
       continue;
     }
+    if (namesIn(flat).some(([from, to]) => m.index >= from && m.index + m[0].length <= to)) continue;
     if (!entry.test || entry.test(m)) hits.push(m);
   }
   return hits;
@@ -184,9 +193,17 @@ export function bundle(hits) {
 
 export const applyFix = (text, fix) => text.slice(0, fix.from) + fix.insert + text.slice(fix.to);
 
-/** 묻지 않고 해도 되는 고침. 겪은 일을 적을 자리, 조건이 붙은 고침, 문장째 빼는 일은 글쓴이가 정한다. */
+/** 큰따옴표 안인지. 남의 말을 옮긴 것이면 글쓴이라도 함부로 고칠 수 없다. */
+export function inQuote(text, { from, to, entry }) {
+  if (entry.all) return false;
+  const line = flatten(text.slice(text.lastIndexOf("\n", from - 1) + 1, from));
+  const after = flatten(/^[^\n]*/.exec(text.slice(to))[0]);
+  return line.split('"').length % 2 === 0 && after.includes('"');
+}
+
+/** 묻지 않고 해도 되는 고침. 겪은 일을 적을 자리, 조건이 붙은 고침, 문장째 빼는 일, 옮겨 적은 말은 글쓴이가 정한다. */
 export function sureFix(text, hit) {
-  const first = hit.entry.pen ? null : fixes(text, hit)[0];
+  const first = hit.entry.pen || inQuote(text, hit) ? null : fixes(text, hit)[0];
   return first && !first.only && first.kind !== "문장 빼기" ? first : null;
 }
 

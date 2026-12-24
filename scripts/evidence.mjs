@@ -7,7 +7,7 @@ import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { countWords, findAll, HUMAN, RUMORS, scan, splitSentences, WORDS } from "../engine/index.mjs";
-import { LIVE, plain, quotableIn, readAnswers, secondLevel, weeksOnDisk } from "./lib/corpus.mjs";
+import { GRAVE, LIVE, plain, quotableIn, readAnswers, secondLevel, weeksOnDisk } from "./lib/corpus.mjs";
 import { ROOT } from "./lib/genrank.mjs";
 
 const OUT = join(ROOT, "data", "stats");
@@ -19,7 +19,7 @@ const hash = (s) => [...s].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 53
 const quotable = await quotableIn(week);
 
 const sentences = answers.map((doc) => ({ doc, list: splitSentences(plain(doc.marked)) }));
-const byLand = Object.fromEntries(LIVE.map((land) => [land, sentences.filter(({ doc }) => doc.model === land)]));
+const byLand = Object.fromEntries(LIVE.map((land) => [land, sentences.filter(({ doc }) => doc.model === land && !GRAVE.test(doc.question))]));
 
 /** 이 말이 든 문장 가운데 표제어와 같은 꼴이고, 스물여덟 자 안팎이고, 아직 덜 쓴 질문에서 나온 것 하나를 고른다. */
 const used = new Map();
@@ -65,8 +65,8 @@ const lands = {};
 for (const land of LIVE) {
   const ends = (which) => {
     const seen = new Set();
-    return sentences
-      .filter(({ doc, list }) => doc.model === land && list.length > 2)
+    return byLand[land]
+      .filter(({ list }) => list.length > 2)
       .map(({ doc, list }) => ({ doc, s: which === "open" ? list[0] : list.at(-1) }))
       .filter(({ doc, s }) => quotable(s, doc.slug) && s.length >= 16)
       .map(({ doc, s }) => ({ text: s, slug: doc.slug, question: doc.question, marks: scan(s).filter((h) => stats.entries[h.id].grade === "red").map((h) => [h.from, h.to]), h: hash(s) }))

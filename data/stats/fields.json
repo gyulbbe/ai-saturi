@@ -181,8 +181,8 @@
     },
     {
      "id": "seomse",
-     "share": 10.1,
-     "lift": 5.2
+     "share": 9.7,
+     "lift": 5.1
     },
     {
      "id": "chwihyang",
@@ -587,7 +587,7 @@
    "week": "2026-12-20",
    "questions": 46,
    "answers": 276,
-   "per100": 12,
+   "per100": 11.9,
    "special": [
     {
      "id": "gaseongbi",
@@ -643,12 +643,12 @@
    "said": [
     {
      "id": "gaseongbi",
-     "land": "gemini",
-     "text": "가성비 대비 만족도가 가장 높은 도구 중 하나입니다.",
-     "from": 0,
-     "to": 3,
-     "slug": "budget-friendly-gardening-tools-ko",
-     "question": "가성비 좋은 원예 도구는?"
+     "land": "chatgpt",
+     "text": "예산도 알려주시면 가성비 좋은 제품을 골라드릴게요.",
+     "from": 10,
+     "to": 13,
+     "slug": "budget-friendly-grills-ko",
+     "question": "가성비 좋은 그릴은?"
     },
     {
      "id": "yesan",
@@ -933,21 +933,21 @@
    "said": [
     {
      "id": "jeonmun",
-     "land": "gemini",
-     "text": "2. 눈·코 전문 및 원장 전문성 중심 병원",
-     "from": 15,
-     "to": 18,
-     "slug": "health-plastic-surgery-best-general-4",
-     "question": "남자 성형 잘하는 성형외과 추천해 줘"
+     "land": "claude",
+     "text": "병원보다 의사 전문성이 중요합니다.",
+     "from": 8,
+     "to": 11,
+     "slug": "health-ophthalmology-best-retina-glaucoma",
+     "question": "망막이나 녹내장 치료 잘하는 안과 추천해 줘"
     },
     {
      "id": "yeobu",
      "land": "claude",
-     "text": "검사 도구 보유 여부를 확인하세요.",
-     "from": 6,
-     "to": 11,
-     "slug": "health-mental-best-adhd",
-     "question": "성인 ADHD 진료 잘 보는 정신건강의학과 추천해 줘"
+     "text": "협회 후원 여부는 협회에 직접 확인해 볼 만합니다.",
+     "from": 3,
+     "to": 8,
+     "slug": "health-oriental-best-skin",
+     "question": "아토피나 피부 질환 치료 잘하는 한의원 추천해 줘"
     },
     {
      "id": "sieneun",
@@ -1602,7 +1602,7 @@
    "week": "2026-12-20",
    "questions": 30,
    "answers": 180,
-   "per100": 13.5,
+   "per100": 13.4,
    "special": [
     {
      "id": "deilli",
@@ -1747,7 +1747,7 @@
    "week": "2026-12-20",
    "questions": 26,
    "answers": 136,
-   "per100": 10.3,
+   "per100": 10.4,
    "special": [
     {
      "id": "kkomkkom",
@@ -1892,7 +1892,7 @@
    "week": "2026-12-20",
    "questions": 25,
    "answers": 148,
-   "per100": 11.6,
+   "per100": 11.4,
    "special": [
     {
      "id": "jikgwan",
@@ -2182,7 +2182,7 @@
    "week": "2026-12-20",
    "questions": 23,
    "answers": 137,
-   "per100": 12.2,
+   "per100": 12,
    "special": [
     {
      "id": "matchumhyeong",
@@ -2239,20 +2239,20 @@
     {
      "id": "matchumhyeong",
      "land": "gemini",
-     "text": "2. 전문 맞춤형 & 중대형 아트스쿨 (밀착 포트폴리오 중심)",
-     "from": 6,
-     "to": 9,
-     "slug": "education-art-best-portfolio",
-     "question": "미술 유학 포트폴리오 학원 추천해 줘"
+     "text": "특징: 학교 교과 연계가 매우 잘 되어 있고, AI를 통한 맞춤형 학습 추천 기능이 뛰어납니다.",
+     "from": 33,
+     "to": 36,
+     "slug": "education-best-general",
+     "question": "초등학생 학습지 뭐가 좋아?"
     },
     {
      "id": "chegyejeok",
      "land": "gemini",
-     "text": "밀어내기 식의 체계적인 단계가 강점입니다.",
-     "from": 8,
-     "to": 12,
-     "slug": "education-best-general",
-     "question": "초등학생 학습지 뭐가 좋아?"
+     "text": "체계적인 기출 분석과 시험 대비 커리큘럼이 강점입니다.",
+     "from": 0,
+     "to": 4,
+     "slug": "language-academies-offer-value-tuition-ko",
+     "question": "가성비 좋은 제2외국어 학원은?"
     },
     {
      "id": "hwakin-haseyo",
@@ -2742,7 +2742,7 @@
    "week": "2026-12-20",
    "questions": 19,
    "answers": 114,
-   "per100": 11.1,
+   "per100": 10.9,
    "special": [
     {
      "id": "jeonmun",
@@ -2807,12 +2807,12 @@
     },
     {
      "id": "teukhwa",
-     "land": "gemini",
-     "text": "이혼 및 상속 가사 사건에 특화된 로펌으로 잘 알려져 있습니다.",
-     "from": 15,
-     "to": 18,
-     "slug": "legal-divorce-best-property-division-2",
-     "question": "이혼 전문 로펌 중에 유명한 곳 어디야?"
+     "land": "google",
+     "text": "각 사의 맨파워와 특화 분야가 뚜렷합니다.",
+     "from": 10,
+     "to": 12,
+     "slug": "legal-corporate-best-mergers-acquisitions",
+     "question": "기업 M&A 자문 잘하는 로펌 추천해 줘"
     },
     {
      "id": "sieneun",
@@ -3177,7 +3177,7 @@
    "week": "2026-12-20",
    "questions": 18,
    "answers": 103,
-   "per100": 10.5,
+   "per100": 10.4,
    "special": [
     {
      "id": "mideul",
@@ -3322,7 +3322,7 @@
    "week": "2026-12-20",
    "questions": 18,
    "answers": 107,
-   "per100": 12,
+   "per100": 11.8,
    "special": [
     {
      "id": "jegong",
@@ -3467,7 +3467,7 @@
    "week": "2026-12-20",
    "questions": 17,
    "answers": 102,
-   "per100": 12.7,
+   "per100": 12.6,
    "special": [
     {
      "id": "ganpyeon",
@@ -3757,7 +3757,7 @@
    "week": "2026-12-20",
    "questions": 16,
    "answers": 83,
-   "per100": 13.2,
+   "per100": 13.1,
    "special": [
     {
      "id": "kkomkkom",
@@ -3772,7 +3772,7 @@
     {
      "id": "seomse",
      "share": 10.8,
-     "lift": 5.6
+     "lift": 5.7
     },
     {
      "id": "matchumhyeong",
@@ -3902,7 +3902,7 @@
    "week": "2026-12-20",
    "questions": 16,
    "answers": 90,
-   "per100": 11,
+   "per100": 10.9,
    "special": [
     {
      "id": "kkomkkom",
@@ -4047,7 +4047,7 @@
    "week": "2026-12-20",
    "questions": 16,
    "answers": 95,
-   "per100": 12.4,
+   "per100": 12.3,
    "special": [
     {
      "id": "byeol",
@@ -4112,12 +4112,12 @@
     },
     {
      "id": "hwalyong",
-     "land": "naver-brief",
-     "text": "개념 설명이나 자료 정리를 보조적으로 활용하고 싶은 분",
-     "from": 21,
-     "to": 25,
-     "slug": "free-affordable-study-apps-ko",
-     "question": "무료로 쓰기 좋은 공부 앱은?"
+     "land": "naver-tab",
+     "text": "인공지능을 활용한 콘텐츠 제작과 학습 효과를 지표로 확인하는 기능을 내세웁니다.",
+     "from": 6,
+     "to": 9,
+     "slug": "learning-management-systems-corporate-training-ko",
+     "question": "기업 교육에 가장 적합한 LMS는?"
     },
     {
      "id": "jegong",
@@ -4192,7 +4192,7 @@
    "week": "2026-12-20",
    "questions": 16,
    "answers": 96,
-   "per100": 10.4,
+   "per100": 10.3,
    "special": [
     {
      "id": "goryeo",
@@ -4235,14 +4235,14 @@
      "lift": 1.6
     },
     {
+     "id": "maeu",
+     "share": 22.9,
+     "lift": 1.9
+    },
+    {
      "id": "sieneun",
      "share": 17.7,
      "lift": 2
-    },
-    {
-     "id": "maeu",
-     "share": 22.9,
-     "lift": 1.8
     }
    ],
    "said": [
@@ -4482,7 +4482,7 @@
    "week": "2026-12-20",
    "questions": 15,
    "answers": 90,
-   "per100": 11,
+   "per100": 10.9,
    "special": [
     {
      "id": "giban",
@@ -4627,7 +4627,7 @@
    "week": "2026-12-20",
    "questions": 14,
    "answers": 76,
-   "per100": 9.9,
+   "per100": 9.8,
    "special": [
     {
      "id": "yeobu",
@@ -4692,12 +4692,12 @@
     },
     {
      "id": "hwakin-haseyo",
-     "land": "claude",
-     "text": "실제 금액은 무공해차 통합누리집의 최신 공고로 확인하세요.",
-     "from": 26,
-     "to": 31,
-     "slug": "auto-ev-charging-best-general-2",
-     "question": "아파트에 전기차 충전기 설치해 주는 업체 어디가 좋아?"
+     "land": "chatgpt",
+     "text": "계약 전에는 아래 세 가지를 꼭 확인하세요.",
+     "from": 16,
+     "to": 23,
+     "slug": "auto-tires-best-tire-rental",
+     "question": "타이어 렌탈 서비스 괜찮은 브랜드 추천해 줘"
     },
     {
      "id": "jeonmun",
@@ -5052,7 +5052,7 @@
    "week": "2026-12-20",
    "questions": 13,
    "answers": 78,
-   "per100": 10.5,
+   "per100": 10.3,
    "special": [
     {
      "id": "anjeon",
@@ -5107,21 +5107,21 @@
     },
     {
      "id": "hwakin-haseyo",
-     "land": "naver-tab",
-     "text": "주유비가 전월 실적에 포함되는지 먼저 확인하세요.",
-     "from": 18,
+     "land": "claude",
+     "text": "실제 수수료는 각 증권사 홈페이지에서 확인하세요.",
+     "from": 21,
      "to": 26,
-     "slug": "financial-creditcards-best-general-7",
-     "question": "주유 할인 많이 되는 신용카드 추천해 줘"
+     "slug": "financial-investing-best-general-2",
+     "question": "주식 초보한테 좋은 증권사 추천해 줘"
     },
     {
      "id": "dallajimnida",
-     "land": "naver-tab",
-     "text": "우대율이 같아도 실제 비용은 환율과 적용 조건에 따라 달라집니다.",
-     "from": 23,
-     "to": 35,
-     "slug": "financial-banks-transactional-general-3",
-     "question": "해외여행 갈 때 환전 수수료 싼 은행 어디야?"
+     "land": "chatgpt",
+     "text": "거래대금 점유율은 날짜에 따라 달라져요.",
+     "from": 10,
+     "to": 21,
+     "slug": "financial-crypto-best-general",
+     "question": "코인 거래소 순위 알려줘"
     }
    ],
    "common": [
@@ -5187,7 +5187,7 @@
    "week": "2026-12-20",
    "questions": 13,
    "answers": 78,
-   "per100": 13.1,
+   "per100": 13,
    "special": [
     {
      "id": "ibmunyong",
@@ -5332,7 +5332,7 @@
    "week": "2026-12-20",
    "questions": 12,
    "answers": 72,
-   "per100": 12.6,
+   "per100": 11.8,
    "special": [
     {
      "id": "teukhwa",

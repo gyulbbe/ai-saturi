@@ -8,7 +8,8 @@ import { humanShare, j, landOf, lands, latest, per, questionUrl, quotes, ri, to,
 const order = [{ id: "saram", name: "뭍 (사람 말)", href: "/saram/" }, ...[...lands].sort((a, b) => ri(a.id, "saram") - ri(b.id, "saram")).map((l) => ({ id: l.id as string, name: l.name, href: `/ai/${l.id}/` }))];
 const [near, far] = [order[1], order.at(-1)!];
 const pairs = lands.flatMap((a, i) => lands.slice(0, i).map((b) => ({ a, b, ri: ri(a.id, b.id) }))).sort((p, q) => p.ri - q.ri);
-const [alike, apart] = [pairs[0], pairs.at(-1)!];
+/** 잰 거리가 같은 사이는 함께 적는다. */
+const tell = (p: (typeof pairs)[number]) => `${pairs.filter((q) => q.ri === p.ri).map((q) => `${j(q.a.name, "와")} ${q.b.name}`).join(", ")}(${p.ri}리)`;
 const plates = ["daman", "gi-joeun", "juyo", "pyeoni", "jophyeo", "geurim-geulja"].map(wordOf);
 ---
 
@@ -27,7 +28,7 @@ const plates = ["daman", "gi-joeun", "juyo", "pyeoni", "jophyeo", "geurim-geulja
       </figure>
       <div>
         <p>왼쪽에 있을수록 사람 말과 다르다. 가로 자리는 잰 거리 그대로이고, 위아래로는 말투가 닮은 섬끼리 가까이 놓았다.</p>
-        <p class="mt-3">{j(alike.a.name, "와")} {j(alike.b.name, "가")} 가장 닮았고, {j(apart.a.name, "와")} {j(apart.b.name, "가")} 가장 다르다.</p>
+        <p class="mt-3">{tell(pairs[0])} 사이가 가장 가깝고, {tell(pairs.at(-1)!)} 사이가 가장 멀다.</p>
         <h2 class="border-ink mt-9 border-t-2 pt-3 text-xl font-semibold">섬 사이 거리표</h2>
         <table class="mt-4 text-right tabular-nums">
           <tbody>

@@ -1,9 +1,10 @@
 // 뱃길 그림. 글은 한 글자도 싣지 않고 말투 지도와 숫자만 그린다. 화면에 있는 지도의 선을 그대로 옮겨 그린다.
-import { WEEK } from "../lib/sheet";
+import { WEEK, type Outset } from "../lib/sheet";
 
-/** 떠난 자리와 닿은 자리. red 는 빨간 줄 수, ri 는 뭍까지의 거리, at 은 지도에서의 자리다. */
-export type Port = { red: number; ri: number };
-export type Voyage = Port & { land: string; at: [number, number] };
+/** 떠난 자리. land 는 곁에 있던 섬, at 은 지도에서의 자리다. */
+export type Voyage = Outset & { land: string; at: [number, number] };
+/** 닿은 자리 */
+type Port = Pick<Outset, "red" | "ri">;
 
 const [W, H, EDGE] = [1080, 1440, 80];
 const [INK, PEN, PENCIL] = ["#171614", "#cf2418", "#6f6e69"];
@@ -59,8 +60,8 @@ async function draw(start: Voyage, end: Port): Promise<HTMLCanvasElement> {
   const [y, m, d] = WEEK.split("-").map(Number);
   const sailed = start.ri > end.ri;
   const head = sailed
-    ? [start.land ? `${start.land} 말씨를 벗고` : "내 글이 바다를 건너", `${start.ri - end.ri}리를 저어 왔다`]
-    : end.ri ? [start.land ? `${start.land} 말씨가 밴 글` : "내 글이 떠 있는 자리", `뭍까지 ${end.ri}리`] : ["사전에 있는", "AI 말투가 없는 글"];
+    ? [start.land ? `${start.land} 섬 곁을 떠나` : "내 글이 바다를 건너", `${start.ri - end.ri}리를 저어 왔다`]
+    : end.ri ? [start.land ? `${start.land} 섬 곁에 뜬 글` : "내 글이 떠 있는 자리", `뭍까지 ${end.ri}리`] : ["사전에 있는", "AI 말투가 없는 글"];
   const foot = `출처: GenRank.com, ${y}년 ${m}월 ${d}일 주`;
   // 한글 글꼴은 쓰는 글자만 조각조각 내려받으므로, 그릴 글자를 먼저 부른다.
   const words = head.join("") + svg.textContent + foot + "AI 사투리 빨간 줄 곳 교료 → 0123456789";

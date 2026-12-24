@@ -17,7 +17,7 @@ const saram = humanShare(w.id);
 const top = lands.reduce((a, b) => (e.share[b.id] > e.share[a.id] ? b : a));
 const times = e.times[e.top];
 const list = quotes[w.id] ?? [];
-const repairs = list.map((q) => ({ ...q, after: mended(q.text, w.id) })).filter((q) => q.after && q.after !== q.text).slice(0, 2);
+const repairs = list.map((q) => ({ text: q.text, ...mended(q.text, w.id) })).filter((q) => q.after && q.after !== q.text).slice(0, 2);
 const pair = w.pair ? wordOf(w.pair) : null;
 const thick = fields.map((f) => ({ ...f, hit: f.special.find((s) => s.id === w.id) })).filter((f) => f.hit).sort((a, b) => b.hit!.lift - a.hit!.lift).slice(0, 5);
 const head = w.head.replace(/\*\*/g, "");
@@ -57,7 +57,7 @@ const said = `${top.name}의 답 100편 가운데 ${per(e.share[top.id])}편`;
           {repairs.length > 0 ? (
             <ul class="mt-3 space-y-4">
               {repairs.map((q) => (
-                <li><p class="text-pencil font-serif line-through decoration-1">{q.text}</p><p class="font-serif text-lg">{q.after}</p></li>
+                <li><p class="text-pencil font-serif line-through decoration-1">{q.text}</p><p class="font-serif text-lg">{q.after}</p>{q.when && <p class="text-pencil text-sm">{q.when} 이렇게 고친다.</p>}</li>
               ))}
             </ul>
           ) : <p class="mt-3">기계가 대신 고쳐 줄 수 없는 말이다. 내가 겪은 것을 적어야 한다.</p>}

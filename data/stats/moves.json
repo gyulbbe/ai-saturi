@@ -21,7 +21,7 @@
     "to": "2026-10-25",
     "was": "gpt-5-6",
     "now": "chatgpt",
-    "ri": 157
+    "ri": 156
    },
    {
     "from": "2026-10-25",
@@ -44,14 +44,14 @@
     "to": "2026-07-26",
     "was": "claude-4-5",
     "now": "claude-4-5",
-    "ri": 64
+    "ri": 63
    },
    {
     "from": "2026-07-26",
     "to": "2026-09-27",
     "was": "claude-4-5",
     "now": "claude-5",
-    "ri": 183
+    "ri": 184
    },
    {
     "from": "2026-09-27",
@@ -81,7 +81,7 @@
     "to": "2026-07-26",
     "was": "gemini-3",
     "now": "gemini-3-1",
-    "ri": 66
+    "ri": 67
    },
    {
     "from": "2026-07-26",
@@ -118,7 +118,7 @@
     "to": "2026-11-29",
     "was": "google",
     "now": "google",
-    "ri": 150
+    "ri": 149
    },
    {
     "from": "2026-11-29",
@@ -174,7 +174,7 @@
    "near": {
     "id": "google",
     "before": 200,
-    "after": 244
+    "after": 243
    },
    "up": [
     {
@@ -221,17 +221,17 @@
    "down": [
     {
      "id": "geulmeori",
-     "before": 60.5,
+     "before": 58.9,
      "after": 0
     },
     {
      "id": "gaunjeom",
-     "before": 134,
-     "after": 36.8
+     "before": 131.9,
+     "after": 35.8
     },
     {
      "id": "label",
-     "before": 30.5,
+     "before": 28.6,
      "after": 2
     },
     {
@@ -341,7 +341,7 @@
    "land": "google",
    "from": "2026-10-25",
    "to": "2026-11-29",
-   "ri": 150,
+   "ri": 149,
    "length": [
     199,
     196
@@ -349,13 +349,13 @@
    "near": {
     "id": "google-mode",
     "before": 75,
-    "after": 161
+    "after": 160
    },
    "up": [
     {
      "id": "gaunjeom",
-     "before": 48.6,
-     "after": 264.4
+     "before": 47.3,
+     "after": 259.2
     },
     {
      "id": "hubo",
@@ -421,7 +421,7 @@
     },
     {
      "id": "maeu",
-     "before": 14,
+     "before": 13.6,
      "after": 3.3
     },
     {

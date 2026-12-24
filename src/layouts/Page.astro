@@ -15,22 +15,24 @@ interface Props {
 const { title, description, path, og = "home", data = { "@type": "WebPage" } } = Astro.props;
 const canonical = new URL(to(path), Astro.site).href;
 const image = new URL(to(`/og/${og}.png`), Astro.site).href;
-/** wide 는 넓은 화면의 머리에만, more 는 꼬리에만 놓는다. 휴대폰 머리에서는 둘 다 '더 보기'에 접어 둔다. */
+/** wide 는 넓은 화면의 머리에 놓고 휴대폰에서는 접는다. more 는 어디서나 ‘더 보기’에 접어 둔다. */
 const menu: { name: string; href: string; on?: "wide" | "more" }[] = [
   { name: "교정지", href: "/" },
   { name: "사전", href: "/word/" },
-  { name: "듣기평가", href: "/quiz/" },
   { name: "억울한 말", href: "/innocent/", on: "wide" },
   { name: "말투 소식", href: "/news/", on: "wide" },
-  { name: "사람 말", href: "/saram/", on: "wide" },
-  { name: "업종", href: "/field/", on: "wide" },
-  { name: "지도", href: "/map/", on: "wide" },
-  { name: "재는 법", href: "/method/", on: "wide" },
-  { name: "조사지", href: "/q/", on: "more" },
+  { name: "듣기평가", href: "/quiz/" },
+  { name: "사람 말", href: "/saram/", on: "more" },
   { name: "AI에게 미리 시키기", href: "/prompt/", on: "more" },
+  { name: "업종별 말투", href: "/field/", on: "more" },
+  { name: "질문별 첫마디", href: "/q/", on: "more" },
+  { name: "말투 지도", href: "/map/", on: "more" },
+  { name: "재는 법", href: "/method/", on: "more" },
 ];
 const here = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 const folded = menu.filter((m) => m.on);
+/** 접어 둔 쪽을 보고 있으면 ‘더 보기’에 밑줄을 친다. 넓은 화면에서는 wide 가 밖에 나와 있다. */
+const inside = folded.find((m) => here(m.href));
 const tab = "border-b-2 border-transparent py-1 hover:border-ink";
 const about = JSON.stringify({ "@context": "https://schema.org", name: title, description, url: canonical, inLanguage: "ko", ...data }).replaceAll("<", "\\u003c");
 ---
@@ -57,23 +59,25 @@ const about = JSON.stringify({ "@context": "https://schema.org", name: title, de
     <link rel="stylesheet" href={fonts} media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href={fonts} /></noscript>
     <link rel="icon" href={to("/icon.svg")} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={to("/icon-180.png")} />
+    <link rel="manifest" href={to("/manifest.webmanifest")} />
     <link rel="sitemap" href={to("/sitemap.xml")} />
     <script is:inline type="application/ld+json" set:html={about} />
     <slot name="head" />
   </head>
   <body>
-    <a href="#main" class="bg-ink text-paper fixed top-2 left-2 z-50 -translate-y-20 px-4 py-2 focus:translate-y-0">본문으로</a>
+    <a href="#main" class="bg-ink text-paper fixed top-2 left-2 z-50 -translate-y-20 px-4 py-2 focus:translate-y-0 print:hidden">본문으로</a>
     <header class="border-ink relative border-b">
       <div class="mx-auto flex max-w-[76rem] items-baseline gap-x-6 px-5 pt-4 pb-3 max-[22rem]:gap-x-3 md:px-8">
         <a href={to("/")} class="font-serif shrink-0 text-xl font-black tracking-tight">AI 사투리</a>
-        <nav aria-label="주 차림" class="ml-auto flex gap-x-4 text-[0.95rem] whitespace-nowrap max-[22rem]:gap-x-2.5 max-[22rem]:text-sm md:gap-x-6">
+        <nav aria-label="주 차림" class="print:hidden ml-auto flex gap-x-4 text-[0.95rem] whitespace-nowrap max-[22rem]:gap-x-2.5 max-[22rem]:text-sm md:gap-x-6">
           {menu.filter((m) => m.on !== "more").map(({ name, href, on }) => (
             <a href={to(href)} aria-current={here(href) ? "page" : undefined} class:list={["aria-[current]:border-pen", tab, on && "max-md:hidden"]}>{name}</a>
           ))}
-          <details class="group md:hidden">
-            <summary class:list={["cursor-pointer list-none [&::-webkit-details-marker]:hidden group-open:border-ink", tab, folded.some((m) => here(m.href)) && "border-pen"]}>더 보기</summary>
-            <ul class="bg-paper border-ink absolute inset-x-0 top-full z-40 grid grid-cols-2 gap-x-6 border-y px-5 py-3 text-base">
-              {folded.map(({ name, href }) => <li><a href={to(href)} aria-current={here(href) ? "page" : undefined} class="aria-[current]:text-pen block py-2.5">{name}</a></li>)}
+          <details data-more class="group md:relative">
+            <summary class:list={["cursor-pointer list-none [&::-webkit-details-marker]:hidden group-open:border-ink", tab, inside && "border-pen", inside?.on === "wide" && "md:border-transparent"]}>더 보기</summary>
+            <ul class="bg-paper border-ink absolute inset-x-0 top-full z-40 grid grid-cols-2 gap-x-6 border-y px-5 py-3 text-base md:inset-x-auto md:right-0 md:mt-2 md:block md:border md:py-2">
+              {folded.map(({ name, href, on }) => <li class:list={[on === "wide" && "md:hidden"]}><a href={to(href)} aria-current={here(href) ? "page" : undefined} class="aria-[current]:text-pen hover:text-pen block py-2.5 md:py-2">{name}</a></li>)}
             </ul>
           </details>
         </nav>
@@ -89,6 +93,14 @@ const about = JSON.stringify({ "@context": "https://schema.org", name: title, de
         note.hidden = Date.now() - Date.parse(note.dataset.stale) < 15 * 864e5;
       })();
     </script>
+    <script is:inline>
+      // 펴 둔 차림은 바깥을 누르거나 Esc 를 누르면 접는다.
+      (() => {
+        const more = document.querySelector("[data-more]");
+        document.addEventListener("click", (e) => more.contains(e.target) || more.removeAttribute("open"));
+        document.addEventListener("keydown", (e) => e.key === "Escape" && more.removeAttribute("open"));
+      })();
+    </script>
     <main id="main" class="overflow-x-clip"><slot /></main>
     <footer class="border-ink mt-28 border-t">
       <div class="mx-auto grid max-w-[76rem] gap-x-12 gap-y-8 px-5 py-10 text-[0.95rem] md:grid-cols-[1fr_auto] md:px-8">
@@ -96,7 +108,7 @@ const about = JSON.stringify({ "@context": "https://schema.org", name: title, de
           <p class="font-semibold">출처: <a class="hover:text-pen underline underline-offset-4" href={GENRANK}>GenRank.com</a></p>
           <p class="text-pencil mt-1">AI 답은 GenRank.com 공개 API로 받은 {day(latest.week)} 주의 원문을 셌고, 새 주가 나왔는지는 {day(status.checked)}에 확인했다. 사람 글은 2013~2020년 웹 글 모음 mC4 한국어판(ODC-BY)이다. 많이 나온다는 말이지 틀렸다는 말이 아니다.</p>
         </div>
-        <ul class="grid grid-cols-2 gap-x-10 gap-y-1">
+        <ul class="grid grid-cols-2 gap-x-10 gap-y-1 print:hidden">
           {menu.map(({ name, href }) => <li><a class="hover:text-pen inline-block py-1" href={to(href)}>{name}</a></li>)}
           <li><a class="hover:text-pen inline-block py-1" href={REPO}>GitHub</a></li>
         </ul>

@@ -7,7 +7,7 @@ import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { countWords, scan, splitSentences } from "../engine/index.mjs";
-import { LIVE, quotableIn, readAnswers, secondLevel, weeksOnDisk } from "./lib/corpus.mjs";
+import { GRAVE, LIVE, quotableIn, readAnswers, secondLevel, weeksOnDisk } from "./lib/corpus.mjs";
 import { ROOT } from "./lib/genrank.mjs";
 import { RETIRED } from "./lib/models.mjs";
 
@@ -51,6 +51,7 @@ const rate = (land, id) => (profile.rates[land].per10k[at.get(id)] + 0.5) / 1e4;
 const spoken = new Set(["맺음말", "첫마디", "끝인사", "이음말", "꾸밈말", "단골말"]);
 const pool = [];
 for (const { doc, list: sentences } of answers) {
+  if (GRAVE.test(doc.question)) continue;
   for (const s of new Set(sentences)) {
     if (s.length < 22 || !/[.!?]$/.test(s) || !quotable(s, doc.slug)) continue;
     const hits = scan(s).filter((h) => stats.entries[h.id].grade !== "none" && spoken.has(h.entry.kind));

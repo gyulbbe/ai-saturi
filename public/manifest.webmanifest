@@ -1,0 +1,16 @@
+{
+  "name": "AI 사투리",
+  "short_name": "AI 사투리",
+  "description": "AI로 다듬은 글에서 AI 말투만 골라 빨간 줄을 긋는 교정지",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "minimal-ui",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

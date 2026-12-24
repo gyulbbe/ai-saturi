@@ -3,6 +3,7 @@
 //   node scripts/og.mjs            dist/og/<이름>/ 의 원판을 모두 찍어 dist/og/<이름>.png 로 남기고 원판은 지운다
 //   node scripts/og.mjs word-daman 이름을 주면 그것만 찍고 원판을 남겨 둔다
 //
+// 휴대폰 홈 화면에 놓을 그림(icon-180.png, icon-512.png)도 여기서 icon.svg 로 만든다.
 // 컴퓨터에 깔린 Chrome 을 쓴다. 다른 브라우저를 내려받지 않는다.
 
 import { readdirSync, rmSync, statSync } from "node:fs";
@@ -37,5 +38,7 @@ await Promise.all(
 await browser.close();
 close();
 if (!only.length) for (const name of names) rmSync(join(DIST, "og", name), { recursive: true });
+// 휴대폰 홈 화면에 놓을 때 쓰는 그림
+for (const size of [180, 512]) await sharp(join(DIST, "icon.svg"), { density: size * 3 }).resize(size).png().toFile(join(DIST, `icon-${size}.png`));
 console.log(`공유 그림 ${names.length}장, 한 장에 ${Math.round(bytes / names.length / 1024)}KB`);
 if (spilled.length) console.log(`틀을 넘친 그림 ${spilled.length}장: ${spilled.join(", ")}`);

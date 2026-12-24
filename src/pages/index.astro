@@ -5,7 +5,7 @@ import Page from "../layouts/Page.astro";
 import { ledger, pageOf } from "../lib/ledger";
 import { SAMPLES } from "../lib/samples";
 import { card, evidence, paint, rareness, read, spared, STEPS, tally, whereabouts } from "../lib/sheet";
-import { day, drawn, GENRANK, human, humanShare, j, landOf, lands, latest, moves, mute, num, per, questionUrl, quiz, quotes, to, trials, wordOf } from "../lib/site";
+import { day, drawn, GENRANK, human, humanShare, j, landOf, lands, latest, monthDay, moves, mute, num, per, questionUrl, quiz, quotes, to, trials, wordOf } from "../lib/site";
 
 const sample = SAMPLES[0];
 const r = read(sample.text);
@@ -13,7 +13,7 @@ const active = r.marks.findIndex((m) => m.red);
 const answer = sample.answers.find((a) => r.marks[active].text.includes(a.ask));
 const examples = SAMPLES.map(pageOf);
 
-/** 이번 주에 잰 것 가운데 소문과 다르거나 유난한 것. 새 주가 오면 그 주의 말로 바뀐다. */
+/** 마지막으로 잰 주에서 소문과 다르거나 유난한 것. 새 주가 오면 그 주의 말로 바뀐다. */
 const wronged = trials.find((t) => t.id === "ttohan" && t.side === "free") ?? trials.find((t) => t.side === "free")!;
 const [turn] = moves.turns;
 const weeksApart = turn ? Math.round((Date.parse(turn.to) - Date.parse(turn.from)) / 6048e5) : 0;
@@ -60,12 +60,12 @@ const habits: [string, string[]][] = [
   description={`AI로 다듬은 글을 붙이면 AI 말투만 골라 빨간 줄을 긋고, 그 자리에서 내 말로 고친다. GenRank.com이 모은 여섯 AI의 답 ${num(latest.answers)}편과 사람 글 ${num(human.pieces)}토막을 견주어 만든 말투 사전.`}
 >
   <div class="mx-auto max-w-[76rem] px-5 md:px-8" data-desk>
-    <div class="desk:grid desk:grid-cols-[minmax(0,1fr)_25.5rem] desk:gap-x-14">
+    <div class="desk:grid desk:grid-cols-[minmax(0,1fr)_25.5rem] desk:gap-x-14 print:block">
       <section class="desk:pt-11 pt-7">
-        <h1 class="font-serif desk:text-[2.85rem] text-[1.95rem] leading-[1.3] font-black tracking-[-0.02em]">AI로 다듬은 글에서 <br class="max-sm:hidden" />AI 말투만 골라 빨간 줄을 긋는다</h1>
-        <p class="desk:mt-4 desk:text-lg mt-3">후기, 공지, 메일을 내 이름으로 올리기 직전에 펼친다. 줄을 누르면 왜 그었는지와 고칠 말이 나오고, 글은 이 기기를 떠나지 않는다.</p>
+        <h1 class="font-serif desk:text-[2.85rem] print:hidden text-[1.95rem] leading-[1.3] font-black tracking-[-0.02em]">AI로 다듬은 글에서 <br class="max-sm:hidden" />AI 말투만 골라 빨간 줄을 긋는다</h1>
+        <p class="desk:mt-4 desk:text-lg mt-3 print:hidden">후기, 공지, 메일을 내 이름으로 올리기 직전에 펼친다. 줄을 누르면 왜 그었는지와 고칠 말이 나오고, 글은 이 기기를 떠나지 않는다.</p>
 
-        <div class="desk:mt-8 mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div class="desk:mt-8 mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 print:hidden">
           <button type="button" data-do="paste" class="bg-ink text-paper hover:bg-pen min-h-11 px-5 font-semibold transition-colors">내 글 붙이기</button>
           <span class="text-pencil text-[0.95rem]">보기로 지은 글</span>
           <div class="flex flex-wrap items-center gap-x-4 text-[0.95rem]" role="group" aria-label="보기로 지은 글">
@@ -78,30 +78,30 @@ const habits: [string, string[]][] = [
         <div data-sheet class="crop-marks desk:px-11 desk:py-9 mt-3 px-5 py-6">
           <div class="relative">
             <div data-mirror class="manuscript drawing" set:html={paint(sample.text, r.marks, active)} />
-            <textarea data-input aria-label="고칠 글" spellcheck="false" placeholder="여기에 글을 붙인다" class="manuscript caret-pen selection:bg-pen/20 placeholder:text-pencil pointer-events-none absolute inset-0 size-full resize-none overflow-hidden bg-transparent text-transparent outline-none selection:text-transparent focus:pointer-events-auto">{sample.text}</textarea>
+            <textarea data-input aria-label="고칠 글" spellcheck="false" placeholder="여기에 글을 붙인다" class="manuscript caret-pen selection:bg-pen/20 placeholder:text-pencil print:hidden pointer-events-none absolute inset-0 size-full resize-none overflow-hidden bg-transparent text-transparent outline-none selection:text-transparent focus:pointer-events-auto">{sample.text}</textarea>
           </div>
         </div>
 
         <div data-row class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
           <p data-tally class="mr-auto" set:html={tally(r)} />
-          <button type="button" data-do="undo" data-undo disabled class="hover:text-pen min-h-11 underline underline-offset-4 disabled:opacity-35">되돌리기</button>
-          <button type="button" data-do="bulk" data-bulk class="border-ink hover:bg-blot min-h-11 border px-4 transition-colors">바로 고칠 {r.ready}곳 한꺼번에 고치기</button>
-          <button type="button" data-do="copy" data-copy disabled class="border-ink hover:bg-blot min-h-11 border px-4 transition-colors disabled:pointer-events-none disabled:opacity-35">고친 글 복사</button>
+          <button type="button" data-do="undo" data-undo disabled class="print:hidden hover:text-pen min-h-11 underline underline-offset-4 disabled:opacity-35">되돌리기</button>
+          <button type="button" data-do="bulk" data-bulk class="print:hidden border-ink hover:bg-blot min-h-11 border px-4 transition-colors">바로 고칠 {r.ready}곳 한꺼번에 고치기</button>
+          <button type="button" data-do="copy" data-copy disabled class="print:hidden border-ink hover:bg-blot min-h-11 border px-4 transition-colors disabled:pointer-events-none disabled:opacity-35">고친 글 복사</button>
         </div>
         <p data-spared class="text-pencil mt-1 text-[0.95rem] empty:hidden" set:html={spared(r)} />
-        <p data-trail class="mt-1 text-[0.95rem] empty:hidden"></p>
-        <p data-say role="status" class="text-pen min-h-7"><noscript>자바스크립트를 켜야 글을 고칠 수 있다. 사전과 말투 지도는 켜지 않아도 읽을 수 있다.</noscript></p>
-        <div><section data-why class="border-ink @container mt-5 border-t pt-4" set:html={evidence(r, active)} /></div>
+        <p data-trail class="mt-1 text-[0.95rem] empty:hidden print:hidden"></p>
+        <p data-say role="status" class="text-pen min-h-7 print:hidden"><noscript>자바스크립트를 켜야 글을 고칠 수 있다. 사전과 말투 지도는 켜지 않아도 읽을 수 있다.</noscript></p>
+        <div class="print:hidden"><section data-why class="border-ink @container mt-5 border-t pt-4" set:html={evidence(r, active)} /></div>
       </section>
 
       <div class="desk:pt-3 mt-6">
-        <figure>
+        <figure class="print:max-w-[24rem] print:break-inside-avoid">
           <Source class="desk:text-right mb-2" what="말투 지도." />
           <SeaChart boat={r.at} label={`말투 지도. ${lands.map((l) => l.name).join(", ")} 섬과 사람 말의 뭍이 있고, 빨간 배가 지금 이 글이 있는 자리다.`} />
           <figcaption class="mt-3 text-[0.95rem] leading-6">
             <p data-where set:html={whereabouts(r)} />
             <p data-rare class="text-pencil mt-1">{rareness(r)}</p>
-            <p class="mt-1 flex flex-wrap gap-x-5 text-sm">
+            <p class="mt-1 flex flex-wrap gap-x-5 text-sm print:hidden">
               <a href={to("/map/")} class="hover:text-pen py-1 underline underline-offset-4">말투 거리를 재는 법</a>
               <button type="button" data-do="picture" data-map-picture class="hover:text-pen py-1 underline underline-offset-4">이 지도를 그림으로 저장</button>
             </p>
@@ -113,7 +113,7 @@ const habits: [string, string[]][] = [
           data-far="false"
           data-done="false"
           aria-label="낱말 카드"
-          class="group/card border-ink bg-paper max-desk:fixed max-desk:inset-x-0 max-desk:bottom-0 max-desk:z-40 max-desk:max-h-[60dvh] max-desk:px-5 max-desk:pb-6 max-desk:translate-y-full max-desk:transition-transform max-desk:duration-300 max-desk:data-[open=true]:translate-y-0 desk:sticky desk:top-4 desk:mt-6 desk:max-h-[calc(100dvh-2rem)] overflow-x-hidden overflow-y-auto overscroll-contain border-t-2 pt-4 [&_:focus-visible]:-outline-offset-2"
+          class="group/card border-ink bg-paper print:hidden max-desk:fixed max-desk:inset-x-0 max-desk:bottom-0 max-desk:z-40 max-desk:max-h-[60dvh] max-desk:px-5 max-desk:pb-6 max-desk:translate-y-full max-desk:transition-transform max-desk:duration-300 max-desk:data-[open=true]:translate-y-0 desk:sticky desk:top-4 desk:mt-6 desk:max-h-[calc(100dvh-2rem)] overflow-x-hidden overflow-y-auto overscroll-contain border-t-2 pt-4 [&_:focus-visible]:-outline-offset-2"
         >
           <div class="desk:hidden bg-paper border-hair sticky -top-4 z-10 -mx-5 -mt-4 mb-4 flex items-center gap-x-3 border-b py-1 pr-2 pl-5 text-sm">
             <span class="relative h-7 flex-1" aria-hidden="true">
@@ -130,7 +130,7 @@ const habits: [string, string[]][] = [
     </div>
   </div>
 
-  <div data-bar data-open="true" class="desk:hidden border-ink bg-paper fixed inset-x-0 bottom-0 z-30 flex translate-y-full items-center gap-2 border-t px-5 py-2.5 transition-transform duration-300 data-[open=true]:translate-y-0">
+  <div data-bar data-open="true" class="print:hidden desk:hidden border-ink bg-paper fixed inset-x-0 bottom-0 z-30 flex translate-y-full items-center gap-2 border-t px-5 py-2.5 transition-transform duration-300 data-[open=true]:translate-y-0">
     <p data-bar-tally class="mr-auto whitespace-nowrap"><span class="max-[22rem]:hidden">빨간 줄 </span><b class="text-pen text-xl font-semibold tabular-nums">{r.red}</b>곳</p>
     <button type="button" data-do="bulk" data-bar-bulk class="border-ink min-h-11 border px-3 whitespace-nowrap">{r.ready}곳 한꺼번에</button>
     <button type="button" data-do="copy" data-bar-copy hidden class="border-ink min-h-11 border px-3 whitespace-nowrap">복사</button>
@@ -138,8 +138,9 @@ const habits: [string, string[]][] = [
     <button type="button" data-do="start" data-bar-start class="bg-pen text-paper min-h-11 px-4.5 font-semibold whitespace-nowrap">하나씩</button>
   </div>
 
+  <div class="print:hidden">
   <section class="mx-auto mt-20 max-w-[76rem] px-5 md:mt-24 md:px-8">
-    <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">이번 주에 잰 것</h2>
+    <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">{monthDay(latest.week)} 주에 알아낸 것</h2>
     <ul class="border-ink mt-6 border-t-2 md:mt-8">
       {found.map((f) => (
         <li class="border-hair border-b">
@@ -207,6 +208,7 @@ const habits: [string, string[]][] = [
     </div>
     <Source class="mt-4" what="실제 답에서 딴 문장이다." href={questionUrl(ear.slug)} />
   </section>
+  </div>
 </Page>
 
 <script is:inline>

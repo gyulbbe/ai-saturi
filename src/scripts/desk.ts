@@ -5,7 +5,7 @@ import { SAMPLES, type Answer, type Sample } from "../lib/samples";
 import { clip } from "./clip";
 import * as ledger from "./ledger";
 import { spread } from "./notes";
-import { card, compared, evidence, finished, isRed, landName, paint, rareness, read, spared, tally, tools, tooShort, trail, whereabouts, type Hit, type Mark, type Reading, type Spot, type Step } from "../lib/sheet";
+import { afloat, card, compared, evidence, finished, isRed, landName, paint, rareness, read, spared, tally, tools, trail, whereabouts, type Hit, type Mark, type Reading, type Spot, type Step } from "../lib/sheet";
 import type { Voyage } from "./picture";
 
 type Moment = { text: string; origin: string; spots: Spot[]; kept: Set<string>; sample: Sample | null; start: Voyage; active: number; page: number };
@@ -37,7 +37,7 @@ let kept = new Set<string>();
 let now: Reading = read(text, kept);
 let active = nextRed(0);
 /** 이 글이 처음 떠 있던 자리 */
-const setOut = (r: Reading): Voyage => ({ land: r.sure && r.best !== "saram" ? landName(r.best) : "", red: r.red, ri: r.ri, at: r.at });
+const setOut = (r: Reading): Voyage => ({ land: r.sure && r.best !== "saram" ? landName(r.best) : "", red: r.red, words: r.words, ri: r.ri, at: r.at });
 let start = setOut(now);
 /** 장부에서 이 글을 적은 쪽. 보기 글과 짧은 글은 적지 않아 0 이다. */
 let page = 0;
@@ -82,14 +82,14 @@ function draw({ typing = false, fresh = false, still = false } = {}) {
   el("trail").innerHTML = trail(spots);
   el("spared").innerHTML = spared(now);
   el("bar-tally").innerHTML = now.red ? `<span class="max-[22rem]:hidden">빨간 줄 </span><b class="text-pen text-xl font-semibold tabular-nums">${now.red}</b>곳` : now.trouble ? "" : now.kept ? `${now.kept}곳을 두었다` : "빨간 줄 없음";
-  el("where").innerHTML = whereabouts(now, start.red);
+  el("where").innerHTML = whereabouts(now, start);
   el("rare").textContent = rareness(now);
   const bulk = el<HTMLButtonElement>("bulk");
   bulk.hidden = now.ready < 2;
   bulk.textContent = `바로 고칠 ${now.ready}곳 한꺼번에 고치기`;
   el<HTMLButtonElement>("undo").disabled = past.length === 0;
   el<HTMLButtonElement>("copy").disabled = !changed();
-  el("map-picture").hidden = Boolean(now.trouble) || tooShort(now, start.red);
+  el("map-picture").hidden = !afloat(now, start);
   // 휴대폰 아래 막대. 고칠 것이 있으면 고치는 단추를, 다 고쳤으면 복사를, 빈 종이면 붙이기를 내민다.
   const few = el<HTMLButtonElement>("bar-bulk");
   few.hidden = now.ready < 2;
@@ -124,10 +124,11 @@ const seat = () => {
 };
 function sail() {
   boat.style.transform = `translate(${now.at[0].toFixed(1)}px,${now.at[1].toFixed(1)}px)`;
-  boat.style.opacity = now.trouble || tooShort(now, start.red) ? "0" : "1";
+  const sails = afloat(now, start);
+  boat.style.opacity = voyage.parentElement!.style.opacity = sails ? "1" : "0";
   const gone = 1 - now.ri / Math.max(start.ri, now.ri, 1);
   voyage.style.left = `calc((100% - 1.5rem) * ${gone.toFixed(3)})`;
-  el("left").textContent = now.trouble || tooShort(now, start.red) ? "" : now.ri ? `뭍까지 ${now.ri}리` : "뭍에 닿았다";
+  el("left").textContent = !sails ? "" : now.ri ? `뭍까지 ${now.ri}리` : "뭍에 닿았다";
   // 뱃길은 떠난 자리에서 지금 자리까지 활처럼 휜 한 줄이다.
   const [[ax, ay], [bx, by]] = [start.at, now.at];
   const far = Math.hypot(bx - ax, by - ay);
@@ -212,7 +213,7 @@ function change(steps: Step[], from: number, { focus = false, keep = "" } = {}) 
     if (focus) enter();
   } else {
     open(true);
-    say(now.kept ? "빨간 줄을 다 살폈다." : "빨간 줄을 다 지웠다. 배가 뭍에 닿았다.");
+    say(now.kept ? "빨간 줄을 다 살폈다." : `빨간 줄을 다 지웠다.${afloat(now, start) ? " 배가 뭍에 닿았다." : ""}`);
   }
 }
 function load(next: string, from: Sample | null, { again = false } = {}) {
@@ -256,6 +257,14 @@ async function copy(button: HTMLElement) {
   }
   reply(button, "복사했다");
   say("고친 글을 복사했다.");
+}
+/** 그림 그리는 코드는 한가할 때 미리 받아 둔다. 그 뒤로는 망이 끊겨도 그림을 만든다. */
+const painter = () => import("./picture").catch(() => null);
+addEventListener("load", () => (globalThis.requestIdleCallback ?? setTimeout)(painter));
+async function picture() {
+  const got = await painter();
+  if (!got) return say("그림 그리는 코드를 받지 못했다. 인터넷이 이어지면 새로 고친 뒤에 다시 누른다.");
+  say(await got.save(start, { red: now.red + now.kept, ri: now.ri }).catch(() => "이 브라우저에서는 그림을 만들지 못했다."));
 }
 async function copyAsk(button: HTMLElement) {
   reply(button, (await clip(ledger.request())) ? "복사했다. 맡길 글 앞에 붙인다" : "브라우저가 복사를 막았다");
@@ -384,7 +393,7 @@ document.addEventListener("click", (e) => {
     case "paste": return void paste();
     case "ask": return void copyAsk(button);
     case "burn": return burn(button);
-    case "picture": return void import("./picture").then((p) => p.save(start, { red: now.red + now.kept, ri: now.ri })).then(say, () => say("그림을 만들지 못했다. 다른 브라우저에서 다시 해 본다."));
+    case "picture": return void picture();
     case "sample": {
       const next = SAMPLES.find((s) => s.id === button.dataset.sample)!;
       return load(next.text, next);

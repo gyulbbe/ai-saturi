@@ -58,6 +58,8 @@
     @apply bg-paper text-ink font-sans text-[1.0625rem] leading-[1.75] antialiased;
     word-break: keep-all;
     overflow-wrap: break-word;
+    /* 빨간 줄과 막대는 바탕 그림이라, 이렇게 적어 두어야 종이에도 찍힌다. */
+    print-color-adjust: exact;
   }
   h1,
   h2,

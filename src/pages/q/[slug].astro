@@ -25,7 +25,7 @@ const families = (["chatgpt", "claude", "gemini"] as LandId[])
   description={`같은 질문에 ${rows.slice(0, 2).map((r) => `${j(r.name, "는")} “${r.a.first}”`).join(", ")} 하고 입을 뗀다. 여섯 AI와 옛 모델의 첫마디를 나란히 적고 AI 말투에 빨간 줄을 그었다.`}
 >
   <article class="mx-auto max-w-[76rem] px-5 md:px-8">
-    <p class="pt-8 text-[0.95rem] md:pt-12"><a href={to("/q/")} class="hover:text-pen underline underline-offset-4">조사지</a>{field && <> <a href={to(`/field/${field.key}/`)} class="text-pencil hover:text-pen">{field.name}</a></>}</p>
+    <p class="pt-8 text-[0.95rem] md:pt-12"><a href={to("/q/")} class="hover:text-pen underline underline-offset-4">질문별 첫마디</a>{field && <> <a href={to(`/field/${field.key}/`)} class="text-pencil hover:text-pen">{field.name}</a></>}</p>
     <h1 class="font-serif mt-2 max-w-[52rem] text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:text-5xl">{c.text}</h1>
     <p class="mt-4 max-w-[42rem]">빨간 줄은 {thick.name}의 답이 100어절에 {per(density(thick.a))}곳으로 가장 짙고 {thin.name}의 답이 {per(density(thin.a))}곳으로 가장 옅다.</p>
 
