@@ -1,0 +1,3 @@
+#!/bin/sh
+# 커밋에 담길 내용에 API 키가 섞였는지 검사한다. 걸리면 커밋을 막는다.
+exec node scripts/check-secrets.mjs --staged

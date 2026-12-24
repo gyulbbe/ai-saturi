@@ -1,0 +1,24 @@
+# 비밀 값. 키는 .env 에만 두고 저장소에는 절대 올리지 않는다.
+.env
+.env.*
+!.env.example
+
+# GenRank API 원문 응답. 지수 전체를 다시 배포하지 않는다는 규칙에 따라 저장소에 올리지 않는다.
+/data/raw/
+
+# 비교 기준으로 내려받은 외부 말뭉치 원본. 받는 방법은 README 에 적고 원본은 올리지 않는다.
+/data/corpus/
+
+# 만들어지는 것
+node_modules/
+/dist/
+/tmp/
+/.cache/
+*.log
+
+# 개인 설정
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+/.astro/
+.claude/launch.json

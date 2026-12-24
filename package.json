@@ -1,0 +1,70 @@
+{
+  "name": "ai-saturi",
+  "version": "0.1.0",
+  "description": "글에 밴 AI 말투에 빨간 줄을 긋는 교정지. GenRank.com이 매주 여섯 AI에게 묻고 받은 답 원문을 말투 자료로 쓴다.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://gyulbbe.github.io/ai-saturi/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gyulbbe/ai-saturi.git"
+  },
+  "bin": {
+    "ai-saturi": "bin/ai-saturi.mjs"
+  },
+  "files": [
+    "bin/",
+    "engine/",
+    "scripts/lib/models.mjs",
+    "data/stats/desk.json"
+  ],
+  "exports": {
+    ".": "./engine/index.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "site": "astro build && node scripts/fonts.mjs && node scripts/og.mjs && node scripts/check-site.mjs",
+    "preview": "astro preview",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/check-site.mjs",
+    "og": "node scripts/og.mjs",
+    "collect": "node --env-file=.env scripts/collect.mjs",
+    "stats": "node scripts/stats.mjs",
+    "map": "node scripts/map.mjs",
+    "evidence": "node scripts/evidence.mjs",
+    "cards": "node scripts/cards.mjs",
+    "desk": "node scripts/desk.mjs",
+    "refresh": "node scripts/refresh.mjs",
+    "validate": "node scripts/validate.mjs",
+    "polish": "node scripts/polish.mjs",
+    "mine": "node scripts/mine.mjs",
+    "survey": "node scripts/survey.mjs",
+    "secrets": "node scripts/check-secrets.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/noto-serif-kr": "^5.3.2",
+    "@fontsource/ibm-plex-sans-kr": "^5.3.1",
+    "@fontsource/nanum-pen-script": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "6.4.8",
+    "d3-contour": "^4.0.3",
+    "d3-delaunay": "^6.0.6",
+    "fontverter": "^2.0.0",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.34.5",
+    "subset-font": "^2.10.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "7.3.8"
+  },
+  "keywords": [
+    "korean",
+    "한국어",
+    "ai-writing",
+    "proofreading",
+    "genrank",
+    "style"
+  ]
+}
