@@ -1,5 +1,9 @@
 {
  "week": "2026-12-20",
+ "questions": {
+  "asked": 2938,
+  "read": 1348
+ },
  "answers": 7945,
  "lands": {
   "chatgpt": {

@@ -31,7 +31,7 @@ export const saram = HUMAN;
 export const rumors = RUMORS;
 export const wordOf = (id: string) => [...WORDS, ...HUMAN, ...RUMORS].find((w) => w.id === id)!;
 
-export const latest = latestFile as unknown as { week: string; answers: number; lands: Record<LandId, { answers: number; words: number; per100: number[] }>; entries: Record<string, Entry> };
+export const latest = latestFile as unknown as { week: string; questions: { asked: number; read: number }; answers: number; lands: Record<LandId, { answers: number; words: number; per100: number[] }>; entries: Record<string, Entry> };
 export const human = humanFile as unknown as { source: string; pieces: number; advicePieces: number; words: number; curve: [number, number][]; entries: Record<string, { share: number; adviceShare: number; per10k: number; advicePer10k: number }> };
 export const quotes = quotesFile.quotes as unknown as Record<string, Quote[]>;
 export const voices = landsFile.lands as unknown as Record<LandId, { open: Line[]; close: Line[] }>;

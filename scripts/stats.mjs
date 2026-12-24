@@ -4,11 +4,11 @@
 //   npm run stats -- --human   사람 글 기준도 다시 센다 (사전을 고친 뒤, 말뭉치가 있을 때만)
 
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { HUMAN, RUMORS, WORDS } from "../engine/lexicon.mjs";
-import { ROOT } from "./lib/genrank.mjs";
+import { RAW, readJsonGz, ROOT } from "./lib/genrank.mjs";
 import { weeksOnDisk } from "./lib/corpus.mjs";
 import { LANDS, RETIRED } from "./lib/models.mjs";
 import { ENTRIES, tallyHuman, tallyWeek } from "./lib/tally.mjs";
@@ -86,8 +86,13 @@ if (humanMarks) {
   human.curve = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10, 12, 15, 20].map((at) => [at, round((v.filter((d) => d > at).length / v.length) * 1000, 1)]);
   await save("human.json", human);
 }
+// 그 주에 GenRank 가 던진 질문 수와 그 가운데 우리가 받아 읽은 수. 하루 한도가 있어 다 받지는 못한다.
+const { runs } = (await readJsonGz(join(RAW, "index", "runs.json.gz"))).body;
+const asked = runs.find((r) => r.week_start === latest && r.scope === "national")?.questions_total ?? null;
+const read = (await readdir(join(RAW, "results", latest))).length;
 await save("latest.json", {
   week: latest,
+  questions: { asked, read },
   answers: live.reduce((s, m) => s + now.total[m].full.docs, 0),
   lands: Object.fromEntries(live.map((m) => [m, { answers: now.total[m].full.docs, words: Math.round(now.total[m].full.words / now.total[m].full.docs), per100: quantiles(now.marks[m]) }])),
   entries,
@@ -110,7 +115,8 @@ for (const w of [...new Set([...Object.keys(before.weeks), ...disk])].sort()) {
     continue;
   }
   const { total } = await tallyWeek(w, 4, panel);
-  for (const [model, { full, fair }] of Object.entries(total)) {
+  // 이름 차례로 적는다. 읽힌 차례대로 적으면 숫자가 같아도 파일이 바뀐다.
+  for (const [model, { full, fair }] of Object.entries(total).sort(([a], [b]) => (a < b ? -1 : 1))) {
     if (full.docs < 20) continue;
     (history[w] ??= {})[model] = { answers: full.docs, words: fair.words, df: at.map((i) => full.df[i]), tf: at.map((i) => fair.tf[i]) };
   }

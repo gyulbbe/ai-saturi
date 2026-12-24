@@ -23,7 +23,7 @@ const over = (n: number) => human.curve.find(([at]) => at === n)![1];
     <div class="desk:grid-cols-[minmax(0,42rem)_1fr] mt-10 grid gap-x-16 gap-y-12 [&_h2]:border-ink [&_h2]:border-t-2 [&_h2]:pt-3 [&_h2]:text-xl [&_h2]:font-semibold [&_p]:mt-3">
       <section>
         <h2>무엇과 무엇을 견주나</h2>
-        <p><b class="font-semibold">AI 답 {num(latest.answers)}편.</b> GenRank.com은 매주 같은 질문을 여섯 AI에게 던지고 답을 글자 그대로 남긴다. {day(latest.week)} 주의 답을 공개 API로 받아 읽었다. 출처 표시, 주소, 화면에 붙는 안내 문구는 말투가 아니어서 걷어 냈다.</p>
+        <p><b class="font-semibold">AI 답 {num(latest.answers)}편.</b> GenRank.com은 매주 같은 질문을 여섯 AI에게 던지고 답을 글자 그대로 남긴다. {day(latest.week)} 주에 던진 한국어 질문은 {num(latest.questions.asked)}개다. 하루에 받을 수 있는 양이 정해져 있어 갈래마다 번갈아 {num(latest.questions.read)}개를 골라 그 답을 공개 API로 받아 읽었다. 출처 표시, 주소, 화면에 붙는 안내 문구는 말투가 아니어서 걷어 냈다.</p>
         <p><b class="font-semibold">사람 글 {num(human.pieces)}토막.</b> 챗GPT가 나오기 전인 2013~2020년의 한국 누리집 글이다. 웹 글 모음 mC4 한국어판에서 한국 누리집만 골라 200어절 안팎으로 잘랐다. 추천하고 비교하는 글 {num(human.advicePieces)}토막은 따로도 세어, 둘 중 사람이 더 많이 쓴 쪽과 견주었다. AI에게 불리하게 재지 않으려는 것이다.</p>
 
         <h2 class="mt-12">언제 줄을 긋나</h2>
