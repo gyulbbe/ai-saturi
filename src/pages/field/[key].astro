@@ -41,7 +41,7 @@ const questions = [...sheets.map((c) => ({ slug: c.slug, text: c.text, card: tru
           })}
         </ul>
         <Source class="mt-3" what="배수는 모든 업종을 합친 비율과 견준 것이다." href={categoryUrl(f.key)} week={f.week} />
-        <p class="mt-6"><a href={to("/")} class="bg-ink text-paper hover:bg-pen inline-flex min-h-11 items-center px-5 font-semibold transition-colors">내 글에서 찾아보기</a></p>
+        <p class="mt-6 print:hidden"><a href={to("/")} class="bg-ink text-paper hover:bg-pen inline-flex min-h-11 items-center px-5 font-semibold transition-colors">내 글에서 찾아보기</a></p>
       </section>
 
       <div class="space-y-12">

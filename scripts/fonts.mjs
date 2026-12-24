@@ -60,6 +60,13 @@ function gather() {
   return Object.fromEntries(Object.entries(seen).map(([k, v]) => [k, [...v].join("")]));
 }
 
+/** 열려 있는 낱말 카드에서 첫 번째 고치기 단추를 누른다. 더 고칠 것이 없으면 false 를 돌려준다. */
+function press() {
+  const button = document.querySelector("[data-body] [data-do=answer], [data-body] [data-do=fix]");
+  button?.click();
+  return Boolean(button);
+}
+
 async function main() {
   const lanes = Math.max(2, Math.min(8, availableParallelism() - 2));
 
@@ -98,7 +105,11 @@ async function main() {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     for (let path = todo.shift(); path !== undefined; path = todo.shift()) {
       await page.goto(origin + path, { waitUntil: path ? "load" : "networkidle" });
-      used.set(path, await page.evaluate(gather));
+      const now = await page.evaluate(gather);
+      // 첫 화면의 보기 글은 끝까지 고쳐 보면서 그동안 새로 나오는 글자를 따로 모은다. 빠뜨리면 고칠 때마다 한두 글자가 다른 글꼴로 깜빡인다.
+      const soon = {};
+      if (!path) while (await page.evaluate(press)) for (const [key, chars] of Object.entries(await page.evaluate(gather))) soon[key] = [...new Set((soon[key] ?? "") + chars)].filter((c) => !now[key]?.includes(c)).join("");
+      used.set(path, { now, soon });
     }
   }));
   await browser.close();
@@ -120,10 +131,10 @@ async function main() {
     return made.get(key);
   };
   const hex = (c) => `U+${c.codePointAt(0).toString(16)}`;
-  const weights = [];
-  await Promise.all(paths.map(async (path) => {
+  /** 글꼴과 굵기별로 모은 글자를 파일로 만들고, 그 파일을 읽히는 스타일을 적는다. */
+  const rulesFor = async (seen) => {
     const parts = new Map();
-    for (const [key, chars] of Object.entries(used.get(path))) {
+    for (const [key, chars] of Object.entries(seen)) {
       const [family, weight] = key.split("|");
       for (const c of chars) {
         const code = c.codePointAt(0);
@@ -136,15 +147,21 @@ async function main() {
         parts.get(id).chars.add(c);
       }
     }
-    const rules = await Promise.all([...parts.values()].map(async ({ family, weight, file, chars }) => {
+    return Promise.all([...parts.values()].map(async ({ family, weight, file, chars }) => {
       const { name, size } = await cut(file, chars);
       const href = `${BASE}_astro/${name}`;
       return { size, href, css: `@font-face{font-family:"${family}";font-weight:${weight};font-display:swap;src:url(${href}) format("woff2");unicode-range:${[...chars].map(hex).join(",")}}` };
     }));
-    weights.push([rules.reduce((t, r) => t + r.size, 0), path]);
+  };
+  const weights = [];
+  await Promise.all(paths.map(async (path) => {
+    const [now, soon] = await Promise.all([rulesFor(used.get(path).now), rulesFor(used.get(path).soon)]);
+    weights.push([now.reduce((t, r) => t + r.size, 0), path]);
     const file = join(DIST, path, "index.html");
+    // 바로 보이는 글자는 먼저 읽히고(preload), 고치면서 나올 글자는 화면이 다 뜬 뒤 한가할 때 읽힌다(prefetch).
+    const links = (rules, rel) => rules.map((r) => `<link rel="${rel}" as="font" type="font/woff2" crossorigin href="${r.href}">`).join("");
     // 같은 글자를 두 곳이 맡으면 뒤에 적힌 글꼴이 이긴다. 그래서 fonts.css 뒤, 머리의 맨 끝에 적는다.
-    const head = rules.map((r) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${r.href}">`).join("") + `<style>${rules.map((r) => r.css).join("")}</style></head>`;
+    const head = `${links(now, "preload")}${links(soon, "prefetch")}<style>${[...now, ...soon].map((r) => r.css).join("")}</style></head>`;
     await writeFile(file, (await readFile(file, "utf8")).replace("</head>", () => head));
   }));
   for (const w of workers) w.terminate();

@@ -62,8 +62,8 @@ const said = `${top.name}의 답 100편 가운데 ${per(e.share[top.id])}편`;
             </ul>
           ) : <p class="mt-3">기계가 대신 고쳐 줄 수 없는 말이다. 내가 겪은 것을 적어야 한다.</p>}
           {w.ask && <p class="mt-5">고치기 전에 스스로 묻는다. <span class="font-pen text-pen text-[1.7rem] leading-8">{w.ask}</span></p>}
-          <p class="mt-6"><a href={to("/")} class="bg-ink text-paper hover:bg-pen inline-flex min-h-11 items-center px-5 font-semibold transition-colors">내 글에서 찾아보기</a></p>
-          <p class="text-pencil mt-4 text-sm">멀쩡한 말인데 줄을 그었으면 <a class="text-ink hover:text-pen underline underline-offset-4" href={reportUrl(head)}>GitHub에 알린다</a>.</p>
+          <p class="mt-6 print:hidden"><a href={to("/")} class="bg-ink text-paper hover:bg-pen inline-flex min-h-11 items-center px-5 font-semibold transition-colors">내 글에서 찾아보기</a></p>
+          <p class="text-pencil mt-4 text-sm print:hidden">멀쩡한 말인데 줄을 그었으면 <a class="text-ink hover:text-pen underline underline-offset-4" href={reportUrl(head)}>GitHub에 알린다</a>.</p>
         </section>
 
         {pair && (
@@ -76,7 +76,7 @@ const said = `${top.name}의 답 100편 가운데 ${per(e.share[top.id])}편`;
       </div>
 
       <div class="space-y-12">
-        <figure>
+        <figure class="print:max-w-sm">
           <SeaChart label={`‘${head}’를 쓰는 섬. ${lands.map((l) => `${l.name} ${per(e.share[l.id])}`).join(", ")}${saram === null ? "" : `, 사람 ${per(saram)}`}`} share={e.share} human={saram} />
           <figcaption class="text-pencil mt-3 text-sm leading-6">빗금이 짙을수록 그 섬에서 자주 쓴다. 숫자는 100편 가운데 몇 편.</figcaption>
         </figure>
@@ -94,12 +94,12 @@ const said = `${top.name}의 답 100편 가운데 ${per(e.share[top.id])}편`;
       </div>
     </div>
 
-    <section class="mt-14">
+    <section class="mt-14 print:break-inside-avoid">
       <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">모델이 바뀔 때마다</h2>
       <div class="mt-5"><Generations id={w.id} /></div>
     </section>
 
-    <nav class="border-ink mt-16 flex justify-between gap-6 border-t pt-4" aria-label="앞뒤 낱말">
+    <nav class="border-ink mt-16 flex justify-between gap-6 border-t pt-4 print:hidden" aria-label="앞뒤 낱말">
       <a href={to(`/word/${before.id}/`)} class="hover:text-pen">← {before.head}</a>
       <a href={to(`/word/${after.id}/`)} class="hover:text-pen text-right">{after.head} →</a>
     </nav>

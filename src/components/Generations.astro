@@ -10,7 +10,7 @@ const makers: Record<string, string> = { chatgpt: "OpenAI", claude: "Anthropic",
 const short = (name: string) => name.replace(/^(GPT-|Gemini |Claude )/, "").split(/ (?=\S+$)/);
 ---
 
-<div class="grid gap-x-10 gap-y-8 md:grid-cols-3">
+<div class="grid gap-x-10 gap-y-8 md:grid-cols-3 print:grid-cols-3">
   {lines.map((line) => {
     const x = (i: number) => side + (i * (W - side * 2)) / Math.max(1, line.models.length - 1);
     const y = (v: number) => H - 8 - (v / top) * (H - 38);
