@@ -1,0 +1,60 @@
+# 새 주의 답을 받아 다시 세고 배포한다. 저장소 비밀 값 GENRANK_API_KEY 가 있어야 돈다.
+# 답 원문은 이 일이 끝나면 사라진다. 저장소에는 세어 낸 숫자와 짧은 인용만 남긴다.
+name: 새 주 받기
+on:
+  schedule:
+    # 월요일 09:30(한국 시간). 새 주는 일요일 새벽에 끝나고, 일요일에는 하루 한도가 100건으로 준다.
+    - cron: "30 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: weekly
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 키가 있는지 보기
+        id: key
+        env:
+          KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: if [ -n "$KEY" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"; else echo "::notice::GENRANK_API_KEY 가 없어 이번에는 받지 않는다"; fi
+      - uses: actions/checkout@v7
+        if: steps.key.outputs.ready
+      - uses: actions/setup-node@v7
+        if: steps.key.outputs.ready
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        if: steps.key.outputs.ready
+      - name: 새 주의 답 받기 (하루 한도 1,000건 안에서)
+        if: steps.key.outputs.ready
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: node scripts/collect.mjs index && node scripts/collect.mjs latest --new --max 900
+        # 받지 못했으면 까닭이 data/status.json 에 남고 화면 위에 뜬다. 지난 숫자는 그대로 둔다.
+        continue-on-error: true
+      - name: 다시 세기
+        if: steps.key.outputs.ready
+        run: npm run refresh && npm test
+      - name: 우리가 쓴 글에도 새 사전을 대 보고 몇 줄이나 그어지는지 적기
+        if: steps.key.outputs.ready
+        run: npx astro build && node scripts/check-site.mjs --save || true
+      - name: 바뀐 숫자를 커밋하고 배포
+        if: steps.key.outputs.ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/check-secrets.mjs
+          git add data/stats data/status.json
+          git diff --cached --quiet && echo "바뀐 것이 없다" && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "새 주의 숫자로 바꾼다 ($(node -p "require('./data/stats/latest.json').week"))"
+          git push
+          gh workflow run deploy.yml

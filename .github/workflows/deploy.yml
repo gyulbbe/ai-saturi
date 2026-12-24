@@ -1,0 +1,47 @@
+# main 에 올라온 것을 검사하고 GitHub Pages 에 배포한다. GenRank API 키는 쓰지 않는다.
+name: 배포
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: 지난 커밋까지 API 키가 섞였는지 검사
+        run: node scripts/check-secrets.mjs --history
+      - run: npm ci
+      - run: npm test
+      - name: 누리집과 공유 그림을 만들고 빠진 것이 없는지 훑기
+        run: npm run site
+      - name: 배포할 파일에 API 키가 섞였는지 검사
+        run: npm run secrets
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
