@@ -1,16 +1,18 @@
 import { LANDS, RETIRED } from "../../scripts/lib/models.mjs";
 import cardsFile from "../../data/stats/cards.json";
+import crosscheckFile from "../../data/stats/crosscheck.json";
 import fieldsFile from "../../data/stats/fields.json";
 import humanFile from "../../data/stats/human.json";
 import landsFile from "../../data/stats/lands.json";
 import latestFile from "../../data/stats/latest.json";
 import mapFile from "../../data/stats/map.json";
+import movesFile from "../../data/stats/moves.json";
 import statusFile from "../../data/status.json";
-import profileFile from "../../data/stats/profile.json";
 import quizFile from "../../data/stats/quiz.json";
 import quotesFile from "../../data/stats/quotes.json";
 import weeksFile from "../../data/stats/weeks.json";
 import { HUMAN, josa, RUMORS, WORDS } from "../../engine/index.mjs";
+import { saramRows as compare } from "../../scripts/lib/saram.mjs";
 
 export type LandId = "chatgpt" | "claude" | "gemini" | "google" | "naver-tab" | "naver-brief";
 export type Land = { id: LandId; name: string; model: string; mark: string; particle: string };
@@ -21,6 +23,13 @@ export type Answer = { first: string; last: string | null; words: number; red: n
 export type Card = { slug: string; text: string; field: string | null; now: Partial<Record<LandId, Answer>>; old: Record<string, { week: string; first: string; words: number; red: number }> };
 export type Quiz = { land: LandId; text: string; slug: string; question: string; tell: string; others: LandId[] };
 export type Field = { key: string; name: string; questions: number; answers: number; per100: number; special: { id: string; share: number; lift: number }[]; common: { id: string; share: number }[]; said: (Quote & { id: string })[]; ask: { slug: string; text: string }[] };
+
+/** 잰 주와 주 사이에 옮겨 간 거리. was 와 now 가 같으면 이름이 그대로인 구간이다. */
+export type Step = { from: string; to: string; was: string; now: string; ri: number | null };
+export type Shift = { id: string; before: number; after: number };
+type Said = { text: string; marks: [number, number][] };
+/** 이름은 그대로인데 말투가 크게 옮겨 간 때 */
+export type Turn = { land: LandId; from: string; to: string; ri: number; length: [number, number]; near: { id: string; before: number; after: number }; up: Shift[]; down: Shift[]; pairs: { slug: string; question: string; before: Said; after: Said }[] };
 
 export const lands = LANDS as Land[];
 export const retired = RETIRED as { id: string; name: string; successor: LandId | null }[];
@@ -46,25 +55,36 @@ const shareIn = (week: string, model: string) => {
   const { answers, df } = history.weeks[week][model];
   return Object.fromEntries(history.ids.map((id, i) => [id, ((df[i] ?? 0) / answers) * 100]));
 };
-export const chart = mapFile as unknown as { week: string; width: number; height: number; crop: number[]; unit: number; stress: number; lands: Record<LandId, { at: [number, number]; shape: string; toSaram: number }>; saram: { at: [number, number]; shape: string }; sunk: Record<string, { at: [number, number]; toSaram: number }>; waves: string[]; distance: Record<string, Record<string, number>> };
+export const chart = mapFile as unknown as { week: string; width: number; height: number; coast: number; unit: number; lands: Record<LandId, { at: [number, number]; shape: string }>; saram: { at: [number, number]; shape: string }; waves: string[]; distance: Record<string, Record<string, number>> };
+
+export const moves = movesFile as unknown as { week: string; steps: Record<LandId, Step[]>; turns: Turn[] };
+/** 이만큼 넘게 옮겨 가면 말투가 바뀌었다고 본다. */
+export const JUMP = 100;
+/** 무엇이 바뀌었는지 한 줄로. 답 길이가 크게 달라졌으면 그것을, 아니면 가장 크게 줄고 는 말을 적는다. 조각 안에서는 줄을 바꾸지 않는다. */
+export function headline(t: Turn): string[] {
+  const [was, now] = t.length;
+  if (Math.abs(was - now) / Math.max(was, now) >= 0.3) return [`답이 ${was}어절에서`, `${now}어절로 ${now < was ? "짧아졌다" : "길어졌다"}`];
+  // 기호와 짜임은 소리 내어 읽을 수 없어 뺀다.
+  const first = (list: Shift[]) => list.map((s) => wordOf(s.id)).find((w) => !["짜임", "기호"].includes(w.kind))!.head;
+  const quote = (word: string) => `‘${word}’${josa(word, "가")}`;
+  return [`${quote(first(t.down))} 줄고`, `${quote(first(t.up))} 늘었다`];
+}
+/** 옛 모델까지 아우른 모델 이름 */
+export const modelOf = (id: string) => retired.find((r) => r.id === id)?.name ?? landOf(id).model;
+/** 사전 없이 어절 끝만으로 다시 잰 것. 많이 움직인 구간이 먼저다. */
+export const crosscheck = crosscheckFile as { week: string; take: number; rows: { land: string; from: string; to: string; same: boolean; ri: number; ends: number }[] };
 
 /** 새 주가 나왔는지 GenRank API 에 마지막으로 물은 날과 그 결과 */
 export const status = statusFile as { checked: string; week: string; trouble: string };
 
 /** 화면에 긋는 표제어만, 빨간 줄이 먼저 오게 */
 export const drawn = words.filter((w) => latest.entries[w.id].grade !== "none");
-export const humanShare = (id: string) => Math.max(human.entries[id].share, human.entries[id].adviceShare);
+const isForm = (id: string) => words.some((w) => w.id === id && w.form);
+/** 사람 글 100편에 몇 편. 굵게나 글머리표 같은 서식은 말뭉치에서 지워지고 없어서 견줄 수 없으므로 null 이다. */
+export const humanShare = (id: string) => (isForm(id) ? null : Math.max(human.entries[id].share, human.entries[id].adviceShare));
 
 /** 사람 말을 여섯 AI 와 하나씩 견준 것. 글 길이를 맞춘 빈도로 줄 세운다. */
-export const saramRows = saram
-  .map((w) => {
-    const e = latest.entries[w.id];
-    const own = human.entries[w.id];
-    const top = lands.reduce((a, b) => (e.share[b.id] > e.share[a.id] ? b : a));
-    const ai = Math.max(...lands.map((l) => e.per10k[l.id]), 0.02);
-    return { ...w, e, top, human: humanShare(w.id), times: Math.max(own.per10k, own.advicePer10k) / ai };
-  })
-  .sort((a, b) => b.times - a.times);
+export const saramRows = compare(saram, latest, human) as ((typeof saram)[number] & { e: Entry; top: Land; share: number; human: number; times: number })[];
 /** 사람이 여섯 AI 어느 쪽보다 두 배 넘게 쓰는 말 */
 export const mute = saramRows.filter((r) => r.times >= 2);
 
@@ -115,13 +135,10 @@ export function habits(land: LandId, count = 10) {
     .sort((a, b) => b.score - a.score)
     .slice(0, count);
 }
-/** 말투 거리를 '리'로 적은 것. 해도의 거리 1 이 100리다. */
+/** 말투 거리를 '리'로 적은 것. 지도의 거리 1 이 100리다. */
 export const ri = (a: string, b: string) => Math.round(chart.distance[a][b] * 100);
-/** 지금 재는 여섯 가운데 가장 가까운 섬 */
-export const nearest = (id: string) => lands.filter((l) => l.id !== id).reduce((a, b) => (ri(id, b.id) < ri(id, a.id) ? b : a));
 /** 사람 글 1,000편 가운데 100어절당 빨간 줄이 이보다 많은 글의 수 */
 export const rareAt = (per100: number) => (human.curve.findLast(([at]) => at <= per100) ?? human.curve[0])[1];
-export const answerCount = (id: string) => (profileFile.rates as Record<string, { words: number }>)[id].words;
 
 // ── 주소 ────────────────────────────────────────────────────────────
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -138,3 +155,4 @@ export const j = (word: string, particle: string) => word + josa(word, particle)
 export const per = (n: number) => (n >= 10 ? String(Math.round(n)) : n >= 1 ? n.toFixed(1).replace(/\.0$/, "") : n < 0.05 ? "0" : n.toFixed(1));
 export const day = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); return `${y}년 ${m}월 ${d}일`; };
 export const shortDay = (iso: string) => { const [, m, d] = iso.split("-").map(Number); return `${m}.${d}`; };
+export const monthDay = (iso: string) => { const [, m, d] = iso.split("-").map(Number); return `${m}월 ${d}일`; };

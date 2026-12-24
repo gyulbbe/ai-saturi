@@ -1,12 +1,12 @@
 // 교정 책상. 글을 고치는 일은 모두 이 기기 안에서 일어난다. 글을 보내는 곳은 없다.
 
-import { applyFix } from "../../engine/index.mjs";
+import { applyFix, mend } from "../../engine/index.mjs";
 import { SAMPLES, type Answer, type Sample } from "../lib/samples";
 import { spread } from "./notes";
-import { card, evidence, finished, landName, paint, rareness, read, tally, whereabouts, type Mark, type Reading } from "../lib/sheet";
+import { card, evidence, finished, isRed, landName, paint, rareness, read, tally, tools, tooShort, whereabouts, type Hit, type Mark, type Reading } from "../lib/sheet";
 import type { Voyage } from "./picture";
 
-type Moment = { text: string; kept: Set<string>; sample: Sample | null; start: Voyage; route: [number, number][]; active: number };
+type Moment = { text: string; kept: Set<string>; sample: Sample | null; start: Voyage; active: number };
 const DRAFT = "ai-saturi:draft";
 
 const el = <T extends Element = HTMLElement>(name: string) => document.querySelector<T>(`[data-${name}]`)!;
@@ -29,9 +29,8 @@ let kept = new Set<string>();
 let now: Reading = read(text, kept);
 let active = nextRed(0);
 /** 이 글이 처음 떠 있던 자리 */
-const setOut = (r: Reading): Voyage => ({ land: r.sure && r.best !== "saram" ? landName(r.best) : "", red: r.red, ri: r.ri });
+const setOut = (r: Reading): Voyage => ({ land: r.sure && r.best !== "saram" ? landName(r.best) : "", red: r.red, ri: r.ri, at: r.at });
 let start = setOut(now);
-let route: [number, number][] = [now.at];
 const past: Moment[] = [];
 let typedAt = 0;
 
@@ -65,14 +64,25 @@ function draw({ typing = false, fresh = false, still = false } = {}) {
   }
   if (input.value !== text) input.value = text;
   settle();
+  const blank = now.trouble === "empty";
   el("tally").innerHTML = tally(now);
-  el("bar-tally").innerHTML = now.red ? `빨간 줄 <b class="text-pen text-xl font-semibold tabular-nums">${now.red}</b>곳` : now.trouble ? "글을 붙인다" : "다 고쳤다";
-  el("where").innerHTML = whereabouts(now);
+  el("bar-tally").innerHTML = now.red ? `<span class="max-[22rem]:hidden">빨간 줄 </span><b class="text-pen text-xl font-semibold tabular-nums">${now.red}</b>곳` : now.trouble ? "" : now.kept ? `${now.kept}곳을 두었다` : "빨간 줄 없음";
+  el("where").innerHTML = whereabouts(now, start.red);
   el("rare").textContent = rareness(now);
   const bulk = el<HTMLButtonElement>("bulk");
   bulk.hidden = now.ready < 2;
   bulk.textContent = `바로 고칠 ${now.ready}곳 한꺼번에 고치기`;
   el<HTMLButtonElement>("undo").disabled = past.length === 0;
+  el<HTMLButtonElement>("copy").disabled = blank;
+  // 휴대폰 아래 막대. 고칠 것이 있으면 고치는 단추를, 다 고쳤으면 복사를, 빈 종이면 붙이기를 내민다.
+  const few = el<HTMLButtonElement>("bar-bulk");
+  few.hidden = now.ready < 2;
+  few.textContent = `${now.ready}곳 한꺼번에`;
+  el("bar-copy").hidden = blank || now.ready >= 2;
+  el("bar-paste").hidden = !blank;
+  const go = el("bar-start");
+  go.hidden = blank;
+  go.textContent = !now.red ? "마치기" : now.ready >= 2 ? "하나씩" : "고치기";
   document.querySelectorAll<HTMLElement>("[data-sample]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sample === sample?.id)));
   if (!typing) drawCard();
   sail();
@@ -83,7 +93,7 @@ function draw({ typing = false, fresh = false, still = false } = {}) {
 }
 function drawCard() {
   const m = now.marks[active];
-  body.innerHTML = m ? card(now, active, answerFor(m)) : finished(now, start.red);
+  body.innerHTML = (m ? card(now, active, answerFor(m)) : finished(now, start)) + tools(now, past.length > 0);
   why.innerHTML = evidence(now, active);
   why.hidden = !m;
   panel.scrollTop = 0;
@@ -95,11 +105,14 @@ const seat = () => {
 };
 function sail() {
   boat.style.transform = `translate(${now.at[0].toFixed(1)}px,${now.at[1].toFixed(1)}px)`;
-  boat.style.opacity = now.trouble ? "0" : "1";
+  boat.style.opacity = now.trouble || tooShort(now, start.red) ? "0" : "1";
   const gone = 1 - now.ri / Math.max(start.ri, now.ri, 1);
   voyage.style.left = `calc((100% - 1.5rem) * ${gone.toFixed(3)})`;
-  el("left").textContent = now.ri ? `뭍까지 ${now.ri}리` : "뭍에 닿았다";
-  track.setAttribute("d", route.length > 1 ? "M" + route.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L") : "");
+  el("left").textContent = now.trouble || tooShort(now, start.red) ? "" : now.ri ? `뭍까지 ${now.ri}리` : "뭍에 닿았다";
+  // 뱃길은 떠난 자리에서 지금 자리까지 활처럼 휜 한 줄이다.
+  const [[ax, ay], [bx, by]] = [start.at, now.at];
+  const far = Math.hypot(bx - ax, by - ay);
+  track.setAttribute("d", far < 12 ? "" : `M${ax.toFixed(1)} ${ay.toFixed(1)}Q${((ax + bx) / 2).toFixed(1)} ${(Math.min(ay, by) - far * 0.15).toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`);
 }
 
 const settle = () => {
@@ -131,15 +144,27 @@ function select(i: number, { focus = false } = {}) {
   if (focus) panel.querySelector<HTMLElement>("[data-do=answer],[data-do=fix],[data-do=keep]")?.focus({ preventScroll: true });
 }
 let hush = 0;
+/** 교정지 밑과 카드 머리에 같이 적는다. 휴대폰에서는 둘 가운데 하나만 보인다. */
 function say(message: string) {
-  el("say").textContent = message;
+  const places = [el("say"), el("heard")];
+  places.forEach((p) => (p.textContent = message));
   clearTimeout(hush);
-  hush = window.setTimeout(() => (el("say").textContent = ""), 5000);
+  hush = window.setTimeout(() => places.forEach((p) => (p.textContent = "")), 6000);
+}
+/** 누른 단추에서 바로 답한다. 알림이 화면 밖에 있어도 무슨 일이 났는지 안다. */
+function reply(button: HTMLElement | null, message: string) {
+  if (!button || button.dataset.word) return;
+  button.dataset.word = button.textContent!;
+  button.textContent = message;
+  setTimeout(() => {
+    button.textContent = button.dataset.word!;
+    delete button.dataset.word;
+  }, 2200);
 }
 
 // ── 고치기 ──────────────────────────────────────────────────────────
 const remember = () => {
-  past.push({ text, kept: new Set(kept), sample, start, route: [...route], active });
+  past.push({ text, kept: new Set(kept), sample, start, active });
   if (past.length > 200) past.shift();
 };
 /** 글을 바꾸고 다음 빨간 줄로 간다. */
@@ -149,14 +174,13 @@ function change(next: string, from: number, { focus = false, keep = "" } = {}) {
   text = next;
   now = read(text, kept);
   active = nextRed(from);
-  route.push(now.at);
   draw();
   if (active >= 0) {
     reveal(active);
     if (focus) panel.querySelector<HTMLElement>("[data-do=answer],[data-do=fix],[data-do=keep]")?.focus({ preventScroll: true });
   } else {
     open(true);
-    say("빨간 줄을 다 지웠다. 배가 뭍에 닿았다.");
+    say(now.kept ? "빨간 줄을 다 살폈다." : "빨간 줄을 다 지웠다. 배가 뭍에 닿았다.");
   }
 }
 function load(next: string, from: Sample | null) {
@@ -167,57 +191,55 @@ function load(next: string, from: Sample | null) {
   now = read(text, kept);
   active = nextRed(0);
   start = setOut(now);
-  route = [now.at];
   open(false);
   draw({ fresh: true });
 }
 function undo() {
   const back = past.pop();
   if (!back) return;
-  ({ text, kept, sample, start, route, active } = back);
+  ({ text, kept, sample, start, active } = back);
   now = read(text, kept);
   if (!now.marks[active]) active = nextRed(0);
   draw();
   if (active >= 0) reveal(active);
 }
 function bulk() {
-  let next = text;
-  let count = 0;
-  for (let round = 0; round < 3; round++) {
-    const ready = read(next, kept).marks.filter((m) => m.red && m.how !== "ask");
-    if (!ready.length) break;
-    for (const m of ready.reverse()) {
-      if (next.slice(m.from, m.to) !== m.text) continue;
-      next = applyFix(next, m.fixes[0]);
-      count++;
-    }
-  }
-  change(next, 0);
-  say(`${count}곳을 고쳤다. ${now.red ? `남은 ${now.red}곳은 내가 겪은 일을 적어야 한다.` : ""}`);
+  const before = now.red;
+  // 카드를 먼저 올려야 다음 줄이 카드에 가리지 않는 자리로 온다.
+  open(true);
+  change(mend(text, (hit: Hit) => isRed(hit, kept)).text, 0);
+  if (!now.red) return;
+  say(`${before - now.red}곳을 고쳤다. 남은 ${now.red}곳은 물음에 답해야 고칠 수 있다.`);
 }
 
-async function copy() {
+async function copy(button: HTMLElement) {
   try {
     await navigator.clipboard.writeText(text);
-    say("고친 글을 복사했다.");
   } catch {
     input.focus({ preventScroll: true });
     input.select();
-    say(document.execCommand("copy") ? "고친 글을 복사했다." : "브라우저가 복사를 막았다. 글을 골라 두었으니 Ctrl+C를 누른다.");
+    if (!document.execCommand("copy")) return say("브라우저가 복사를 막았다. 글을 골라 두었으니 직접 복사한다.");
   }
+  reply(button, "복사했다");
+  say("고친 글을 복사했다.");
 }
 async function paste() {
   let clip = "";
+  let barred = false;
   try {
     clip = (await navigator.clipboard.readText()).trim();
-  } catch { /* 클립보드를 못 읽으면 빈 종이를 내준다. */ }
+  } catch {
+    barred = true;
+  }
   load(clip, null);
   if (clip) {
-    say("붙여 넣었다. 빨간 줄을 누르면 고칠 말이 나온다.");
+    say(now.trouble ? "" : now.red ? "붙여 넣었다. 빨간 줄을 누르면 고칠 말이 나온다." : "붙여 넣었다. 빨간 줄을 그을 데가 없다.");
     scrollTo({ top: el("sheet").getBoundingClientRect().top + scrollY - 80, behavior: calm.matches ? "auto" : "smooth" });
   } else {
+    // 클립보드를 못 읽으면 빈 종이를 내주고 손으로 붙이게 한다.
     edit(0);
-    say("빈 종이에 글을 붙여 넣는다.");
+    const how = phone.matches ? "빈 종이를 길게 눌러 붙인다." : "빈 종이에 Ctrl+V로 붙인다.";
+    say(`${barred ? "브라우저가 복사해 둔 글을 읽지 못하게 막았다." : "복사해 둔 글이 없다."} ${how}`);
   }
 }
 
@@ -269,10 +291,9 @@ input.addEventListener("input", (e) => {
   now = read(text, kept);
   active = nextRed(input.selectionStart);
   if (now.red > start.red) start = setOut(now);
-  route[route.length - 1] = now.at;
   const pasted = (e as InputEvent).inputType === "insertFromPaste" && text.length > 30;
   if (pasted) {
-    if (text.length - (past.at(-1)?.text.length ?? 0) > text.length / 2) [sample, start, route] = [null, setOut(now), [now.at]];
+    if (text.length - (past.at(-1)?.text.length ?? 0) > text.length / 2) [sample, start] = [null, setOut(now)];
     input.blur();
   }
   draw({ typing: !pasted && phone.matches, fresh: pasted });
@@ -301,14 +322,18 @@ document.addEventListener("click", (e) => {
     case "start": return select(active >= 0 ? active : nextRed(0));
     case "bulk": return bulk();
     case "undo": return undo();
-    case "copy": return void copy();
+    case "copy": return void copy(button);
     case "paste": return void paste();
-    case "picture": return void import("./picture").then((p) => p.save(start, now.red)).then(say, () => say("그림을 만들지 못했다. 다른 브라우저에서 다시 해 본다."));
+    case "picture": return void import("./picture").then((p) => p.save(start, { red: now.red + now.kept, ri: now.ri })).then(say, () => say("그림을 만들지 못했다. 다른 브라우저에서 다시 해 본다."));
     case "sample": {
       const next = SAMPLES.find((s) => s.id === button.dataset.sample)!;
       return load(next.text, next);
     }
   }
+});
+panel.addEventListener("input", (e) => {
+  const box = e.target as HTMLInputElement;
+  if (box.id === "own") panel.querySelector("[data-blank]")!.textContent = box.value;
 });
 panel.addEventListener("submit", (e) => {
   e.preventDefault();

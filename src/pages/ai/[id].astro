@@ -4,6 +4,7 @@ import SeaChart from "../../components/SeaChart.astro";
 import Source from "../../components/Source.astro";
 import Page from "../../layouts/Page.astro";
 import { promptFor } from "../../lib/prompt";
+import { UNFAIR } from "../../lib/sheet";
 import { drift, habits, landOf, lands, latest, lines, num, per, rareAt, ri, to, voices, type LandId } from "../../lib/site";
 
 export function getStaticPaths() {
@@ -30,7 +31,7 @@ const top3 = list.filter((r) => r.word.kind !== "짜임" && r.word.kind !== "기
   description={`${l.name}(${l.model})의 답 ${num(own.answers)}편을 세어 뽑은 입버릇. 첫마디와 끝마디, 다른 AI와 얼마나 다른지, 사람 말에서 얼마나 떨어져 있는지 적었다.`}
 >
   <article class="mx-auto max-w-[76rem] px-5 md:px-8">
-    <p class="pt-8 text-[0.95rem] md:pt-12"><a href={to("/map/")} class="hover:text-pen underline underline-offset-4">해도</a> <span class="text-pencil">{l.model}</span></p>
+    <p class="pt-8 text-[0.95rem] md:pt-12"><a href={to("/map/")} class="hover:text-pen underline underline-offset-4">말투 지도</a> <span class="text-pencil">{l.model}</span></p>
     <h1 class="font-serif mt-2 text-[2.6rem] leading-[1.2] font-black tracking-[-0.02em] md:text-7xl">{l.name} 섬</h1>
     <p class="mt-5 max-w-[42rem] text-lg leading-8 md:text-xl md:leading-9">답 {num(own.answers)}편을 읽었다. 100어절에 빨간 줄이 {per(middle)}곳 그어진다. 사람 글 1,000편을 재도 이보다 짙은 글은 {rare < 1 ? "한 편이 안 된다" : `${Math.round(rare)}편뿐이다`}.</p>
 
@@ -47,12 +48,12 @@ const top3 = list.filter((r) => r.word.kind !== "짜임" && r.word.kind !== "기
                 <th scope="row" class="py-2.5 text-left"><a href={to(`/word/${r.word.id}/`)} class="font-serif hover:text-pen text-xl font-bold">{r.word.head}</a></th>
                 <td class="text-lg font-semibold">{per(r.share)}</td>
                 <td>{per(r.rest)}</td>
-                <td class="text-pen">{per(r.human)}</td>
+                <td class="text-pen">{r.human === null ? <span class="text-pencil">안 잼</span> : per(r.human)}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <Source class="mt-3" what="다른 다섯은 나머지 섬의 평균이다." />
+        <Source class="mt-3" what={`다른 다섯은 나머지 섬의 평균이다.${list.some((r) => r.human === null) ? ` ${UNFAIR}.` : ""}`} from={voices[id].open[0]} />
       </section>
 
       <div class="space-y-10">

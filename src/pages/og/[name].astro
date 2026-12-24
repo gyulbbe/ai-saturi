@@ -3,14 +3,14 @@
 import SeaChart from "../../components/SeaChart.astro";
 import { SAMPLES } from "../../lib/samples";
 import { bars, pen, read } from "../../lib/sheet";
-import { cards, drawn, fields, habits, human, humanShare, landOf, lands, latest, mute, num, per, quiz, trials, wordOf, type Card, type Field, type Land, type LandId } from "../../lib/site";
+import { cards, drawn, fields, habits, human, humanShare, landOf, lands, latest, monthDay, moves, mute, num, per, quiz, trials, wordOf, type Card, type Field, type Land, type LandId } from "../../lib/site";
 import polish from "../../../data/stats/polish.json";
 import "../../styles/fonts.css";
 import "../../styles/global.css";
 
 type Props = { kind: string; land?: Land; word?: (typeof drawn)[number]; field?: Field; card?: Card };
 export function getStaticPaths() {
-  const single = ["home", "map", "word", "quiz", "saram", "field", "method", "q", "innocent", "prompt"];
+  const single = ["home", "map", "news", "word", "quiz", "saram", "field", "method", "q", "innocent", "prompt"];
   return [
     ...single.map((name) => ({ params: { name }, props: { kind: name } })),
     ...lands.map((land) => ({ params: { name: `ai-${land.id}` }, props: { kind: "one-ai", land } })),
@@ -51,14 +51,20 @@ const big = "font-serif font-black leading-[1.22] tracking-[-0.025em]";
             <h1 class={`${big} text-[70px]`}>AI 말투만 골라<br />빨간 줄을 긋는다</h1>
             <p data-quote class="font-serif mt-6 text-[29px] leading-[2.35]" set:html={pen("이곳은 뛰어난 커피 맛으로 많은 사랑을 받고 있는 대표적인 로스터리입니다. 다만 주말에는 대기가 있을 수 있습니다.")} />
           </div>
-          <SeaChart label="말투 해도" boat={cafe.at} />
+          <SeaChart label="말투 지도" boat={cafe.at} />
         </div>
       )}
       {kind === "map" && (
-        <div class="grid h-full grid-cols-[660px_1fr] items-center gap-x-12">
-          <SeaChart label="말투 해도" view="full" class="-mt-3" />
+        <div class="grid h-full grid-cols-[466px_1fr] gap-x-16 [&>h1]:self-center">
+          <SeaChart label="말투 지도" />
           <h1 class={`${big} text-[64px]`}>여섯 AI는 섬이고<br />사람 말은 뭍이다</h1>
         </div>
+      )}
+      {kind === "news" && (
+        <>
+          <h1 class={`${big} text-[72px]`}>이름은 그대로인데<br />말투가 바뀌었다</h1>
+          <ul class="border-ink mt-8 border-t-2 text-[32px]">{moves.turns.slice(0, 3).map((t) => <li class={row}><b class="font-semibold">{landOf(t.land).name}</b><span class="text-pencil">{monthDay(t.from)}~{monthDay(t.to)}</span><span class="leader"></span><b class="text-pen text-[40px] font-semibold tabular-nums">{t.ri}리</b></li>)}</ul>
+        </>
       )}
       {kind === "word" && (
         <>
@@ -77,7 +83,7 @@ const big = "font-serif font-black leading-[1.22] tracking-[-0.025em]";
       )}
       {kind === "saram" && (
         <>
-          <h1 class={`${big} text-[80px]`}>AI가 못 하는 말 {mute.length}가지</h1>
+          <h1 class={`${big} text-[80px]`}>AI가 좀처럼 안 하는 말</h1>
           <p class="mt-3">빨간 줄을 지운 자리에 넣어 볼 만한 말이다.</p>
           <ul class="font-pen text-pen mt-9 flex flex-wrap gap-x-14 gap-y-4 text-[66px] leading-none">{mute.filter((w) => /^[-가-힣]+$/.test(w.head)).slice(0, 9).map((w) => <li>{w.head}</li>)}</ul>
         </>
@@ -116,7 +122,7 @@ const big = "font-serif font-black leading-[1.22] tracking-[-0.025em]";
       )}
       {kind === "prompt" && (
         <div class="grid h-full grid-cols-[1fr_400px] items-center gap-x-12">
-          <div><h1 class={`${big} text-[78px]`}>맡기기 전에<br />한 번만 시켜 둔다</h1><p class="mt-6">챗GPT, 클로드, 제미나이의 입버릇을 막는 부탁말</p></div>
+          <div><h1 class={`${big} text-[78px]`}>맡기기 전에<br />이 말부터 붙인다</h1><p class="mt-6">챗GPT, 클로드, 제미나이의 입버릇을 막는 부탁말</p></div>
           <div><p class="text-pencil text-[24px]">100어절에 빨간 줄</p><p class="mt-2 flex items-center gap-7 text-[130px] leading-none font-semibold tabular-nums">{per(polish.plain.per100)}<span class="text-[70px]">→</span><span class="text-pen">{per(polish.asked.per100)}</span></p></div>
         </div>
       )}
@@ -145,7 +151,7 @@ const big = "font-serif font-black leading-[1.22] tracking-[-0.025em]";
         <>
           <p class="text-pencil">이 업종 글에서 먼저 살필 말</p>
           <h1 class={`${big} mt-2 ${fit(field.name, [[11, "text-[84px]"], [16, "text-[68px]"], [99, "text-[56px]"]])}`}>{field.name}</h1>
-          <ul class="border-ink mt-5 border-t-2">{field.special.slice(0, 3).map((s) => <li class={row}><b class="font-serif text-[40px]">{head(wordOf(s.id).head)}</b><span class="leader"></span><span class="text-[30px]">다른 업종의 <b class="text-pen font-semibold">{per(s.lift)}배</b></span></li>)}</ul>
+          <ul class="border-ink mt-5 border-t-2">{field.special.slice(0, 3).map((s) => <li class={row}><b class="font-serif text-[40px]">{head(wordOf(s.id).head)}</b><span class="leader"></span><span class="text-[30px]">전체 업종 평균의 <b class="text-pen font-semibold">{per(s.lift)}배</b></span></li>)}</ul>
         </>
       )}
       {card && (

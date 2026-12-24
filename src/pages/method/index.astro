@@ -1,15 +1,20 @@
 ---
 import Page from "../../layouts/Page.astro";
-import { day, drawn, fields, GENRANK, human, j, lands, latest, num, panelSize, per, REPO, weeks, type LandId } from "../../lib/site";
+import { day, drawn, fields, GENRANK, human, j, lands, latest, num, panelSize, per, REPO, to, weeks, words, type LandId } from "../../lib/site";
 import validate from "../../../data/stats/validate.json";
+import cures from "../../../data/stats/cures.json";
 import polish from "../../../data/stats/polish.json";
 import self from "../../../data/stats/self.json";
 
 const red = drawn.filter((w) => latest.entries[w.id].grade === "red").length;
 const sizes = [["all", "글 전체"], ["160", "160어절"], ["80", "80어절"], ["40", "40어절"]] as const;
+const reach = lands.map((l) => validate.reach[l.id][1]);
 const table = validate.sizes as Record<string, { right: number; falseAlarm: number; miss: number; human: number; answers: number; lands: Record<LandId, number> }>;
 const weakest = lands.reduce((a, b) => (table.all.lands[b.id] < table.all.lands[a.id] ? b : a));
+const forms = words.filter((w) => w.form).length;
 const over = (n: number) => human.curve.find(([at]) => at === n)![1];
+/** 고칠 말 가운데 사람이 가장 크게 더 쓰는 것. AI 쪽이 0 에 가까우면 배수가 부풀므로 0.05 로 누른다. */
+const better = Object.entries(cures.words as Record<string, number[]>).map(([word, [ai, saram]]) => ({ word, times: saram / Math.max(ai, 0.05) })).sort((a, b) => b.times - a.times).slice(0, 4);
 ---
 
 <Page
@@ -27,11 +32,15 @@ const over = (n: number) => human.curve.find(([at]) => at === n)![1];
         <p><b class="font-semibold">사람 글 {num(human.pieces)}토막.</b> 챗GPT가 나오기 전인 2013~2020년의 한국 누리집 글이다. 웹 글 모음 mC4 한국어판에서 한국 누리집만 골라 200어절 안팎으로 잘랐다. 추천하고 비교하는 글 {num(human.advicePieces)}토막은 따로도 세어, 둘 중 사람이 더 많이 쓴 쪽과 견주었다. AI에게 불리하게 재지 않으려는 것이다.</p>
 
         <h2 class="mt-12">언제 줄을 긋나</h2>
-        <p>글 길이를 맞춘 빈도가 사람보다 <b class="font-semibold">다섯 배</b> 넘게 잦으면 빨간 줄, <b class="font-semibold">세 배</b> 넘으면 연필 줄이다. 지금 빨간 줄 {red}가지, 연필 줄 {drawn.length - red}가지다. 답 100편에 두 편도 안 나오는 말은 긋지 않는다. 표제어와 뜻풀이, 고칠 말은 답 원문을 읽으며 Claude Code로 적었고, 숫자는 새 주가 나올 때마다 다시 센다.</p>
-        <p>사람 글이라도 100어절에 한두 곳은 그어진다. 세 곳이 넘는 글은 1,000편에 {Math.round(over(3))}편, 일곱 곳이 넘는 글은 {per(over(7))}편이다.</p>
+        <p>글 길이를 맞춘 빈도가 사람보다 <b class="font-semibold">다섯 배</b> 넘게 잦으면 빨간 줄, <b class="font-semibold">세 배</b> 넘으면 연필 줄이다. 지금 빨간 줄 {red}가지, 연필 줄 {drawn.length - red}가지다. 답 100편에 두 편도 안 나오는 말은 긋지 않는다. 굵게, 제목, 글머리표, 번호 {forms}가지는 사람 글을 모을 때 지워지고 없어서 견줄 수가 없다. 그래서 이 {forms}가지는 답에 몇 번 나오는지만 세어 긋고, 말투 거리에서는 뺀다. 표제어와 뜻풀이, 고칠 말은 답 원문을 읽으며 Claude Code로 적었고, 숫자는 새 주가 나올 때마다 다시 센다.</p>
+        <p>사람 글에도 줄은 그어진다. 1,000편을 재면 {Math.round(over(0))}편에 한 줄이라도 있다. 그런데 100어절에 세 곳이 넘는 글은 {Math.round(over(3))}편, 일곱 곳이 넘는 글은 {per(over(7))}편뿐이다.</p>
+
+        <h2 class="mt-12">고칠 말은 어떻게 골랐나</h2>
+        <p>권하는 말도 같은 답과 같은 사람 글에서 세었다. {better.map((b) => `‘${b.word}’`).join(", ")}{j(better.at(-1)!.word, "는").slice(better.at(-1)!.word.length)} 사람이 AI보다 {Math.floor(better.at(-1)!.times)}배 넘게 자주 쓰는 말이다. 이렇게 재어서 사람이 더 쓴다고 나온 말에만 카드에 몇 배인지 적는다.</p>
+        <p>‘-세요’나 ‘-해야 합니다’는 AI도 많이 쓴다. 그래도 ‘-는 것이 좋습니다’ 자리에 권하는 까닭은 에두르지 않고 바로 말하게 하려는 것이다. 바꾸는 것보다 내가 겪은 일을 적는 쪽이 늘 낫다.</p>
 
         <h2 class="mt-12">어느 섬 말씨인지는 얼마나 맞나</h2>
-        <p>질문을 다섯 묶음으로 나누어 네 묶음으로 익히고 남은 묶음으로 맞혀 보았다. 찍어서 맞힐 확률은 17%다.</p>
+        <p>질문을 다섯 묶음으로 나누어 네 묶음으로 익히고 남은 묶음으로 맞혀 보았다. 교정지가 쓰는 계산을 그대로 돌렸다. 찍어서 맞힐 확률은 17%다.</p>
         <table class="mt-5 w-full text-right tabular-nums">
           <thead><tr class="text-pencil text-sm [&>th]:py-2 [&>th]:pl-3 [&>th]:font-normal"><td></td><th scope="col">섬을 맞힘</th><th scope="col">사람 글을 AI로 잘못 봄</th><th scope="col">AI 글을 놓침</th></tr></thead>
           <tbody>
@@ -42,11 +51,16 @@ const over = (n: number) => human.curve.find(([at]) => at === n)![1];
         </table>
         <p class="text-pencil text-sm">AI 답 {num(table.all.answers)}편, 사람 글 {num(table.all.human)}토막. 가장 헷갈리는 섬은 {j(weakest.name, "로")} {table.all.lands[weakest.id]}%를 맞혔다.</p>
 
+        <h2 class="mt-12">뭍까지 몇 리인지는 어떻게 재나</h2>
+        <p>섬과 섬 사이를 잴 때와 같은 자를 쓴다. 사전에 실린 말을 사람보다 얼마나 더 자주 썼는지 말마다 견주어 더하므로, 그런 말을 하나 지울 때마다 배가 뭍으로 간다. 짧은 글에서는 한 번 쓴 말도 크게 튀어서 사람 글 50어절을 섞어 잰다. 이렇게 재니 AI의 답 한 편은 {Math.min(...reach)}~{Math.max(...reach)}리로 제 섬 언저리에 놓였고, 사람 글 한 편은 {validate.reach.saram[1]}리였다(가운데값).</p>
+
         <h2 class="mt-12">언제 틀리나</h2>
         <ul class="mt-3 list-outside list-disc space-y-2 pl-5">
           <li>짧은 글. 40어절이 안 되면 어느 섬인지 말하지 않는다.</li>
           <li>AI에게 메모를 주고 다듬게 한 글. 질문에 답한 글로 익혔기 때문에 섬은 거의 맞히지 못한다. 클로드(Opus 5.6)가 다듬은 글 {polish.memos}편으로 재니 빨간 줄은 100어절에 {per(polish.plain.per100)}곳 그어졌지만 클로드 섬이라고 짚은 것은 {polish.plain.located}편뿐이었다.</li>
           <li>공문, 안내문, 상품 설명처럼 사람도 틀대로 쓰는 글. AI가 바로 그런 글에서 말을 배웠다.</li>
+          <li>‘-다’로 끝나는 글. 여섯 AI는 ‘-습니다’와 ‘-아요’로만 답한다. ‘-다’로 맺은 AI 글이 없어서 그 꼴은 재지 못했고, 덜 긋는다.</li>
+          <li>AI가 지어 준 블로그 글의 첫머리. ‘고민되시죠?’ 같은 말은 답 {num(latest.answers)}편에 한 번도 안 나왔다. 재지 못한 말에는 긋지 않는다.</li>
         </ul>
         <p>그래서 이 교정지는 남의 글이 AI 글인지 가리는 데 쓸 수 없다. 줄이 없다고 사람이 쓴 것도, 줄이 많다고 AI가 쓴 것도 아니다. 내 글을 내 말로 고칠 때만 쓴다.</p>
       </section>
@@ -71,8 +85,8 @@ const over = (n: number) => human.curve.find(([at]) => at === n)![1];
         </section>
         <section>
           <h2>언제 다시 재나</h2>
-          <p>GenRank.com은 일요일마다 새 주의 답을 낸다. 월요일에 새 답을 받아 다시 센다. 지금 자료는 {day(latest.week)} 주다.</p>
-          <p>모델이 바뀌며 말투가 어떻게 달라졌는지는 {day(weeks[0])} 주부터 {day(weeks.at(-1)!)} 주까지 {weeks.length}번, 똑같은 질문 {panelSize}개에 한 답을 견주었다. 업종은 질문이 12개 넘는 {fields.length}개만 나누었다.</p>
+          <p>GenRank.com은 일요일마다 새 주의 답을 낸다. 그 주 안에 새 답을 받아 다시 센다. 지금 자료는 {day(latest.week)} 주다.</p>
+          <p><a href={to("/news/")} class="hover:text-pen underline underline-offset-4">말투가 어떻게 달라졌는지</a>는 {day(weeks[0])} 주부터 {day(weeks.at(-1)!)} 주까지 {weeks.length}번, 똑같은 질문 {panelSize}개에 한 답을 견주었다. 업종은 질문이 12개 넘는 {fields.length}개만 나누었다.</p>
         </section>
       </aside>
     </div>

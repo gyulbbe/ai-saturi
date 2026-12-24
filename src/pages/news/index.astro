@@ -1,0 +1,105 @@
+---
+import Moves from "../../components/Moves.astro";
+import Source from "../../components/Source.astro";
+import Page from "../../layouts/Page.astro";
+import { crosscheck, day, GENRANK, headline, j, landOf, latest, monthDay, moves, panelSize, per, questionUrl, retired, to, wordOf, type Turn } from "../../lib/site";
+
+const { turns } = moves;
+const nameOf = (id: string) => retired.find((r) => r.id === id)?.name ?? landOf(id).name;
+/** 견줄 자. 클로드와 챗GPT가 모델을 갈아 끼울 때 옮겨 간 거리 */
+const swaps = [...moves.steps.claude, ...moves.steps.chatgpt].filter((s) => s.was !== s.now && s.ri !== null).map((s) => s.ri!);
+const [least, most] = [Math.min(...swaps), Math.max(...swaps)];
+/** 대조 시험. 이름이 그대로인 구간만 놓고, 사전 없이 재어도 가장 크게 움직인 것이 같은지 본다. */
+const same = crosscheck.rows.filter((r) => r.same);
+const agree = turns.filter((t) => t.to <= crosscheck.week);
+const held = agree.length > 0 && same.slice(0, agree.length).every((r) => agree.some((t) => t.land === r.land && t.to === r.to));
+const marked = ({ text, marks }: Turn["pairs"][number]["before"]) => {
+  const parts: { text: string; on: boolean }[] = [];
+  let at = 0;
+  for (const [from, end] of marks) {
+    if (from < at) continue;
+    parts.push({ text: text.slice(at, from), on: false }, { text: text.slice(from, end), on: true });
+    at = end;
+  }
+  return [...parts, { text: text.slice(at), on: false }];
+};
+---
+
+<Page
+  path="/news/"
+  og="news"
+  title="말투 소식: 이름은 그대로인데 말투가 바뀐 AI"
+  description={`${turns.map((t) => `${j(nameOf(t.land), "는")} ${monthDay(t.from)}과 ${monthDay(t.to)} 사이에 ${t.ri}리`).join(", ")}를 옮겨 갔다. 똑같은 질문 ${panelSize}개를 주마다 다시 물어, 부쩍 는 말과 사라진 말을 세었다.`}
+>
+  <div class="mx-auto max-w-[76rem] px-5 md:px-8">
+    <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">이름은 그대로인데 말투가 바뀌었다</h1>
+    <p class="mt-4 max-w-[42rem] text-lg leading-8">{turns.map((t) => `${j(nameOf(t.land), "는")} ${monthDay(t.from)}과 ${monthDay(t.to)} 사이에 ${t.ri}리`).join(", ")}를 옮겨 갔다. 클로드와 챗GPT가 모델을 새것으로 갈 때 {least}~{most}리를 옮겨 갔으니 그에 가까운 폭이다.</p>
+
+    <figure class="mt-10">
+      <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">주와 주 사이에 몇 리를 옮겨 갔나</h2>
+      <div class="mt-5"><Moves /></div>
+      <figcaption><Source class="mt-4" what={`똑같은 질문 ${panelSize}개에 한 답을 견주었다. 구글과 네이버는 10월 25일 주부터 재었다.`} /></figcaption>
+    </figure>
+
+    {turns.map((t) => (
+      <article class="mt-20" id={`${t.land}-${t.to}`}>
+        <p class="text-pencil">{day(t.from)}과 {t.from.slice(0, 4) === t.to.slice(0, 4) ? monthDay(t.to) : day(t.to)} 사이, {t.ri}리</p>
+        <h2 class="font-serif mt-1 text-3xl leading-snug font-black md:text-4xl"><a href={to(`/ai/${t.land}/`)} class="hover:text-pen">{nameOf(t.land)}</a>, {headline(t).map((part) => <><span class="inline-block">{part}</span>{" "}</>)}</h2>
+        <p class="mt-3 max-w-[42rem]">가장 닮았던 {j(nameOf(t.near.id), "와")} {t.near.before}리 떨어져 있었는데 {t.near.after}리로 벌어졌다.</p>
+        <div class="mt-7 grid gap-x-16 gap-y-8 md:grid-cols-2">
+          {([["부쩍 는 말", t.up], ["줄어든 말", t.down]] as const).map(([name, list]) => (
+            <section>
+              <h3 class="border-ink border-t-2 pt-3 text-lg font-semibold">{name}</h3>
+              <table class="mt-1 w-full tabular-nums">
+                <thead class="text-pencil align-bottom text-sm">
+                  <tr>
+                    <th scope="col" class="py-1 text-left font-normal">1만 어절에 몇 번</th>
+                    <th scope="col" class="py-1 pl-3 text-right font-normal whitespace-nowrap">{monthDay(t.from)}까지</th>
+                    <th scope="col" class="py-1 pl-3 text-right font-normal whitespace-nowrap">{monthDay(t.to)}부터</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.slice(0, 6).map((s) => (
+                    <tr class="border-hair border-b">
+                      <th scope="row" class="py-2.5 text-left"><a href={to(`/word/${s.id}/`)} class="font-serif hover:text-pen text-lg font-bold">{wordOf(s.id).head.split(" ").map((part) => <><span class="inline-block">{part}</span>{" "}</>)}</a></th>
+                      <td class="text-pencil text-right">{per(s.before)}</td>
+                      <td class="text-right text-lg font-semibold">{per(s.after)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          ))}
+        </div>
+        {t.pairs.length > 0 && (
+          <section class="mt-10">
+            <h3 class="border-ink border-t-2 pt-3 text-lg font-semibold">같은 질문에 한 말</h3>
+            <ul>
+              {t.pairs.map((p) => (
+                <li class="border-hair border-b py-5">
+                  <p><a href={questionUrl(p.slug)} class="hover:text-pen underline underline-offset-4">{p.question}</a></p>
+                  <div class="mt-3 grid gap-x-16 gap-y-3 md:grid-cols-2">
+                    {([[t.from, p.before], [t.to, p.after]] as const).map(([when, said]) => (
+                      <div>
+                        <p class="text-pencil text-sm">{monthDay(when)} 주</p>
+                        <blockquote class="font-serif text-lg leading-9">“{marked(said).map((x) => (x.on ? <span class="pen-wave pb-1">{x.text}</span> : x.text))}”</blockquote>
+                      </div>
+                    ))}
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p class="text-pencil mt-3 text-sm">질문을 누르면 GenRank.com의 그 질문 쪽이 열린다. <span class="whitespace-nowrap">출처: <a href={GENRANK} class="text-ink hover:text-pen underline underline-offset-4">GenRank.com</a></span></p>
+          </section>
+        )}
+      </article>
+    ))}
+
+    <section class="mt-20 max-w-[42rem] [&_p]:mt-3">
+      <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">잘못 잰 것은 아닌가</h2>
+      {held && <p>거리는 사전에 실린 말로 재므로 사전에 치우칠 수 있다. 그래서 사전을 덮고, 사람 글에 흔한 어절 끝 두 글자 {crosscheck.take.toLocaleString("ko-KR")}가지로 다시 재었다. 이름이 그대로인 {same.length}구간을 많이 움직인 차례로 세우니 이번에도 위의 {agree.length}구간이 맨 앞에 왔다.</p>}
+      <p>왜 바뀌었는지는 답만 보아서는 알 수 없다. 안에서 모델을 바꾸었을 수도 있고 답하는 틀을 고쳤을 수도 있다.</p>
+      <p>말투가 바뀌면 빨간 줄도 바뀌어야 한다. 이 사전은 {day(latest.week)} 주의 답으로 세었고, 새 주가 나오면 다시 센다.</p>
+    </section>
+  </div>
+</Page>

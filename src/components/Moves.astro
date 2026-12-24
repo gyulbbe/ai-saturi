@@ -1,0 +1,42 @@
+---
+// 여섯 AI 의 말투가 언제 얼마나 옮겨 갔는지. 잰 주와 주 사이마다 막대 하나.
+import { day, JUMP, lands, modelOf, moves, to, type Step } from "../lib/site";
+
+const steps = lands.map((l) => ({ land: l, own: moves.steps[l.id].filter((s) => s.ri !== null) }));
+const weeks = [...new Set(steps.flatMap(({ own }) => own.flatMap((s) => [s.from, s.to])))].sort();
+const top = Math.max(...steps.flatMap(({ own }) => own.map((s) => s.ri!)));
+const spans = weeks.length - 1;
+const short = (week: string) => week.slice(5).split("-").map(Number).join(".");
+const look = (s: Step) => (s.was !== s.now ? "swap" : s.ri! >= JUMP ? "turn" : "still");
+const BAR = { swap: "bg-ink", turn: "bg-pen", still: "border-pencil border border-b-0" };
+const tell = (s: Step) => `${day(s.from)}부터 ${day(s.to)}까지 ${s.ri}리${s.was !== s.now ? `, ${modelOf(s.was)}에서 ${modelOf(s.now)}로 바뀜` : ""}`;
+---
+
+<div>
+  <ul class="space-y-6 md:space-y-4">
+    {steps.map(({ land, own }) => {
+      const names = [...new Set(own.flatMap((s) => [s.was, s.now]))];
+      return (
+        <li class="items-end md:grid md:grid-cols-[17rem_1fr] md:gap-x-8">
+          <p class="leading-snug max-md:mb-2"><a href={to(`/ai/${land.id}/`)} class="hover:text-pen font-semibold">{land.name}</a>{names.length > 1 && <span class="text-pencil block text-sm">{names.map((n) => modelOf(n).replace(/^(GPT-|Gemini |Claude )/, "")).join(", ")}</span>}</p>
+          <ol class="grid h-24 bg-[linear-gradient(90deg,var(--color-ink)_1px,transparent_1px)] bg-bottom-left bg-repeat-x pr-px" style={`grid-template-columns:repeat(${spans},minmax(0,1fr));background-size:calc((100% - 1px)/${spans}) 5px`}>
+            {own.map((s) => (
+              <li class="border-ink flex flex-col items-center justify-end border-b" style={`grid-column:${weeks.indexOf(s.from) + 1}/${weeks.indexOf(s.to) + 1}`} aria-label={tell(s)}>
+                <span class:list={["text-sm leading-5 tabular-nums", look(s) === "turn" ? "text-pen font-semibold" : look(s) === "swap" ? "font-semibold" : "text-pencil"]}>{s.ri}</span>
+                <span class:list={["w-3.5 rounded-t-xs md:w-5", BAR[look(s)]]} style={`height:${((s.ri! / top) * 4.25).toFixed(2)}rem`}></span>
+              </li>
+            ))}
+          </ol>
+        </li>
+      );
+    })}
+  </ul>
+  <div class="text-pencil mt-1 text-sm md:pl-[19rem]" aria-hidden="true">
+    <p class="relative h-6">{weeks.map((w, i) => <span class:list={["absolute whitespace-nowrap tabular-nums", i === 0 ? "" : i === spans ? "-translate-x-full" : "-translate-x-1/2", weeks.length > 8 && i % 2 === 1 && i !== spans && "max-md:hidden"]} style={`left:${(i / spans) * 100}%`}>{short(w)}</span>)}</p>
+  </div>
+  <p class="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[0.95rem]">
+    <span class="flex items-center gap-2"><i class="bg-ink inline-block h-3.5 w-2.5 rounded-t-xs"></i>모델이 바뀐 때</span>
+    <span class="flex items-center gap-2"><i class="bg-pen inline-block h-3.5 w-2.5 rounded-t-xs"></i>이름은 그대로인데 {JUMP}리 넘게 옮겨 간 때</span>
+    <span class="flex items-center gap-2"><i class="border-pencil inline-block h-3.5 w-2.5 rounded-t-xs border border-b-0"></i>그 밖</span>
+  </p>
+</div>

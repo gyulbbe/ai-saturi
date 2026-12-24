@@ -16,9 +16,10 @@ const image = new URL(to(`/og/${og}.png`), Astro.site).href;
 /** 셋째 값이 true 인 것은 넓은 화면의 머리에만 놓는다. 휴대폰에서는 꼬리에 모두 있다. */
 const menu: [string, string, boolean?][] = [
   ["교정지", "/"],
-  ["해도", "/map/"],
+  ["지도", "/map/"],
   ["사전", "/word/"],
   ["듣기평가", "/quiz/"],
+  ["말투 소식", "/news/", true],
   ["사람 말", "/saram/", true],
   ["업종", "/field/", true],
   ["재는 법", "/method/", true],
@@ -69,6 +70,7 @@ const here = (href: string) => (href === "/" ? path === "/" : path.startsWith(hr
       </div>
     </header>
     {status.trouble && <p class="border-ink bg-blot border-b px-5 py-2 text-center text-[0.95rem]">{day(status.checked)}에 새 주의 답을 받으려다 못 받았다({status.trouble}). 그래서 {day(latest.week)} 주의 숫자를 보인다.</p>}
+    {!status.trouble && status.week > latest.week && <p class="border-ink bg-blot border-b px-5 py-2 text-center text-[0.95rem]">{day(status.week)} 주의 답을 받는 중이다. 다 받을 때까지 {day(latest.week)} 주의 숫자를 보인다.</p>}
     <p data-stale={latest.week} hidden class="border-ink bg-blot border-b px-5 py-2 text-center text-[0.95rem]">숫자가 {day(latest.week)} 주에 머물러 있다. 그 뒤에 나온 주는 아직 받지 못했다.</p>
     <script is:inline>
       // 새 주는 일요일마다 나온다. 두 주가 넘도록 바뀌지 않았으면 숨겨 둔 알림을 편다.

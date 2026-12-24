@@ -1,15 +1,17 @@
-// 뱃길 그림. 글은 한 글자도 싣지 않고 해도와 숫자만 그린다. 화면에 있는 해도의 선을 그대로 옮겨 그린다.
+// 뱃길 그림. 글은 한 글자도 싣지 않고 말투 지도와 숫자만 그린다. 화면에 있는 지도의 선을 그대로 옮겨 그린다.
 import { WEEK } from "../lib/sheet";
 
-export type Voyage = { land: string; red: number; ri: number };
+/** 떠난 자리와 닿은 자리. red 는 빨간 줄 수, ri 는 뭍까지의 거리, at 은 지도에서의 자리다. */
+export type Port = { red: number; ri: number };
+export type Voyage = Port & { land: string; at: [number, number] };
 
-const [W, H, EDGE] = [1080, 1350, 80];
+const [W, H, EDGE] = [1080, 1440, 80];
 const [INK, PEN, PENCIL] = ["#171614", "#cf2418", "#6f6e69"];
 const SERIF = '"Noto Serif KR Variable", serif';
 const SANS = '"IBM Plex Sans KR", sans-serif';
 const HAND = '"Nanum Pen Script", cursive';
 
-/** 해도의 선과 글자를 캔버스로 옮긴다. 그림 파일로 만들면 글꼴이 빠지기 때문에 하나씩 옮긴다. */
+/** 지도의 선과 글자를 캔버스로 옮긴다. 그림 파일로 만들면 글꼴이 빠지기 때문에 하나씩 옮긴다. */
 function trace(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, left: number, top: number, width: number): number {
   const box = svg.viewBox.baseVal;
   const scale = width / box.width;
@@ -52,10 +54,10 @@ function trace(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, left: number, 
   return top + box.height * scale;
 }
 
-async function draw(start: Voyage, left: number): Promise<HTMLCanvasElement> {
+async function draw(start: Voyage, end: Port): Promise<HTMLCanvasElement> {
   const svg = document.querySelector<SVGGElement>("[data-boat]")!.closest("svg")!;
   const [y, m, d] = WEEK.split("-").map(Number);
-  const head = [start.land ? `${start.land} 섬에서` : "내 글이 바다를 건너", `${start.ri}리를 저어 왔다`];
+  const head = [start.land ? `${start.land} 말씨를 벗고` : "내 글이 바다를 건너",`${start.ri - end.ri}리를 저어 왔다`];
   const foot = `출처: GenRank.com, ${y}년 ${m}월 ${d}일 주`;
   // 한글 글꼴은 쓰는 글자만 조각조각 내려받으므로, 그릴 글자를 먼저 부른다.
   const words = head.join("") + svg.textContent + foot + "AI 사투리 빨간 줄 곳 교료 0123456789";
@@ -74,10 +76,15 @@ async function draw(start: Voyage, left: number): Promise<HTMLCanvasElement> {
   ctx.textBaseline = "alphabetic";
   ctx.font = `900 36px ${SERIF}`;
   ctx.fillText("AI 사투리", EDGE, 118);
-  ctx.font = `900 82px ${SERIF}`;
-  head.forEach((line, i) => ctx.fillText(line, EDGE - 4, 232 + i * 106));
+  // 도장이 찍힐 자리만큼 비우고, 이름이 긴 섬은 글자를 줄인다.
+  head.forEach((line, i) => {
+    ctx.font = `900 82px ${SERIF}`;
+    const room = W - EDGE * 2 - (end.red ? 0 : 185);
+    ctx.font = `900 ${Math.floor(82 * Math.min(1, room / ctx.measureText(line).width))}px ${SERIF}`;
+    ctx.fillText(line, EDGE - 4, 232 + i * 106);
+  });
 
-  if (!left) {
+  if (!end.red) {
     // 교정을 마쳤다는 도장
     ctx.save();
     ctx.translate(W - EDGE - 80, 160);
@@ -100,7 +107,7 @@ async function draw(start: Voyage, left: number): Promise<HTMLCanvasElement> {
 
   ctx.fillStyle = INK;
   ctx.font = `600 40px ${SANS}`;
-  const pieces: [string, string][] = [["빨간 줄 ", INK], [`${start.red}곳`, INK], [" → ", INK], [`${left}곳`, PEN]];
+  const pieces: [string, string][] = [["빨간 줄 ", INK], [`${start.red}곳`, INK], [" → ", INK], [`${end.red}곳`, PEN]];
   let x = EDGE;
   const line = bottom + 66;
   pieces.forEach(([text, color], i) => {
@@ -123,13 +130,13 @@ async function draw(start: Voyage, left: number): Promise<HTMLCanvasElement> {
 }
 
 /** 그림을 만들어 휴대폰에서는 보내기 창을 열고, 컴퓨터에서는 파일로 내려 준다. */
-export async function save(start: Voyage, left: number): Promise<string> {
-  const canvas = await draw(start, left);
+export async function save(start: Voyage, end: Port): Promise<string> {
+  const canvas = await draw(start, end);
   const blob = await new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error("빈 그림"))), "image/png"));
   const file = new File([blob], "ai-saturi.png", { type: "image/png" });
   if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], text: `내 글에서 AI 말투 ${start.red - left}곳을 지웠다. ${location.origin}${import.meta.env.BASE_URL}` });
+      await navigator.share({ files: [file], text: `내 글에서 AI 말투 ${start.red - end.red}곳을 지웠다. ${location.origin}${import.meta.env.BASE_URL}` });
       return "그림을 보냈다. 글은 싣지 않았다.";
     } catch (error) {
       if ((error as Error).name === "AbortError") return "";
@@ -138,5 +145,5 @@ export async function save(start: Voyage, left: number): Promise<string> {
   const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "ai-saturi.png" });
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-  return "그림을 저장했다. 글은 싣지 않고 해도와 숫자만 그렸다.";
+  return "그림을 저장했다. 글은 싣지 않고 지도와 숫자만 그렸다.";
 }

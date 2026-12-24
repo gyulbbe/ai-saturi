@@ -18,7 +18,7 @@ const questions = [...sheets.map((c) => ({ slug: c.slug, text: c.text, card: tru
   path={`/field/${f.key}/`}
   og={`field-${f.key}`}
   title={`${f.name} 글에 밴 AI 말투: ${heads.join(", ")}`}
-  description={`여섯 AI에게 ${f.name}을(를) 물은 질문 ${f.questions}개의 답 ${num(f.answers)}편에서 다른 업종보다 유난히 자주 나온 말 ${f.special.length}가지. 내 글에서 먼저 살필 자리다.`.replace("을(를)", "에 관해")}
+  description={`여섯 AI에게 ${f.name}을(를) 물은 질문 ${f.questions}개의 답 ${num(f.answers)}편에서 유난히 자주 나온 말 ${f.special.length}가지. 내 글에서 먼저 살필 자리다.`.replace("을(를)", "에 관해")}
 >
   <article class="mx-auto max-w-[76rem] px-5 md:px-8">
     <p class="pt-8 text-[0.95rem] md:pt-12"><a href={to("/field/")} class="hover:text-pen underline underline-offset-4">업종</a></p>
