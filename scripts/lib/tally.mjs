@@ -28,6 +28,14 @@ function tallyDoc(bucket, views, words) {
 }
 /** 이 글에 그어질 자리의 표제어들. 빨간 줄만 셀지는 부르는 쪽에서 정한다. */
 const idsIn = (text) => scan(text).map((hit) => hit.id);
+const at = new Map(ENTRIES.map((e, i) => [e.id, i]));
+/** 교정기가 보는 그대로 센다. 겹친 자리는 긴 쪽 하나만 남으므로 표제어마다 따로 센 것보다 적다. */
+function tallyScan(bucket, ids, words) {
+  bucket.docs++;
+  bucket.words += words;
+  for (const id of new Set(ids)) bucket.df[at.get(id)]++;
+  for (const id of ids) bucket.tf[at.get(id)]++;
+}
 const empty = () => ({ docs: 0, words: 0, df: new Array(ENTRIES.length).fill(0), tf: new Array(ENTRIES.length).fill(0) });
 
 async function work({ job, week, shard, part, parts, slugs }) {
@@ -38,11 +46,12 @@ async function work({ job, week, shard, part, parts, slugs }) {
     const answers = (await readAnswers(week)).filter((doc) => !only || only.has(doc.slug));
     answers.forEach((doc, i) => {
       if (i % parts !== part) return;
-      const full = (out[doc.model] ??= { full: empty(), fair: empty() });
-      tallyDoc(full.full, { raw: doc.marked, lined: unbold(doc.marked), text: doc.text }, doc.words);
+      const own = (out[doc.model] ??= { full: empty(), fair: empty(), scan: empty() });
+      tallyScan(own.scan, idsIn(doc.text), doc.words);
+      tallyDoc(own.full, { raw: doc.marked, lined: unbold(doc.marked), text: doc.text }, doc.words);
       const fairLined = longLines(unbold(doc.marked));
       const fair = plain(fairLined);
-      tallyDoc(full.fair, { raw: longLines(doc.marked), lined: fairLined, text: fair }, countWords(fair));
+      tallyDoc(own.fair, { raw: longLines(doc.marked), lined: fairLined, text: fair }, countWords(fair));
       (marks[doc.model] ??= []).push([idsIn(fair), countWords(fair)]);
     });
   } else {
@@ -52,7 +61,9 @@ async function work({ job, week, shard, part, parts, slugs }) {
       const views = { raw: piece.text, lined: piece.text, text: piece.text };
       tallyDoc((out.all ??= empty()), views, piece.words);
       if (piece.advice) tallyDoc((out.advice ??= empty()), views, piece.words);
-      (marks[piece.advice ? "advice" : "other"] ??= []).push([idsIn(piece.text), piece.words]);
+      const ids = idsIn(piece.text);
+      tallyScan((out.scan ??= empty()), ids, piece.words);
+      (marks[piece.advice ? "advice" : "other"] ??= []).push([ids, piece.words]);
     }
   }
   return { out, marks };
@@ -92,10 +103,9 @@ export async function tallyWeek(week, parts = 4, slugs = null) {
   const total = {};
   const marks = {};
   for (const { out, marks: m } of await run(Array.from({ length: parts }, (_, part) => ({ job: "ai", week, part, parts, slugs })))) {
-    for (const [model, { full, fair }] of Object.entries(out)) {
-      total[model] ??= { full: empty(), fair: empty() };
-      add(total[model].full, full);
-      add(total[model].fair, fair);
+    for (const [model, views] of Object.entries(out)) {
+      total[model] ??= { full: empty(), fair: empty(), scan: empty() };
+      for (const k in views) add(total[model][k], views[k]);
     }
     for (const k in m) (marks[k] ??= []).push(...m[k]);
   }
@@ -103,7 +113,7 @@ export async function tallyWeek(week, parts = 4, slugs = null) {
 }
 
 export async function tallyHuman(shards = 4, parts = 2) {
-  const total = { all: empty(), advice: empty() };
+  const total = { all: empty(), advice: empty(), scan: empty() };
   const marks = {};
   const jobs = [];
   for (let shard = 0; shard < shards; shard++) for (let part = 0; part < parts; part++) jobs.push({ job: "human", shard, part, parts });

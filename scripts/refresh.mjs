@@ -16,7 +16,7 @@ if (!fresh || (fresh <= week && !process.argv.includes("--all"))) {
   process.exit(0);
 }
 // 뒤의 것이 앞의 결과를 쓰므로 차례대로 돌린다.
-for (const step of ["stats", "map", "evidence", "cards", "desk"]) {
+for (const step of ["stats", "map", "evidence", "cards", "cures", "desk", "moves"]) {
   const { status } = spawnSync(process.execPath, [join(ROOT, "scripts", `${step}.mjs`)], { stdio: "inherit" });
   if (status) process.exit(status);
 }

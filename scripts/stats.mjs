@@ -20,6 +20,8 @@ const save = (name, data) => writeFile(join(OUT, name), JSON.stringify(data, nul
 const load = async (name) => JSON.parse(await readFile(join(OUT, name), "utf8"));
 const round = (n, d = 2) => Number(n.toFixed(d));
 const live = LANDS.map((l) => l.id);
+/** 말투 거리와 섬 짚기에 쓰는 표제어. 사람 글 말뭉치에서 지워진 서식은 뺀다. */
+const SPOKEN = WORDS.filter((w) => !w.form);
 
 let humanMarks = null;
 
@@ -36,6 +38,7 @@ if (values.human) {
       share: round((total.all.df[i] / total.all.docs) * 100), adviceShare: round((total.advice.df[i] / total.advice.docs) * 100),
       per10k: round((total.all.tf[i] / total.all.words) * 1e4, 3), advicePer10k: round((total.advice.tf[i] / total.advice.words) * 1e4, 3),
     }])),
+    scan: Object.fromEntries(SPOKEN.map((w) => [w.id, round((total.scan.tf[ENTRIES.indexOf(w)] / total.scan.words) * 1e4, 3)])),
   });
   console.log(`사람 글 ${total.all.docs}토막`);
 }
@@ -53,8 +56,9 @@ for (let i = 0; i < disk.length; i += 3) {
 
 const now = tallies.get(latest);
 const base = (id) => Math.max(human.entries[id].per10k, human.entries[id].advicePer10k, 0.02);
-/** 억양. 100어절마다 빨간 줄이 몇 군데인가 */
-const density = (pairs) => pairs.map(([ids, w]) => (ids.filter((id) => entries[id].grade === "red").length / w) * 100).sort((a, b) => a - b);
+const spoken = new Set(SPOKEN.map((w) => w.id));
+/** 억양. 100어절마다 빨간 줄이 몇 군데인가. 화면의 accent() 처럼 서식은 세지 않는다. */
+const density = (pairs) => pairs.map(([ids, w]) => (ids.filter((id) => spoken.has(id) && entries[id].grade === "red").length / w) * 100).sort((a, b) => a - b);
 const quantiles = (pairs) => {
   const v = density(pairs);
   return [0.1, 0.5, 0.9].map((q) => round(v[Math.floor(q * (v.length - 1))], 1));
@@ -74,10 +78,13 @@ ENTRIES.forEach((e, i) => {
   const top = live.reduce((a, b) => (times[b] > times[a] ? b : a));
   entries[e.id] = { share, per10k, times, top, answers: hits, of: docs };
 });
-/** 5배 이상이면 빨간 줄, 3배 이상이면 연필 줄, 그 아래면 긋지 않는다. 답 100편에 2편도 안 나오는 말도 긋지 않는다. */
+/**
+ * 5배 이상이면 빨간 줄, 3배 이상이면 연필 줄, 그 아래면 긋지 않는다. 답 100편에 2편도 안 나오는 말도 긋지 않는다.
+ * 서식은 사람 글과 견줄 수 없다. 붙여 넣은 글에 그대로 찍히면 흠이므로 자주 나오면 빨간 줄이다.
+ */
 for (const w of WORDS) {
   const e = entries[w.id];
-  const strong = Math.max(...live.map((m) => (e.share[m] >= 2 ? e.times[m] : 0)));
+  const strong = Math.max(...live.map((m) => (e.share[m] >= 2 ? (w.form ? Infinity : e.times[m]) : 0)));
   e.grade = strong >= 5 ? "red" : strong >= 3 ? "pencil" : "none";
 }
 if (humanMarks) {
@@ -118,26 +125,22 @@ for (const w of [...new Set([...Object.keys(before.weeks), ...disk])].sort()) {
   // 이름 차례로 적는다. 읽힌 차례대로 적으면 숫자가 같아도 파일이 바뀐다.
   for (const [model, { full, fair }] of Object.entries(total).sort(([a], [b]) => (a < b ? -1 : 1))) {
     if (full.docs < 20) continue;
-    (history[w] ??= {})[model] = { answers: full.docs, words: fair.words, df: at.map((i) => full.df[i]), tf: at.map((i) => fair.tf[i]) };
+    (history[w] ??= {})[model] = { answers: full.docs, length: Math.round(full.words / full.docs), words: fair.words, df: at.map((i) => full.df[i]), tf: at.map((i) => fair.tf[i]) };
   }
 }
 await writeFile(join(OUT, "weeks.json"), JSON.stringify({ panel: panel.length, ids, weeks: history }) + "\n");
 
-// ── 섬마다 1만 어절에 몇 번 (해도와 말투 맞히기에 쓴다) ────────────────────
-// 지금 재는 여섯은 이번 주 답 전부로, 이제 재지 않는 옛 모델은 남아 있는 주를 모두 더해 낸다.
-const known = new Set([...live, ...RETIRED.map((r) => r.id)]);
-const rates = {};
-for (const m of live) {
+// ── 섬마다 1만 어절에 몇 번 (지도와 말투 맞히기에 쓴다) ────────────────────
+const rates = Object.fromEntries(live.map((m) => {
   const { fair } = now.total[m];
-  rates[m] = { words: fair.words, per10k: WORDS.map((w) => round((fair.tf[ENTRIES.indexOf(w)] / fair.words) * 1e4, 2)) };
-}
-for (const { id } of RETIRED) {
-  const seen = Object.values(history).flatMap((w) => (w[id] ? [w[id]] : []));
-  const words = seen.reduce((s, r) => s + r.words, 0);
-  if (words) rates[id] = { words, per10k: WORDS.map((w) => round((seen.reduce((s, r) => s + (r.tf[ids.indexOf(w.id)] ?? 0), 0) / words) * 1e4, 2)) };
-}
-rates.saram = { words: human.words, per10k: WORDS.map((w) => round(Math.max(human.entries[w.id].per10k, human.entries[w.id].advicePer10k), 2)) };
-await save("profile.json", { week: latest, ids: WORDS.map((w) => w.id), rates });
+  return [m, { words: fair.words, per10k: SPOKEN.map((w) => round((fair.tf[ENTRIES.indexOf(w)] / fair.words) * 1e4, 2)) }];
+}));
+rates.saram = { words: human.words, per10k: SPOKEN.map((w) => round(Math.max(human.entries[w.id].per10k, human.entries[w.id].advicePer10k), 2)) };
+// 붙여 넣은 글이 어느 섬 말인지 짚을 때는 교정기가 긋는 그대로 센 빈도를 쓴다.
+const scan = Object.fromEntries(live.map((m) => [m, SPOKEN.map((w) => round((now.total[m].scan.tf[ENTRIES.indexOf(w)] / now.total[m].scan.words) * 1e4, 2))]));
+scan.saram = SPOKEN.map((w) => human.scan[w.id]);
+await save("profile.json", { week: latest, ids: SPOKEN.map((w) => w.id), rates, scan });
+const known = new Set([...live, ...RETIRED.map((r) => r.id)]);
 const strangers = Object.keys(now.total).filter((m) => !known.has(m));
 if (strangers.length) console.log(`처음 보는 모델: ${strangers.join(", ")}. scripts/lib/models.mjs 에 이름을 붙인다.`);
 const count = (g) => WORDS.filter((w) => entries[w.id].grade === g).length;

@@ -5,7 +5,7 @@
 
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { countWords, findAll, scan, splitSentences, WORDS } from "../engine/index.mjs";
+import { countWords, findAll, HUMAN, RUMORS, scan, splitSentences, WORDS } from "../engine/index.mjs";
 import { LIVE, plain, quotableIn, readAnswers, secondLevel, weeksOnDisk } from "./lib/corpus.mjs";
 import { ROOT } from "./lib/genrank.mjs";
 
@@ -48,6 +48,14 @@ for (const entry of WORDS) {
   const { share } = stats.entries[entry.id];
   const lands = LIVE.filter((m) => share[m] >= 1).sort((a, b) => share[b] - share[a]).slice(0, 3);
   quotes[entry.id] = lands.map((land) => pick(entry, byLand[land])).filter(Boolean);
+}
+// 억울한 말과 사람 말도 AI 가 아예 안 쓰는 것은 아니다. 가장 자주 쓰는 AI 부터 살펴 쓴 자리를 하나씩 남긴다.
+for (const [list, by] of [[RUMORS, "per10k"], [HUMAN, "share"]]) {
+  for (const entry of list) {
+    const often = stats.entries[entry.id][by];
+    const [quote] = LIVE.filter((m) => often[m] > 0).sort((a, b) => often[b] - often[a]).map((land) => pick(entry, byLand[land])).filter(Boolean);
+    quotes[entry.id] = quote ? [quote] : [];
+  }
 }
 await writeFile(join(OUT, "quotes.json"), JSON.stringify({ week, quotes }, null, 1) + "\n");
 

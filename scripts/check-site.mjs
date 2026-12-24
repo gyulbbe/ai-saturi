@@ -66,7 +66,7 @@ for (const path of listed) if (!pages.some((p) => p.path === path)) problems.pus
 
 // 우리가 쓴 글에도 같은 빨간 펜을 댄다. 인용한 답, 표제어, 보기 글은 빼고 본다.
 const own = pages
-  .filter((p) => /^\/(?:|map\/|word\/|quiz\/|saram\/|field\/|method\/|q\/|innocent\/|prompt\/)$/.test(p.path))
+  .filter((p) => /^\/(?:|map\/|word\/|quiz\/|saram\/|field\/|method\/|q\/|innocent\/|prompt\/|news\/)$/.test(p.path))
   .map((p) => {
     const main = p.html.slice(p.html.indexOf("<main"), p.html.indexOf("</main>"));
     const prose = main

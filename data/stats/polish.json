@@ -1,13 +1,13 @@
 {
  "memos": 24,
- "listed": 21,
+ "listed": 20,
  "plain": {
   "per100": 11.5,
   "words": 74,
-  "clean": 0,
-  "red": 198,
-  "unlisted": 73,
-  "located": 5,
+  "clean": 1,
+  "red": 187,
+  "unlisted": 67,
+  "located": 2,
   "rows": [
    {
     "id": "a1",
@@ -15,8 +15,8 @@
     "red": 19,
     "unlisted": 6,
     "per100": 14.8,
-    "rare": 0.8,
-    "best": "claude"
+    "rare": 0.6,
+    "best": "gemini"
    },
    {
     "id": "a2",
@@ -24,8 +24,8 @@
     "red": 7,
     "unlisted": 0,
     "per100": 21.2,
-    "rare": 0.1,
-    "best": "gemini"
+    "rare": 0,
+    "best": "saram"
    },
    {
     "id": "a3",
@@ -33,7 +33,7 @@
     "red": 10,
     "unlisted": 2,
     "per100": 11.5,
-    "rare": 1.5,
+    "rare": 1,
     "best": "naver-tab"
    },
    {
@@ -42,7 +42,7 @@
     "red": 10,
     "unlisted": 3,
     "per100": 14.9,
-    "rare": 0.8,
+    "rare": 0.6,
     "best": "naver-tab"
    },
    {
@@ -51,7 +51,7 @@
     "red": 7,
     "unlisted": 2,
     "per100": 8.8,
-    "rare": 3.6,
+    "rare": 2.1,
     "best": "saram"
    },
    {
@@ -60,17 +60,17 @@
     "red": 5,
     "unlisted": 0,
     "per100": 5.7,
-    "rare": 21,
+    "rare": 11.6,
     "best": "saram"
    },
    {
     "id": "a7",
     "words": 56,
-    "red": 10,
-    "unlisted": 2,
-    "per100": 17.9,
-    "rare": 0.4,
-    "best": "claude"
+    "red": 8,
+    "unlisted": 1,
+    "per100": 14.3,
+    "rare": 0.6,
+    "best": "gemini"
    },
    {
     "id": "a8",
@@ -78,17 +78,17 @@
     "red": 14,
     "unlisted": 6,
     "per100": 12.5,
-    "rare": 0.8,
-    "best": "naver-brief"
+    "rare": 0.6,
+    "best": "claude"
    },
    {
     "id": "b1",
     "words": 128,
-    "red": 12,
-    "unlisted": 7,
-    "per100": 9.4,
+    "red": 10,
+    "unlisted": 6,
+    "per100": 7.8,
     "rare": 3.6,
-    "best": "naver-brief"
+    "best": "saram"
    },
    {
     "id": "b2",
@@ -96,8 +96,8 @@
     "red": 9,
     "unlisted": 1,
     "per100": 14.1,
-    "rare": 0.8,
-    "best": "gemini"
+    "rare": 0.6,
+    "best": "saram"
    },
    {
     "id": "b3",
@@ -105,8 +105,8 @@
     "red": 4,
     "unlisted": 4,
     "per100": 5.4,
-    "rare": 21,
-    "best": "saram"
+    "rare": 11.6,
+    "best": "gemini"
    },
    {
     "id": "b4",
@@ -114,26 +114,26 @@
     "red": 7,
     "unlisted": 0,
     "per100": 11.7,
-    "rare": 1.5,
-    "best": "claude"
+    "rare": 1,
+    "best": "saram"
    },
    {
     "id": "b5",
     "words": 64,
-    "red": 1,
-    "unlisted": 1,
-    "per100": 1.6,
-    "rare": 296.2,
+    "red": 0,
+    "unlisted": 0,
+    "per100": 0,
+    "rare": 743.4,
     "best": "saram"
    },
    {
     "id": "b6",
     "words": 86,
-    "red": 5,
-    "unlisted": 5,
-    "per100": 5.8,
-    "rare": 21,
-    "best": "naver-brief"
+    "red": 4,
+    "unlisted": 4,
+    "per100": 4.7,
+    "rare": 23.4,
+    "best": "saram"
    },
    {
     "id": "b7",
@@ -141,16 +141,16 @@
     "red": 6,
     "unlisted": 1,
     "per100": 13,
-    "rare": 0.8,
-    "best": "claude"
+    "rare": 0.6,
+    "best": "saram"
    },
    {
     "id": "b8",
     "words": 58,
-    "red": 2,
+    "red": 1,
     "unlisted": 1,
-    "per100": 3.4,
-    "rare": 85.1,
+    "per100": 1.7,
+    "rare": 220,
     "best": "saram"
    },
    {
@@ -159,8 +159,8 @@
     "red": 8,
     "unlisted": 3,
     "per100": 8.4,
-    "rare": 3.6,
-    "best": "naver-brief"
+    "rare": 2.1,
+    "best": "saram"
    },
    {
     "id": "c2",
@@ -168,25 +168,25 @@
     "red": 14,
     "unlisted": 1,
     "per100": 20,
-    "rare": 0.1,
+    "rare": 0,
     "best": "claude"
    },
    {
     "id": "c3",
     "words": 100,
-    "red": 11,
-    "unlisted": 9,
-    "per100": 11,
-    "rare": 1.5,
-    "best": "naver-brief"
+    "red": 10,
+    "unlisted": 8,
+    "per100": 10,
+    "rare": 1,
+    "best": "saram"
    },
    {
     "id": "c4",
     "words": 67,
-    "red": 2,
+    "red": 1,
     "unlisted": 0,
-    "per100": 3,
-    "rare": 126.5,
+    "per100": 1.5,
+    "rare": 348.4,
     "best": "saram"
    },
    {
@@ -195,8 +195,8 @@
     "red": 9,
     "unlisted": 6,
     "per100": 8.7,
-    "rare": 3.6,
-    "best": "naver-brief"
+    "rare": 2.1,
+    "best": "saram"
    },
    {
     "id": "c6",
@@ -204,25 +204,251 @@
     "red": 1,
     "unlisted": 0,
     "per100": 2.1,
-    "rare": 195.4,
+    "rare": 136.4,
     "best": "saram"
    },
    {
     "id": "c7",
     "words": 60,
-    "red": 9,
-    "unlisted": 3,
-    "per100": 15,
-    "rare": 0.4,
-    "best": "google"
+    "red": 8,
+    "unlisted": 2,
+    "per100": 13.3,
+    "rare": 0.6,
+    "best": "gemini"
    },
    {
     "id": "c8",
     "words": 123,
-    "red": 16,
+    "red": 15,
     "unlisted": 10,
-    "per100": 13,
-    "rare": 0.8,
+    "per100": 12.2,
+    "rare": 0.6,
+    "best": "naver-tab"
+   }
+  ]
+ },
+ "mended": {
+  "per100": 1.3,
+  "words": 73,
+  "clean": 10,
+  "red": 29,
+  "unlisted": 19,
+  "located": 0,
+  "rows": [
+   {
+    "id": "a1",
+    "words": 121,
+    "red": 5,
+    "unlisted": 2,
+    "per100": 4.1,
+    "rare": 23.4,
+    "best": "gemini"
+   },
+   {
+    "id": "a2",
+    "words": 33,
+    "red": 0,
+    "unlisted": 0,
+    "per100": 0,
+    "rare": 743.4,
+    "best": "saram"
+   },
+   {
+    "id": "a3",
+    "words": 87,
+    "red": 3,
+    "unlisted": 2,
+    "per100": 3.4,
+    "rare": 54.3,
+    "best": "naver-tab"
+   },
+   {
+    "id": "a4",
+    "words": 65,
+    "red": 1,
+    "unlisted": 1,
+    "per100": 1.5,
+    "rare": 220,
+    "best": "saram"
+   },
+   {
+    "id": "a5",
+    "words": 79,
+    "red": 1,
+    "unlisted": 1,
+    "per100": 1.3,
+    "rare": 348.4,
+    "best": "saram"
+   },
+   {
+    "id": "a6",
+    "words": 88,
+    "red": 0,
+    "unlisted": 0,
+    "per100": 0,
+    "rare": 743.4,
+    "best": "saram"
+   },
+   {
+    "id": "a7",
+    "words": 55,
+    "red": 1,
+    "unlisted": 0,
+    "per100": 1.8,
+    "rare": 220,
+    "best": "saram"
+   },
+   {
+    "id": "a8",
+    "words": 111,
+    "red": 3,
+    "unlisted": 1,
+    "per100": 2.7,
+    "rare": 84.4,
+    "best": "saram"
+   },
+   {
+    "id": "b1",
+    "words": 128,
+    "red": 2,
+    "unlisted": 1,
+    "per100": 1.6,
+    "rare": 220,
+    "best": "saram"
+   },
+   {
+    "id": "b2",
+    "words": 64,
+    "red": 0,
+    "unlisted": 0,
+    "per100": 0,
+    "rare": 743.4,
+    "best": "saram"
+   },
+   {
+    "id": "b3",
+    "words": 73,
+    "red": 2,
+    "unlisted": 2,
+    "per100": 2.7,
+    "rare": 84.4,
+    "best": "saram"
+   },
+   {
+    "id": "b4",
+    "words": 57,
+    "red": 0,
+    "unlisted": 0,
+    "per100": 0,
+    "rare": 743.4,
+    "best": "saram"
+   },
+   {
+    "id": "b5",
+    "words": 64,
+    "red": 0,
+    "unlisted": 0,
+    "per100": 0,
+    "rare": 743.4,
+    "best": "saram"
+   },
+   {
+    "id": "b6",
+    "words": 86,
+    "red": 1,
+    "unlisted": 1,
+    "per100": 1.2,
+    "rare": 348.4,
+    "best": "saram"
+   },
+   {
+    "id": "b7",
+    "words": 46,
+    "red": 1,
+    "unlisted": 1,
+    "per100": 2.2,
+    "rare": 136.4,
+    "best": "saram"
+   },
+   {
+    "id": "b8",
+    "words": 57,
+    "red": 0,
+    "unlisted": 0,
+    "per100": 0,
+    "rare": 743.4,
+    "best": "saram"
+   },
+   {
+    "id": "c1",
+    "words": 92,
+    "red": 0,
+    "unlisted": 0,
+    "per100": 0,
+    "rare": 743.4,
+    "best": "saram"
+   },
+   {
+    "id": "c2",
+    "words": 72,
+    "red": 2,
+    "unlisted": 1,
+    "per100": 2.8,
+    "rare": 84.4,
+    "best": "saram"
+   },
+   {
+    "id": "c3",
+    "words": 98,
+    "red": 0,
+    "unlisted": 0,
+    "per100": 0,
+    "rare": 743.4,
+    "best": "saram"
+   },
+   {
+    "id": "c4",
+    "words": 67,
+    "red": 1,
+    "unlisted": 0,
+    "per100": 1.5,
+    "rare": 348.4,
+    "best": "saram"
+   },
+   {
+    "id": "c5",
+    "words": 103,
+    "red": 1,
+    "unlisted": 1,
+    "per100": 1,
+    "rare": 545.3,
+    "best": "saram"
+   },
+   {
+    "id": "c6",
+    "words": 47,
+    "red": 0,
+    "unlisted": 0,
+    "per100": 0,
+    "rare": 743.4,
+    "best": "saram"
+   },
+   {
+    "id": "c7",
+    "words": 60,
+    "red": 0,
+    "unlisted": 0,
+    "per100": 0,
+    "rare": 743.4,
+    "best": "saram"
+   },
+   {
+    "id": "c8",
+    "words": 123,
+    "red": 5,
+    "unlisted": 5,
+    "per100": 4.1,
+    "rare": 23.4,
     "best": "naver-tab"
    }
   ]
@@ -230,8 +456,8 @@
  "asked": {
   "per100": 0,
   "words": 38,
-  "clean": 21,
-  "red": 4,
+  "clean": 22,
+  "red": 2,
   "unlisted": 1,
   "located": 0,
   "rows": [
@@ -241,7 +467,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -250,7 +476,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -259,7 +485,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -268,7 +494,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -277,7 +503,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -286,7 +512,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -295,7 +521,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -304,7 +530,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -313,7 +539,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -322,7 +548,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -331,7 +557,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -340,7 +566,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -349,7 +575,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -358,7 +584,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -367,16 +593,16 @@
     "red": 1,
     "unlisted": 1,
     "per100": 3.6,
-    "rare": 58.2,
-    "best": "saram"
+    "rare": 36,
+    "best": "naver-tab"
    },
    {
     "id": "b8",
     "words": 24,
-    "red": 1,
+    "red": 0,
     "unlisted": 0,
-    "per100": 4.2,
-    "rare": 40.5,
+    "per100": 0,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -385,7 +611,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -394,7 +620,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -403,16 +629,16 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
     "id": "c4",
     "words": 44,
-    "red": 2,
+    "red": 1,
     "unlisted": 0,
-    "per100": 4.5,
-    "rare": 40.5,
+    "per100": 2.3,
+    "rare": 136.4,
     "best": "saram"
    },
    {
@@ -421,7 +647,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -430,7 +656,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -439,7 +665,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    },
    {
@@ -448,7 +674,7 @@
     "red": 0,
     "unlisted": 0,
     "per100": 0,
-    "rare": 803.2,
+    "rare": 743.4,
     "best": "saram"
    }
   ]

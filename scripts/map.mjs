@@ -1,7 +1,8 @@
-// 말투 해도. 표제어 빈도로 섬 사이의 말투 거리를 재고, 그 거리가 되도록 섬을 바다에 놓는다.
-//   1) 거리: 표제어마다 100어절당 빈도의 제곱근을 견준다(자주 쓰는 말 하나가 전체를 휘두르지 않게).
-//   2) 자리: 다차원 척도법(SMACOF). 사람 땅은 늘 오른쪽에 오도록 돌린다.
-//   3) 물결선: 뭍과 섬에서 떨어진 거리의 등고선.
+// 말투 지도. 표제어 빈도로 말투 거리를 재고, 여섯 섬을 바다에 놓는다.
+//   1) 거리: 표제어 빈도를 견준다(lib/drift.mjs).
+//   2) 가로: 뭍까지의 거리를 잰 그대로 옮긴다. 왼쪽으로 갈수록 사람 말에서 멀다.
+//   3) 세로: 섬끼리의 거리에 가장 가깝게 놓되 서로 겹치지 않게 벌린다.
+//   4) 물결선: 뭍과 섬에서 떨어진 거리의 등고선.
 //
 //   npm run map
 
@@ -9,32 +10,24 @@ import { contours } from "d3-contour";
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LANDS, RETIRED } from "./lib/models.mjs";
+import { distance } from "./lib/drift.mjs";
+import { LANDS } from "./lib/models.mjs";
 
 const OUT = join(dirname(dirname(fileURLToPath(import.meta.url))), "data", "stats");
 const profile = JSON.parse(await readFile(join(OUT, "profile.json"), "utf8"));
-const W = 960;
+const W = 680;
 const H = 640;
-/** 왼쪽에는 가라앉은 옛 섬이 들어갈 바다를 남긴다. 첫 화면은 crop 만 보여 준다. */
-const LEFT = 285;
-const CROP = [190, 0, 660, 640];
+/** 해안선의 가운데 */
+const COAST = 520;
+/** 가장 먼 섬의 가운데가 놓일 자리와, 섬 가운데가 놓일 위아래 끝. 아래쪽에는 눈금 글자가 들어간다. */
+const LEFT = 88;
+const [TOP, BOTTOM] = [70, H - 100];
+const RADIUS = 47;
 
 // ── 거리 ────────────────────────────────────────────────────────────
-const live = [...LANDS.map((l) => l.id), "saram"];
-const old = RETIRED.map((r) => r.id).filter((id) => profile.rates[id]?.words >= 5000);
-const all = [...live, ...old];
-const vec = Object.fromEntries(all.map((id) => [id, profile.rates[id].per10k.map((r) => Math.sqrt(r / 100))]));
-const distance = (a, b) => {
-  let s = 0;
-  vec[a].forEach((x, i) => {
-    const y = vec[b][i];
-    // 표본이 작아 생기는 흔들림(푸아송 분산)만큼 빼 준다.
-    const noise = (x || y ? 0.25 : 0) * (100 / profile.rates[a].words + 100 / profile.rates[b].words);
-    s += (x - y) ** 2 - noise;
-  });
-  return Math.sqrt(Math.max(0, s));
-};
-const D = Object.fromEntries(all.map((a) => [a, Object.fromEntries(all.map((b) => [b, a === b ? 0 : distance(a, b)]))]));
+const lands = LANDS.map((l) => l.id);
+const all = [...lands, "saram"];
+const D = Object.fromEntries(all.map((a) => [a, Object.fromEntries(all.map((b) => [b, a === b ? 0 : distance(profile.rates[a], profile.rates[b])]))]));
 
 // ── 자리 ────────────────────────────────────────────────────────────
 function random(seed) {
@@ -47,64 +40,46 @@ function random(seed) {
   };
 }
 const seedOf = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 17);
-/** 사람 땅까지의 거리는 화면에서 숫자로도 보이므로 세 배로 무겁게 맞춘다. */
-const weight = (a, b) => (a === "saram" || b === "saram" ? 3 : 1);
+const pairs = lands.flatMap((a, i) => lands.slice(0, i).map((b) => [a, b]));
 
-function layout(ids, seed) {
+/** 말투 거리 1(100리)이 지도에서 몇 칸인지 */
+const unit = (COAST - LEFT) / Math.max(...lands.map((l) => D[l].saram));
+const x = Object.fromEntries(lands.map((l) => [l, COAST - D[l].saram * unit]));
+
+/** 가로가 정해진 채로 세로만 움직여 섬끼리의 거리에 맞춘다. */
+function settle(seed) {
   const rnd = random(seed);
-  const p = ids.map(() => [rnd() * 4 - 2, rnd() * 4 - 2]);
-  for (let step = 0; step < 4000; step++) {
-    const rate = 0.12 * (1 - step / 4000) + 0.002;
-    for (let i = 0; i < ids.length; i++) for (let j = 0; j < i; j++) {
-      const dx = p[i][0] - p[j][0];
-      const dy = p[i][1] - p[j][1];
-      const d = Math.hypot(dx, dy) || 1e-6;
-      const pull = ((d - D[ids[i]][ids[j]]) / d) * rate * weight(ids[i], ids[j]) * 0.5;
-      p[i][0] -= dx * pull; p[i][1] -= dy * pull;
-      p[j][0] += dx * pull; p[j][1] += dy * pull;
-    }
+  const y = Object.fromEntries(lands.map((l) => [l, (rnd() * 4 - 2) * unit]));
+  for (let step = 0; step < 4000; step++) for (const [a, b] of pairs) {
+    const [dx, dy] = [x[a] - x[b], y[a] - y[b]];
+    const d = Math.hypot(dx, dy) || 1e-6;
+    const pull = ((d - D[a][b] * unit) / d) * dy * 0.06 * (1 - step / 4200);
+    y[a] -= pull;
+    y[b] += pull;
   }
-  let off = 0, sum = 0;
-  for (let i = 0; i < ids.length; i++) for (let j = 0; j < i; j++) {
-    const w = weight(ids[i], ids[j]);
-    const target = D[ids[i]][ids[j]];
-    off += w * (Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1]) - target) ** 2;
-    sum += w * target ** 2;
-  }
-  return { p, stress: Math.sqrt(off / sum) };
+  return { y, off: pairs.reduce((s, [a, b]) => s + (Math.hypot(x[a] - x[b], y[a] - y[b]) - D[a][b] * unit) ** 2, 0) };
 }
 let best;
-for (let seed = 1; seed <= 24; seed++) { const r = layout(live, seed); if (!best || r.stress < best.stress - 1e-6) best = r; }
-const at = Object.fromEntries(live.map((id, i) => [id, best.p[i]]));
-
-// 사람 땅이 오른쪽에 오게 돌리고, 챗GPT 섬이 위쪽에 오게 뒤집는다.
-const cx = LANDS.reduce((s, l) => s + at[l.id][0], 0) / LANDS.length;
-const cy = LANDS.reduce((s, l) => s + at[l.id][1], 0) / LANDS.length;
-const angle = Math.atan2(at.saram[1] - cy, at.saram[0] - cx);
-for (const id of live) {
-  const [x, y] = [at[id][0] - cx, at[id][1] - cy];
-  at[id] = [x * Math.cos(-angle) - y * Math.sin(-angle), x * Math.sin(-angle) + y * Math.cos(-angle)];
+for (let seed = 1; seed <= 60; seed++) { const r = settle(seed); if (!best || r.off < best.off - 1e-6) best = r; }
+const { y } = best;
+// 주가 바뀌어도 지도가 뒤집히지 않게 챗GPT 섬을 늘 위쪽에 둔다.
+const middle = lands.reduce((s, l) => s + y[l], 0) / lands.length;
+const flip = y.chatgpt > middle ? -1 : 1;
+const [top, bottom] = [Math.min, Math.max].map((f) => f(...lands.map((l) => y[l] * flip)));
+for (const l of lands) y[l] = TOP + ((y[l] * flip - top) / (bottom - top)) * (BOTTOM - TOP);
+// 섬이 겹치면 위아래로 밀어낸다. 섬은 가로로 길쭉한 타원이다.
+const wide = RADIUS * 2.7;
+const tall = RADIUS * 2.02;
+for (let step = 0; step < 400; step++) for (const [a, b] of pairs) {
+  const near = Math.abs(x[a] - x[b]) / wide;
+  const need = near < 1 ? tall * Math.sqrt(1 - near ** 2) : 0;
+  const gap = Math.abs(y[a] - y[b]);
+  if (gap >= need) continue;
+  const push = (need - gap) / 2 * (y[a] < y[b] ? -1 : 1);
+  y[a] = Math.min(BOTTOM, Math.max(TOP, y[a] + push));
+  y[b] = Math.min(BOTTOM, Math.max(TOP, y[b] - push));
 }
-if (at.chatgpt[1] > 0) for (const id of live) at[id][1] *= -1;
-
-// 옛 모델은 지금 섬들을 붙박아 두고 그 사이에 놓는다.
-for (const id of old) {
-  let q = [0, 0];
-  for (let step = 0; step < 3000; step++) for (const l of live) {
-    const dx = q[0] - at[l][0], dy = q[1] - at[l][1];
-    const d = Math.hypot(dx, dy) || 1e-6;
-    const pull = ((d - D[id][l]) / d) * 0.02;
-    q = [q[0] - dx * pull, q[1] - dy * pull];
-  }
-  at[id] = q;
-}
-
-const islands = LANDS.map((l) => at[l.id]);
-const minX = Math.min(...islands.map((p) => p[0])), maxX = at.saram[0];
-const minY = Math.min(...islands.map((p) => p[1])), maxY = Math.max(...islands.map((p) => p[1]));
-const scale = Math.min((720 - LEFT) / (maxX - minX), (H - 200) / (maxY - minY));
-const midY = (minY + maxY) / 2;
-const place = ([x, y]) => [LEFT + (x - minX) * scale, H / 2 + (y - midY) * scale];
+const at = Object.fromEntries(lands.map((l) => [l, [x[l], y[l]]]));
 
 // ── 생김새 ──────────────────────────────────────────────────────────
 function islandShape(id, [x, y], radius, points = 96) {
@@ -119,18 +94,18 @@ function islandShape(id, [x, y], radius, points = 96) {
     return [x + u * Math.cos(tilt) - v * Math.sin(tilt), y + u * Math.sin(tilt) + v * Math.cos(tilt)];
   });
 }
-const shore = place(at.saram);
 const coast = (() => {
   const rnd = random(20261220);
-  const waves = Array.from({ length: 16 }, (_, k) => ({ f: (k + 1) * 0.9, a: 30 / (k + 1) ** 0.95, p: rnd() * Math.PI * 2 }));
-  const line = [];
-  for (let y = -20; y <= H + 20; y += 7) {
-    const bow = ((y - shore[1]) / H) ** 2 * 95;
-    line.push([shore[0] + 26 + bow + waves.reduce((s, w) => s + w.a * Math.sin((y / H) * Math.PI * 2 * w.f + w.p), 0) - waves.reduce((s, w) => s + w.a * Math.sin((shore[1] / H) * Math.PI * 2 * w.f + w.p), 0), y]);
-  }
-  return [...line, [W + 40, H + 20], [W + 40, -20]];
+  const waves = Array.from({ length: 16 }, (_, k) => ({ f: (k + 1) * 0.9, a: 26 / (k + 1) ** 0.95, p: rnd() * Math.PI * 2 }));
+  const sway = (h) => waves.reduce((s, w) => s + w.a * Math.sin((h / H) * Math.PI * 2 * w.f + w.p), 0);
+  const rows = Array.from({ length: Math.ceil((H + 40) / 7) + 1 }, (_, i) => -20 + i * 7);
+  // 들고 나는 해안선의 평균이 잰 거리의 0리가 되게 맞춘다.
+  const mean = rows.reduce((s, h) => s + sway(h), 0) / rows.length;
+  return [...rows.map((h) => [COAST + sway(h) - mean, h]), [W + 40, H + 20], [W + 40, -20]];
 })();
-const shapes = Object.fromEntries(LANDS.map((l) => [l.id, islandShape(l.id, place(at[l.id]), 58)]));
+/** 배가 닿는 나루. 가운데 높이의 바닷가다. */
+const dock = coast.find(([, h]) => h >= H / 2);
+const shapes = Object.fromEntries(lands.map((l) => [l, islandShape(l, at[l], RADIUS)]));
 
 // ── 물결선 ──────────────────────────────────────────────────────────
 const STEP = 5;
@@ -153,11 +128,10 @@ const waves = contours().size([gw, gh]).thresholds(LEVELS.map((l) => -l).reverse
 
 const xy = (p) => p.map((n) => Number(n.toFixed(1)));
 await writeFile(join(OUT, "map.json"), JSON.stringify({
-  week: profile.week, width: W, height: H, crop: CROP, unit: Number(scale.toFixed(2)), stress: Number(best.stress.toFixed(3)),
-  lands: Object.fromEntries(LANDS.map((l) => [l.id, { at: xy(place(at[l.id])), shape: ring(shapes[l.id]), toSaram: Number(D[l.id].saram.toFixed(2)) }])),
-  saram: { at: xy(shore), shape: ring(coast) },
-  sunk: Object.fromEntries(old.map((id) => [id, { at: xy(place(at[id])), toSaram: Number(D[id].saram.toFixed(2)) }])),
+  week: profile.week, width: W, height: H, coast: COAST, unit: Number(unit.toFixed(2)),
+  lands: Object.fromEntries(lands.map((l) => [l, { at: xy(at[l]), shape: ring(shapes[l]) }])),
+  saram: { at: xy([dock[0] - 16, dock[1]]), shape: ring(coast) },
   waves,
   distance: Object.fromEntries(all.map((a) => [a, Object.fromEntries(all.filter((b) => b !== a).map((b) => [b, Number(D[a][b].toFixed(2))]))])),
 }, null, 1) + "\n");
-console.log(`어긋남 ${best.stress.toFixed(3)}`, LANDS.map((l) => `${l.name} ${xy(place(at[l.id]))} 뭍까지 ${D[l.id].saram.toFixed(2)}`).join(" | "), "뭍", xy(shore));
+console.log(LANDS.map((l) => `${l.name} ${xy(at[l.id])} 뭍까지 ${Math.round(D[l.id].saram * 100)}리`).join(" | "));

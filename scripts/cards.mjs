@@ -45,7 +45,7 @@ await writeFile(file, JSON.stringify({ week, cards: list }) + "\n");
 // 문장 하나에 든 말만으로 어느 섬 말일 가능성이 높은지 재고, 뚜렷한 것만 문제로 낸다.
 const at = new Map(profile.ids.map((id, i) => [id, i]));
 const rate = (land, id) => (profile.rates[land].per10k[at.get(id)] + 0.5) / 1e4;
-const spoken = new Set(["맺음말", "첫마디", "끝인사", "이음말", "꾸밈말", "이름씨"]);
+const spoken = new Set(["맺음말", "첫마디", "끝인사", "이음말", "꾸밈말", "단골말"]);
 const pool = [];
 for (const { doc, list: sentences } of answers) {
   for (const s of new Set(sentences)) {
