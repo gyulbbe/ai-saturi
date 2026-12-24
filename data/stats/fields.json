@@ -216,11 +216,11 @@
     {
      "id": "gipi-inneun",
      "land": "gemini",
-     "text": "가볍게 읽기 좋으면서도 깊은 여운을 주는 작품들입니다.",
-     "from": 13,
-     "to": 18,
-     "slug": "books-fiction-best-general-2",
-     "question": "교과서에 나오는 한국 단편소설 추천해 줘"
+     "text": "알찬 정보와 깊이 있는 설명이 장점입니다.",
+     "from": 7,
+     "to": 12,
+     "slug": "books-children-best-general-4",
+     "question": "아이들이 좋아하는 학습만화 추천해 줘"
     },
     {
      "id": "chwihyang",
@@ -368,12 +368,12 @@
     },
     {
      "id": "gabyeopge",
-     "land": "naver-brief",
-     "text": "가볍게 보기 좋으며 설렘 요소가 많습니다.",
+     "land": "claude",
+     "text": "가볍게 즐기는 사극 로맨스를 찾는다면 무난한 선택입니다.",
      "from": 0,
      "to": 3,
-     "slug": "tv-kdramas-best-general-2",
-     "question": "설레는 로코 드라마 추천해 줘"
+     "slug": "tv-kdramas-best-general-4",
+     "question": "재밌는 사극 드라마 추천해 줘"
     }
    ],
    "common": [
@@ -1079,12 +1079,12 @@
     },
     {
      "id": "gi-joeun",
-     "land": "naver-tab",
-     "text": "여행하기 가장 좋은 섬은 여행 목적에 따라 달라요.",
-     "from": 0,
-     "to": 10,
-     "slug": "islands-visit-ko",
-     "question": "여행하기 가장 좋은 섬은 어디인가?"
+     "land": "claude",
+     "text": "겨울에 가기 좋은 국내 섬 여행지를 정리해 봤어요.",
+     "from": 4,
+     "to": 9,
+     "slug": "travel-islands-best-general",
+     "question": "국내 섬 여행지 추천해 줘"
     },
     {
      "id": "bunwigi",
@@ -1502,12 +1502,12 @@
    "said": [
     {
      "id": "gaseongbi",
-     "land": "gemini",
-     "text": "장시간 문서 작업을 하는 분들에게 가성비가 좋습니다.",
-     "from": 19,
-     "to": 22,
-     "slug": "electronics-tvs-best-general-3",
-     "question": "가성비 좋은 사무용 모니터 추천해 줘"
+     "land": "claude",
+     "text": "가성비 기준으로는 가격대별로 나눠서 고르는 것이 가장 낫습니다.",
+     "from": 0,
+     "to": 3,
+     "slug": "budget-e-readers-ko",
+     "question": "가성비 좋은 전자책 리더기는?"
     },
     {
      "id": "yesan",
@@ -2528,12 +2528,12 @@
     },
     {
      "id": "byeol",
-     "land": "gemini",
-     "text": "목적별로 가장 평가가 좋은 대표적인 AI 도구들은 다음과 같습니다.",
-     "from": 0,
-     "to": 4,
-     "slug": "ai-tools-academic-writing-ko",
-     "question": "학술 글쓰기에 가장 좋은 AI 도구는?"
+     "land": "claude",
+     "text": "작업 목적에 따라 추천이 달라서, 용도별로 정리했습니다.",
+     "from": 19,
+     "to": 23,
+     "slug": "ai-tools-music-audio-production-ko",
+     "question": "음악이나 오디오 제작에 가장 좋은 AI 도구는?"
     }
    ],
    "common": [
@@ -3061,21 +3061,21 @@
    "said": [
     {
      "id": "ibmunyong",
-     "land": "gemini",
-     "text": "3D 모델링을 태어나서 처음 해보는 초보자나 학생이라면?",
-     "from": 20,
-     "to": 23,
-     "slug": "3d-modeling-software-offers-value-ko",
-     "question": "가성비 좋은 3D 모델링 소프트웨어는?"
+     "land": "chatgpt",
+     "text": "무료로 시작해 볼 수 있어 입문용으로 무난합니다.",
+     "from": 15,
+     "to": 18,
+     "slug": "creative-best-general-4",
+     "question": "태블릿으로 그림 그리기 좋은 드로잉 앱 추천해 줘"
     },
     {
      "id": "jikgwan",
-     "land": "google",
-     "text": "직관적인 드래그 앤 드롭 방식, 수많은 기본 템플릿",
-     "from": 0,
-     "to": 4,
-     "slug": "ui-design-tools-offer-free-plans-ko",
-     "question": "무료로 쓰기 좋은 UI 디자인 도구는?"
+     "land": "gemini",
+     "text": "10분만 만져봐도 사용법을 익힐 만큼 직관적입니다.",
+     "from": 21,
+     "to": 27,
+     "slug": "3d-modeling-software-offers-value-ko",
+     "question": "가성비 좋은 3D 모델링 소프트웨어는?"
     },
     {
      "id": "ganglyeok",
@@ -3210,11 +3210,11 @@
     {
      "id": "jangdanjeom",
      "land": "gemini",
-     "text": "단점: 무료 체험판만 제공하고 유료 플랜만 존재합니다.",
+     "text": "장점: 군더더기 없이 심플하고 거의 모든 웹사이트/앱과 완벽하게 호환됩니다.",
      "from": 0,
      "to": 2,
-     "slug": "password-managers-families-ko",
-     "question": "가족이 함께 쓰기 좋은 비밀번호 관리자는?"
+     "slug": "digital-identities-best-general-3",
+     "question": "2단계 인증용 OTP 앱 추천해 줘"
     },
     {
      "id": "jegong",
@@ -4083,11 +4083,11 @@
     {
      "id": "chegyejeok",
      "land": "naver-brief",
-     "text": "AI 기반으로 교사업무를 체계적으로 정리하고 효율화를 지원합니다.",
-     "from": 14,
-     "to": 19,
-     "slug": "education-lms-best-general",
-     "question": "선생님들이 수업에 많이 쓰는 클래스 관리 앱은?"
+     "text": "시험 준비생, 체계적인 학습 계획 관리가 필요한 사람",
+     "from": 8,
+     "to": 12,
+     "slug": "education-study-best-general-2",
+     "question": "공부 시간 재는 스터디 타이머 앱 뭐가 있어?"
     }
    ],
    "common": [
@@ -4221,12 +4221,12 @@
     },
     {
      "id": "pyeongga",
-     "land": "gemini",
-     "text": "추천 이유: 혼자두는 시간이 길어 불안한 직장인들에게 평이 좋습니다.",
-     "from": 30,
-     "to": 37,
-     "slug": "pets-tech-best-automatic-feeder",
-     "question": "강아지 자동 급식기 중에 평 제일 좋은 거 추천해 줘"
+     "land": "claude",
+     "text": "밀폐형 구조 덕분에 냄새 차단력이 3종 중 최상급이라는 평가가 있습니다.",
+     "from": 31,
+     "to": 39,
+     "slug": "pets-tech-best-automatic-litter-box",
+     "question": "고양이 자동 화장실 추천해 줘"
     }
    ],
    "common": [
@@ -4365,10 +4365,10 @@
     },
     {
      "id": "gaseongbi",
-     "land": "claude",
-     "text": "가격 대비 성능을 원하는 용도에 따라 추천이 달라집니다.",
-     "from": 0,
-     "to": 5,
+     "land": "naver-tab",
+     "text": "기어 단수만으로 가성비를 판단하기는 어려워요.",
+     "from": 9,
+     "to": 12,
      "slug": "value-money-bikes-ko",
      "question": "가성비 좋은 자전거는?"
     }
@@ -4510,11 +4510,11 @@
     {
      "id": "jeokhap",
      "land": "naver-tab",
-     "text": "작은 서버를 간단하게 만들고 싶을 때 적합해요.",
-     "from": 21,
-     "to": 25,
-     "slug": "web-frameworks-libraries-ko",
-     "question": "가장 좋은 웹 프레임워크는?"
+     "text": "여러 아이디어를 무료로 시험해 보고 싶을 때 적합합니다.",
+     "from": 25,
+     "to": 30,
+     "slug": "development-nocode-best-general",
+     "question": "코딩 몰라도 AI로 앱 만들 수 있는 툴 추천해 줘"
     }
    ],
    "common": [
@@ -5061,12 +5061,12 @@
     },
     {
      "id": "anjeon",
-     "land": "google",
-     "text": "상품 판매 목적이 적은 공공·기관 중심으로 먼저 확인하는 게 안전합니다.",
-     "from": 27,
-     "to": 39,
-     "slug": "financial-advisors-best-general-4",
-     "question": "무료 재무상담 받을 수 있는 곳 어디야?"
+     "land": "claude",
+     "text": "여러 은행에서 가심사를 받아 비교해 보는 것이 가장 확실합니다.",
+     "from": 20,
+     "to": 34,
+     "slug": "financial-loans-transactional-general",
+     "question": "신용대출 금리 낮은 은행 어디야?"
     },
     {
      "id": "hwakin-haseyo",
@@ -5196,21 +5196,21 @@
    "said": [
     {
      "id": "guide",
-     "land": "naver-tab",
-     "text": "가이드 명상과 수면 사운드를 골라 들을 수 있어요.",
-     "from": 0,
-     "to": 3,
-     "slug": "health-meditation-best-general",
-     "question": "한국어로 된 명상 앱 추천해 줘"
+     "land": "naver-brief",
+     "text": "10만 개 이상의 무료 콘텐츠, 세계적 석학 가이드",
+     "from": 25,
+     "to": 28,
+     "slug": "meditation-mindfulness-apps-ko",
+     "question": "가장 좋은 명상 앱은?"
     },
     {
      "id": "ibmunyong",
      "land": "gemini",
-     "text": "루틴을 어떻게 짜야 할지 막막한 초보자들에게 아주 유용합니다.",
-     "from": 18,
-     "to": 21,
-     "slug": "health-fitness-best-general-3",
-     "question": "헬스장에서 운동 기록하기 좋은 앱 추천해 줘"
+     "text": "특징: 애니메이션을 활용한 직관적인 가이드로 명상 입문자에게 최적화된 앱입니다.",
+     "from": 28,
+     "to": 31,
+     "slug": "meditation-apps-better-sleep-ko",
+     "question": "숙면에 도움되는 명상 앱은?"
     },
     {
      "id": "sipeul-ttae",

@@ -20,9 +20,10 @@ const quotable = await quotableIn(week);
 const sentences = answers.map((doc) => ({ doc, list: splitSentences(plain(doc.marked)) }));
 const byLand = Object.fromEntries(LIVE.map((land) => [land, sentences.filter(({ doc }) => doc.model === land)]));
 
-/** 이 말이 든 문장 가운데 스물여덟 자 안팎이고, 아직 덜 쓴 질문에서 나온 것 하나를 고른다. */
+/** 이 말이 든 문장 가운데 표제어와 같은 꼴이고, 스물여덟 자 안팎이고, 아직 덜 쓴 질문에서 나온 것 하나를 고른다. */
 const used = new Map();
 function pick(entry, docs) {
+  const stem = /^[가-힣]{2}/.exec(entry.head)?.[0] ?? "";
   let best;
   for (const { doc, list } of docs) {
     const pool = entry.kind === "짜임" || entry.kind === "기호" ? doc.marked.replace(entry.markup ? /$^/ : /\*\*|`/g, "").split("\n").map((l) => l.trim()) : list;
@@ -31,7 +32,7 @@ function pick(entry, docs) {
       const [m] = findAll(entry, s);
       if (!m) continue;
       const from = m.index + (m[0].length - m[0].trimStart().length);
-      const cost = Math.abs(s.length - 28) + (used.get(doc.slug) ?? 0) * 12 + (/[.!?]$/.test(s) ? 0 : 10) + (hash(entry.id + s) % 10);
+      const cost = Math.abs(s.length - 28) + (used.get(doc.slug) ?? 0) * 12 + (/[.!?]$/.test(s) ? 0 : 10) + (m[0].includes(stem) ? 0 : 25) + (hash(entry.id + s) % 10);
       if (!best || cost < best.cost) best = { cost, land: doc.model, text: s, from, to: from + m[0].trim().length, slug: doc.slug, question: doc.question };
     }
   }

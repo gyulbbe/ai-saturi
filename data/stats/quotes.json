@@ -160,19 +160,19 @@
   "isseul-su": [
    {
     "land": "naver-brief",
-    "text": "고신용자라도 은행이나 상품에 따라 1%p 이상 금리 차이가 발생할 수 있습니다.",
-    "from": 33,
-    "to": 43,
-    "slug": "financial-loans-transactional-general",
-    "question": "신용대출 금리 낮은 은행 어디야?"
+    "text": "포괄적인 기능과 신뢰할 수 있는 통계 깊이를 제공하지만, 사용 난이도가 있을 수 있습니다.",
+    "from": 40,
+    "to": 49,
+    "slug": "data-analytics-software-tools-ko",
+    "question": "가장 좋은 데이터 분석 소프트웨어는?"
    },
    {
     "land": "claude",
-    "text": "계획을 세워도 자꾸 틀어질 때 위안이 될 수 있어요.",
-    "from": 21,
-    "to": 28,
-    "slug": "career-best-general-2",
-    "question": "진로 고민할 때 참고할 만한 커리어 이론 뭐 있어?"
+    "text": "다만 지역별로 모임 수 차이가 있을 수 있습니다.",
+    "from": 17,
+    "to": 26,
+    "slug": "social-networks-best-general-2",
+    "question": "동호회나 모임 운영하기 좋은 앱 추천해 줘"
    },
    {
     "land": "gemini",
@@ -290,11 +290,11 @@
   "eongeup": [
    {
     "land": "claude",
-    "text": "세라믹 코팅으로 모발 손상을 줄인다고 소개됩니다.",
-    "from": 21,
-    "to": 26,
-    "slug": "beauty-devices-best-hair-dryer",
-    "question": "바람 세고 모발 손상 적은 헤어 드라이기 추천해 줘"
+    "text": "검색 결과에 나온 제품 중에서는 다음이 언급됐습니다.",
+    "from": 22,
+    "to": 28,
+    "slug": "beauty-nails-best-nail-strengthener",
+    "question": "손톱 잘 부러지고 얇아졌을 때 쓰기 좋은 네일 영양제 추천해 줘"
    },
    {
     "land": "naver-brief",
@@ -324,29 +324,29 @@
    },
    {
     "land": "gemini",
-    "text": "특히 우유에 말아 먹으면 맛있다는 후기가 많습니다.",
-    "from": 19,
-    "to": 27,
-    "slug": "food-snacks-best-general-2",
-    "question": "요즘 인기 많은 신상 과자 추천해 줘"
+    "text": "봉제선이나 내구성 면에서 좋은 평가를 받습니다.",
+    "from": 17,
+    "to": 25,
+    "slug": "fashion-activewear-best-general",
+    "question": "실내 수영장에서 입기 좋은 수영복 브랜드 추천해 줘"
    },
    {
     "land": "google",
-    "text": "심리전과 전개가 빨라서 정주행하기 좋다는 후기가 많아요.",
-    "from": 23,
-    "to": 30,
-    "slug": "tv-drama-best-general-3",
-    "question": "재밌는 일드 추천해 줘"
+    "text": "전문적인 자산 분석 깊이는 상대적으로 덜하다는 평가가 있어요.",
+    "from": 26,
+    "to": 33,
+    "slug": "personal-finance-apps-ko",
+    "question": "가장 좋은 개인 자산관리 앱은?"
    }
   ],
   "manseumnida": [
    {
     "land": "claude",
-    "text": "많은 회차가 쌓여 있고 레전드 게임 회차도 많아요.",
-    "from": 24,
+    "text": "길이 넓고 정비가 잘 되어 있다는 평가도 많습니다.",
+    "from": 23,
     "to": 27,
-    "slug": "tv-variety-best-general-2",
-    "question": "역대 레전드 예능 프로그램 뭐 있어?"
+    "slug": "mountain-trails-beginners-ko",
+    "question": "초보자에게 가장 좋은 등산 코스는?"
    },
    {
     "land": "gemini",
@@ -576,27 +576,27 @@
   "nopseumnida": [
    {
     "land": "gemini",
-    "text": "알바나 허위 리뷰가 적어 신뢰도가 높은 편입니다.",
-    "from": 14,
-    "to": 21,
-    "slug": "health-telemedicine-best-general-3",
-    "question": "병원 리뷰 보고 고르기 좋은 앱 추천해 줘"
+    "text": "예산이 조금 더 여유롭다면 가장 만족도가 높은 모델입니다.",
+    "from": 18,
+    "to": 25,
+    "slug": "budget-laptops-strong-performance-ko",
+    "question": "가성비 좋은 고성능 노트북은?"
    },
    {
     "land": "google",
-    "text": "패션, 뷰티, 라이프스타일, 식품에서 활용도가 높습니다.",
-    "from": 21,
-    "to": 30,
-    "slug": "digital-advertising-platforms-ko",
-    "question": "가장 효과적인 디지털 광고 플랫폼은?"
+    "text": "직원들의 세심한 케어와 테이블 서빙에 대한 만족도가 매우 높습니다.",
+    "from": 24,
+    "to": 36,
+    "slug": "events-best-general-3",
+    "question": "돌잔치 하기 좋은 연회장 추천해 줘"
    },
    {
     "land": "claude",
-    "text": "공식 페이지를 확인한 자료라 신뢰도가 높은 편입니다.",
-    "from": 16,
-    "to": 23,
-    "slug": "music-streaming-apps-offer-value-money-ko",
-    "question": "가성비 좋은 음악 스트리밍 앱은?"
+    "text": "사용 만족도가 높다는 리뷰도 있지만 예산 부담이 큽니다.",
+    "from": 3,
+    "to": 10,
+    "slug": "budget-coffee-machines-ko",
+    "question": "가성비 좋은 커피머신은?"
    }
   ],
   "jarang": [
@@ -628,11 +628,11 @@
   "yumyeong": [
    {
     "land": "gemini",
-    "text": "지역별, 종목별로 유명한 구단들을 정리해 드립니다.",
-    "from": 8,
-    "to": 13,
-    "slug": "gaming-esports-best-general-2",
-    "question": "해외 e스포츠 명문 구단 어디야?"
+    "text": "하객으로 갔을 때 실패가 없는 곳으로 유명합니다.",
+    "from": 18,
+    "to": 26,
+    "slug": "events-wedding-best-delicious-meal",
+    "question": "하객 밥이 맛있기로 소문난 웨딩홀 추천해 줘"
    },
    {
     "land": "claude",
@@ -644,9 +644,9 @@
    },
    {
     "land": "google",
-    "text": "맑고 선명하게 물드는 립 틴트와 가성비 좋은 팔레트로 유명합니다.",
-    "from": 28,
-    "to": 35,
+    "text": "자연스러운 음영을 넣는 쉐딩 제품으로 유명합니다.",
+    "from": 18,
+    "to": 26,
     "slug": "beauty-makeup-best-general",
     "question": "로드샵 메이크업 브랜드 추천해 줘"
    }
@@ -862,19 +862,19 @@
   "sarang": [
    {
     "land": "gemini",
-    "text": "세대를 초월해 사랑받는 영원한 시네마틱 클래식입니다.",
-    "from": 8,
-    "to": 12,
-    "slug": "hollywood-blockbusters-considered-classics-ko",
-    "question": "고전으로 평가받는 할리우드 블록버스터는?"
+    "text": "독특한 서사와 여운으로 많은 사랑을 받고 있습니다.",
+    "from": 13,
+    "to": 27,
+    "slug": "books-best-general",
+    "question": "요즘 베스트셀러 책 뭐 있어?"
    },
    {
     "land": "google",
-    "text": "최근 화제작부터 오래 사랑받는 스테디셀러까지 섞었습니다.",
-    "from": 12,
-    "to": 16,
-    "slug": "books-fiction-best-general",
-    "question": "한국 현대 소설 추천해 줘"
+    "text": "닥스훈트나 웰시코기처럼 다리가 짧은 외형으로 많은 사랑을 받습니다.",
+    "from": 25,
+    "to": 36,
+    "slug": "cats-best-general-2",
+    "question": "요즘 인기 많은 고양이 품종 뭐야?"
    },
    {
     "land": "naver-brief",
@@ -896,11 +896,11 @@
    },
    {
     "land": "chatgpt",
-    "text": "다만 가족 구성에 따라 더 잘 맞는 앱은 달라요.",
-    "from": 15,
-    "to": 19,
-    "slug": "video-streaming-apps-families-kids-ko",
-    "question": "아이 있는 가족에게 가장 좋은 영상 스트리밍 앱은?"
+    "text": "섬세하고 담백한 문장을 좋아한다면 잘 맞을 거예요.",
+    "from": 19,
+    "to": 23,
+    "slug": "books-fiction-best-general",
+    "question": "한국 현대 소설 추천해 줘"
    },
    {
     "land": "google",
@@ -940,19 +940,19 @@
   "jeulgil-su": [
    {
     "land": "gemini",
-    "text": "화면이 나오는 재미를 가장 빠르게 느낄 수 있습니다.",
-    "from": 19,
-    "to": 28,
-    "slug": "development-nocode-best-general",
-    "question": "코딩 몰라도 AI로 앱 만들 수 있는 툴 추천해 줘"
+    "text": "식단 관리나 다이어트 중에도 부담 없이 즐길 수 있는 스낵입니다.",
+    "from": 22,
+    "to": 29,
+    "slug": "food-snacks-best-general-2",
+    "question": "요즘 인기 많은 신상 과자 추천해 줘"
    },
    {
     "land": "naver-tab",
-    "text": "가족의 온기와 기다림의 기쁨을 느낄 수 있어요.",
-    "from": 17,
-    "to": 25,
-    "slug": "books-children-best-general",
-    "question": "3~5세 아이 그림책 추천해 줘"
+    "text": "해양국립공원 방문이나 해양 레포츠도 즐길 수 있습니다.",
+    "from": 20,
+    "to": 29,
+    "slug": "islands-visit-ko",
+    "question": "여행하기 가장 좋은 섬은 어디인가?"
    },
    {
     "land": "naver-brief",
@@ -1126,11 +1126,11 @@
   "jeongnihae-deurim": [
    {
     "land": "gemini",
-    "text": "목적에 맞는 대표적인 명소들을 정리해 드립니다.",
-    "from": 17,
-    "to": 25,
-    "slug": "places-water-sports-ko",
-    "question": "수상 스포츠를 즐기기 가장 좋은 곳은?"
+    "text": "지역별, 종목별로 유명한 구단들을 정리해 드립니다.",
+    "from": 19,
+    "to": 27,
+    "slug": "gaming-esports-best-general-2",
+    "question": "해외 e스포츠 명문 구단 어디야?"
    },
    {
     "land": "google",
@@ -1142,11 +1142,11 @@
    },
    {
     "land": "claude",
-    "text": "그에 맞는 방법을 더 구체적으로 안내해 드리겠습니다.",
-    "from": 18,
-    "to": 28,
-    "slug": "home-appliance-repair-best-computer-laptop-2",
-    "question": "데이터 복구 잘하는 업체 추천해 줘"
+    "text": "대신 찾은 곳과 고르는 기준을 정리해 드릴게요.",
+    "from": 17,
+    "to": 25,
+    "slug": "health-oriental-best-growth",
+    "question": "아이 성장 치료 잘하는 한의원 추천해 줘"
    }
   ],
   "wonhasineun": [
@@ -1168,11 +1168,11 @@
    },
    {
     "land": "naver-tab",
-    "text": "평소에 선호하시는 문학 스타일이나 작가가 있으신가요?",
-    "from": 4,
-    "to": 9,
-    "slug": "books-fiction-best-general-3",
-    "question": "노벨문학상 받은 작가 작품 중에 읽을 만한 거 추천해 줘"
+    "text": "원하시는 효과에 따라 더 적합한 앱을 추천해 드릴 수 있어요.",
+    "from": 0,
+    "to": 4,
+    "slug": "health-meditation-best-general",
+    "question": "한국어로 된 명상 앱 추천해 줘"
    }
   ],
   "doemutgi": [
@@ -1240,11 +1240,11 @@
   "goreuramyeon": [
    {
     "land": "chatgpt",
-    "text": "한 명만 꼽으라면 마이클 잭슨이라고 답하겠습니다.",
-    "from": 5,
-    "to": 9,
-    "slug": "greatest-pop-artists-all-time-ko",
-    "question": "역대 최고의 팝 아티스트는 누구인가?"
+    "text": "하나만 고르라면 카카오 T가 제일 무난해요.",
+    "from": 4,
+    "to": 8,
+    "slug": "travel-rideshare-best-general",
+    "question": "택시 호출 앱 어디가 제일 좋아?"
    },
    {
     "land": "naver-tab",
@@ -1256,11 +1256,11 @@
    },
    {
     "land": "google",
-    "text": "가장 범용적이고 직관적인 할 일 관리 앱을 하나 고른다면",
-    "from": 27,
-    "to": 31,
-    "slug": "productivity-todo-best-general",
-    "question": "할 일 관리하기 좋은 투두리스트 앱 추천해 줘"
+    "text": "역대 최고의 팝 아티스트로 단 한 명을 꼽는다면",
+    "from": 22,
+    "to": 26,
+    "slug": "greatest-pop-artists-all-time-ko",
+    "question": "역대 최고의 팝 아티스트는 누구인가?"
    }
   ],
   "jeongnihamyeon": [
@@ -1274,11 +1274,11 @@
    },
    {
     "land": "gemini",
-    "text": "글로벌 및 국내 주요 조사 결과를 요약하면 다음과 같습니다.",
-    "from": 19,
-    "to": 23,
-    "slug": "trusted-media-organizations-ko",
-    "question": "가장 신뢰받는 미디어 기업은?"
+    "text": "음악 역사상 빼놓을 수 없는 핵심 아티스트들을 세대와 흐름별로 정리하면 다음과 같습니다.",
+    "from": 35,
+    "to": 39,
+    "slug": "influential-latin-music-artists-ko",
+    "question": "가장 영향력 있는 라틴 음악 아티스트는?"
    },
    {
     "land": "chatgpt",
@@ -1476,11 +1476,11 @@
    },
    {
     "land": "gemini",
-    "text": "유료 플랜 이용 시 상업적 이용 권한을 제공합니다.",
-    "from": 6,
-    "to": 10,
-    "slug": "ai-tools-music-audio-production-ko",
-    "question": "음악이나 오디오 제작에 가장 좋은 AI 도구는?"
+    "text": "💡 반려견 선택 시 꼭 참고해야 할 점!",
+    "from": 7,
+    "to": 11,
+    "slug": "dogs-best-general",
+    "question": "털 잘 안 빠지는 강아지 품종 추천해 줘"
    },
    {
     "land": "naver-tab",
@@ -1658,11 +1658,11 @@
    },
    {
     "land": "naver-tab",
-    "text": "손톱 강화뿐 아니라 수분 공급도 내세운 제품이에요.",
-    "from": 5,
-    "to": 10,
-    "slug": "beauty-nails-best-nail-strengthener",
-    "question": "손톱 잘 부러지고 얇아졌을 때 쓰기 좋은 네일 영양제 추천해 줘"
+    "text": "스포츠 구단의 가치는 중계권료뿐만 아니라 팬들의 소비 패턴과 마케팅 방식에 의해서도 결정돼요.",
+    "from": 16,
+    "to": 22,
+    "slug": "sports-clubs-valuable-world-ko",
+    "question": "세계에서 가치가 가장 높은 스포츠 구단은?"
    },
    {
     "land": "chatgpt",
@@ -1772,11 +1772,11 @@
   "apdojeok": [
    {
     "land": "gemini",
-    "text": "특징: 대한민국 요리 유튜버 중 독보적인 원탑 채널입니다.",
+    "text": "핵심 기능: 자연어 입력 기능이 압도적입니다.",
     "from": 18,
-    "to": 22,
-    "slug": "culinary-creators-follow-ko",
-    "question": "팔로우할 만한 최고의 요리 크리에이터는?"
+    "to": 24,
+    "slug": "productivity-todo-best-general",
+    "question": "할 일 관리하기 좋은 투두리스트 앱 추천해 줘"
    },
    {
     "land": "google",
@@ -1788,11 +1788,11 @@
    },
    {
     "land": "naver-brief",
-    "text": "김윤아의 독보적인 보컬과 강렬한 록 사운드를 갖추고 있습니다.",
-    "from": 5,
-    "to": 9,
-    "slug": "music-rock-best-general",
-    "question": "한국 록 밴드 레전드 추천해 줘"
+    "text": "압도적인 전투 작화와 속도감 넘치는 전개가 특징입니다.",
+    "from": 0,
+    "to": 4,
+    "slug": "tv-anime-best-general",
+    "question": "몰아서 보기 좋은 애니 추천해 줘"
    }
   ],
   "wanbyeok": [
@@ -1840,11 +1840,11 @@
    },
    {
     "land": "google",
-    "text": "조건에 딱 맞는 최적의 플랜과 대안을 추려드리겠습니다.",
-    "from": 9,
-    "to": 12,
-    "slug": "lms-platforms-offer-value-money-ko",
-    "question": "가성비 좋은 학습 관리 시스템(LMS)은?"
+    "text": "독자들이 직접 뽑은 '최고의 명작' 랭킹 상위권 작품들입니다.",
+    "from": 12,
+    "to": 15,
+    "slug": "webnovels-best-general",
+    "question": "웹소설 명작 순위 알려줘"
    }
   ],
   "maeu": [
@@ -2188,11 +2188,11 @@
    },
    {
     "land": "google",
-    "text": "흑백과 컬러를 오가는 연출과 현실적인 연애담이 깊은 여운을 남깁니다.",
-    "from": 26,
-    "to": 31,
-    "slug": "film-chinese-best-general-2",
-    "question": "중화권 청춘 로맨스 영화 추천해 줘"
+    "text": "실무에서 어떻게 코드를 짜는지 깊이 있게 배울 수 있습니다.",
+    "from": 17,
+    "to": 22,
+    "slug": "educators-best-general-4",
+    "question": "코딩 독학할 때 강의 듣기 좋은 강사 추천해 줘"
    },
    {
     "land": "naver-brief",
@@ -2258,27 +2258,27 @@
   "seryeon": [
    {
     "land": "gemini",
-    "text": "고급스러운 분위기라 데이트나 기념일에 특히 좋습니다.",
-    "from": 0,
-    "to": 5,
-    "slug": "western-dining-pasta",
-    "question": "파스타 맛집 추천해 줘"
+    "text": "윈도우 기본 앱처럼 깔끔하고 세련된 디자인을 자랑합니다.",
+    "from": 16,
+    "to": 19,
+    "slug": "lifestyle-pc-utilities-best-general-4",
+    "question": "사진 빨리 넘겨 보기 좋은 이미지 뷰어 추천해 줘"
    },
    {
     "land": "google",
-    "text": "스윙 기능 등 트렌디한 디자인이 강점입니다.",
-    "from": 8,
-    "to": 12,
+    "text": "인테리어 포인트가 되는 세련된 디자인을 찾을 때 좋은 선택지입니다.",
+    "from": 13,
+    "to": 16,
     "slug": "home-furniture-best-sofa",
     "question": "패브릭 소파 좋은 브랜드 추천해 줘"
    },
    {
     "land": "naver-brief",
-    "text": "빈티지한 사운드와 감성적인 멜로디가 특징입니다.",
-    "from": 10,
-    "to": 14,
-    "slug": "music-rock-best-general-2",
-    "question": "요즘 뜨는 국내 밴드 추천해 줘"
+    "text": "세련된 도시 분위기, 높은 인프라, 영어권 생활",
+    "from": 0,
+    "to": 3,
+    "slug": "cities-best-general-2",
+    "question": "해외 한 달 살기 좋은 도시 어디야?"
    }
   ],
   "hamnijeok": [
@@ -2318,37 +2318,37 @@
    },
    {
     "land": "naver-brief",
-    "text": "체격이 크고 힘이 강하며 안정적인 성격을 가집니다.",
+    "text": "AI 기반으로 교사업무를 체계적으로 정리하고 효율화를 지원합니다.",
     "from": 14,
-    "to": 18,
-    "slug": "horse-breeds-competition-ko",
-    "question": "경기용으로 가장 좋은 말 품종은?"
+    "to": 19,
+    "slug": "education-lms-best-general",
+    "question": "선생님들이 수업에 많이 쓰는 클래스 관리 앱은?"
    },
    {
     "land": "google",
-    "text": "추천 대상: 가성비 좋고 안정적인 흡입력을 원하는 분.",
-    "from": 14,
-    "to": 18,
-    "slug": "breast-pumps-working-mothers-ko",
-    "question": "워킹맘에게 좋은 유축기는?"
+    "text": "추천 이유: 약제 안전성과 체계적인 매뉴얼이 강점입니다.",
+    "from": 15,
+    "to": 19,
+    "slug": "pest-control-services-offer-value-plans-ko",
+    "question": "가성비 좋은 방역업체는 어디인가요?"
    }
   ],
   "pokneopge": [
    {
     "land": "chatgpt",
-    "text": "노캔뿐 아니라 음질·통화도 두루 챙기고 싶을 때요.",
-    "from": 15,
-    "to": 17,
-    "slug": "electronics-audio-best-general-3",
-    "question": "노이즈캔슬링 잘 되는 무선 이어폰 뭐야?"
+    "text": "다양한 웹사이트에서 폭넓게 찾기에 무난합니다.",
+    "from": 11,
+    "to": 14,
+    "slug": "search-engines-ko",
+    "question": "가장 좋은 검색 엔진은?"
    },
    {
     "land": "google",
-    "text": "지도·지역 정보, 영문 및 다국어 검색에서도 폭넓게 쓰입니다.",
-    "from": 25,
-    "to": 28,
-    "slug": "search-engines-ko",
-    "question": "가장 좋은 검색 엔진은?"
+    "text": "대용량 트래픽 처리와 배포 인프라까지 폭넓게 다루고 싶은 분께 적합합니다.",
+    "from": 21,
+    "to": 24,
+    "slug": "education-coding-best-backend",
+    "question": "백엔드 개발자 부트캠프 추천해 줘"
    },
    {
     "land": "gemini",
@@ -2422,11 +2422,11 @@
    },
    {
     "land": "claude",
-    "text": "무료 플랜이 상대적으로 넉넉하다는 평가가 많습니다.",
+    "text": "굵은 수염도 비교적 빠르게 잘린다는 평가가 많습니다.",
     "from": 7,
-    "to": 12,
-    "slug": "data-webanalytics-best-general-2",
-    "question": "앱 마케팅 성과 측정하는 MMP 툴 뭐가 있어?"
+    "to": 10,
+    "slug": "beauty-grooming-transactional-electric-shaver",
+    "question": "10만원 이하 입문용 전기면도기 추천해 줘"
    },
    {
     "land": "google",
@@ -2534,11 +2534,11 @@
    },
    {
     "land": "google",
-    "text": "은은한 회청색 단모와 에메랄드빛 눈동자가 매력적인 품종입니다.",
-    "from": 23,
-    "to": 27,
-    "slug": "cats-best-general-2",
-    "question": "요즘 인기 많은 고양이 품종 뭐야?"
+    "text": "정체를 숨기려는 주인공들의 유쾌한 소동과 엇갈림 속 설렘이 매력적입니다.",
+    "from": 33,
+    "to": 39,
+    "slug": "tv-kdramas-best-general-2",
+    "question": "설레는 로코 드라마 추천해 줘"
    }
   ],
   "goryeo": [
@@ -2718,27 +2718,27 @@
   "goryeo-sahang": [
    {
     "land": "naver-brief",
-    "text": "장시간 서서 일하는 분들을 위한 신발 선택 기준",
-    "from": 21,
-    "to": 26,
-    "slug": "shoes-comfortable-standing-all-day-ko",
-    "question": "하루 종일 서 있어도 편한 신발은?"
+    "text": "믿을 만한 설비/배관 업체 선택 시 고려사항",
+    "from": 20,
+    "to": 24,
+    "slug": "home-plumbing-best-general",
+    "question": "배관 설비 업체 어디가 믿을 만해?"
    },
    {
     "land": "gemini",
-    "text": "추천 이유: 혼자 하면 쉽게 늘어지는 사람에게 좋습니다.",
+    "text": "고려사항: 사용량 기반 과금 구조라 트래픽이 많을 경우 비용이 급증할 수 있음.",
     "from": 0,
-    "to": 5,
-    "slug": "education-study-best-general-2",
-    "question": "공부 시간 재는 스터디 타이머 앱 뭐가 있어?"
+    "to": 4,
+    "slug": "development-monitoring-best-general",
+    "question": "APM 솔루션 추천해 줘"
    },
    {
     "land": "google",
-    "text": "추천 대상: 신생아부터 돌 전 아기 (국민 육아템).",
+    "text": "고려 사항: 일반 스탠드 모델 대비 가격대가 소폭 높게 형성됨",
     "from": 0,
     "to": 5,
-    "slug": "baby-toys-best-sensory-toys-2",
-    "question": "아기 사운드북 인기 있는 거 추천해 줘"
+    "slug": "electronics-tvs-best-general-3",
+    "question": "가성비 좋은 사무용 모니터 추천해 줘"
    }
   ],
   "gaseongbi": [
@@ -2752,11 +2752,11 @@
    },
    {
     "land": "google",
-    "text": "넓은 좌석 간격 등 가성비 측면에서 선호도가 높습니다.",
-    "from": 11,
-    "to": 14,
-    "slug": "travel-best-general-2",
-    "question": "고객만족도 높은 항공사나 여행사 어디야?"
+    "text": "추천 대상: 가성비 좋고 안정적인 흡입력을 원하는 분.",
+    "from": 7,
+    "to": 10,
+    "slug": "breast-pumps-working-mothers-ko",
+    "question": "워킹맘에게 좋은 유축기는?"
    },
    {
     "land": "claude",
@@ -2822,27 +2822,27 @@
   "jangdanjeom": [
    {
     "land": "gemini",
-    "text": "단점: 캡슐 가격이 원두에 비해 상대적으로 비쌈.",
+    "text": "장점: 소프트웨어 라이선스 비용이 0원입니다.",
     "from": 0,
     "to": 2,
-    "slug": "budget-coffee-machines-ko",
-    "question": "가성비 좋은 커피머신은?"
+    "slug": "lms-platforms-offer-value-money-ko",
+    "question": "가성비 좋은 학습 관리 시스템(LMS)은?"
    },
    {
     "land": "google",
-    "text": "단점: 가격이 매우 높고 설치 공간을 꽤 차지합니다.",
+    "text": "장점: 5가지 미니 게임 규칙이 들어있고, 틴케이스라 휴대하기 좋습니다.",
     "from": 0,
     "to": 2,
-    "slug": "pets-tech-best-automatic-litter-box",
-    "question": "고양이 자동 화장실 추천해 줘"
+    "slug": "baby-boardgames-best-general",
+    "question": "초등학생이랑 하기 좋은 보드게임 추천해 줘"
    },
    {
     "land": "naver-brief",
-    "text": "한국어 특화 번역 품질 우수, 한·일·중 번역 강점",
-    "from": 26,
-    "to": 28,
-    "slug": "lifestyle-best-general-2",
-    "question": "번역기 앱 뭐가 제일 정확해?"
+    "text": "펜촉이 미끄러지듯 부드럽게 써지는 것이 장점",
+    "from": 22,
+    "to": 24,
+    "slug": "office-notebooks-best-general-2",
+    "question": "만년필 써도 안 번지는 노트 추천해 줘"
    }
   ],
   "manjokdo": [
@@ -2926,11 +2926,11 @@
   "hubo": [
    {
     "land": "chatgpt",
-    "text": "한국에서 간다고 보면 이 네 곳이 무난한 후보예요.",
-    "from": 23,
-    "to": 27,
-    "slug": "cities-best-general-2",
-    "question": "해외 한 달 살기 좋은 도시 어디야?"
+    "text": "개발 분야와 예산을 알려주시면 후보를 더 좁혀드릴게요.",
+    "from": 17,
+    "to": 20,
+    "slug": "laptops-software-development-ko",
+    "question": "소프트웨어 개발에 가장 좋은 노트북은?"
    },
    {
     "land": "google",
@@ -3072,11 +3072,11 @@
    },
    {
     "land": "claude",
-    "text": "다만 체감 시점은 제품마다 다릅니다.",
-    "from": 3,
-    "to": 5,
-    "slug": "beauty-serum-best-general",
-    "question": "잡티에 효과 좋은 비타민C 세럼 추천해 줘"
+    "text": "아치 지지 깔창을 추가하면 체감이 달라질 수 있습니다.",
+    "from": 15,
+    "to": 17,
+    "slug": "shoes-comfortable-standing-all-day-ko",
+    "question": "하루 종일 서 있어도 편한 신발은?"
    }
   ],
   "gamseong": [
@@ -3090,11 +3090,11 @@
    },
    {
     "land": "google",
-    "text": "아이패드 유저 & 감성 일러스트.",
-    "from": 10,
-    "to": 12,
-    "slug": "creative-best-general-4",
-    "question": "태블릿으로 그림 그리기 좋은 드로잉 앱 추천해 줘"
+    "text": "가볍고 기분 좋게 보기 좋은 하이틴 감성의 작품들입니다.",
+    "from": 20,
+    "to": 23,
+    "slug": "film-chinese-best-general-2",
+    "question": "중화권 청춘 로맨스 영화 추천해 줘"
    },
    {
     "land": "claude",
@@ -3134,11 +3134,11 @@
   "ibmunyong": [
    {
     "land": "gemini",
-    "text": "생명력이 강해 초보자도 무난하게 키울 수 있습니다.",
-    "from": 8,
-    "to": 11,
-    "slug": "plants-best-general-2",
-    "question": "개업 선물로 좋은 식물 추천해 줘"
+    "text": "입문용으로 좋은 대표 곡들도 함께 정리해 드립니다.",
+    "from": 0,
+    "to": 3,
+    "slug": "music-rock-best-general",
+    "question": "한국 록 밴드 레전드 추천해 줘"
    },
    {
     "land": "claude",
@@ -3186,11 +3186,11 @@
   "byeol": [
    {
     "land": "gemini",
-    "text": "가장 추천되는 언어들을 목적별로 정리해 드릴게요.",
-    "from": 13,
-    "to": 17,
-    "slug": "learning-choose-general",
-    "question": "코딩 처음 배울 때 어떤 언어가 좋아?"
+    "text": "상황별로 가장 추천하는 업체들을 정리해 드립니다.",
+    "from": 0,
+    "to": 4,
+    "slug": "logistics-courier-best-general",
+    "question": "해외로 택배 보낼 때 좋은 국제특송 업체 추천해 줘"
    },
    {
     "land": "google",
@@ -3212,19 +3212,19 @@
   "guide": [
    {
     "land": "google",
-    "text": "알려주시면 비교 기준과 체크리스트를 정리해 드릴게요.",
-    "from": 13,
-    "to": 18,
-    "slug": "pet-grooming-franchises-best",
-    "question": "가장 좋은 반려동물 미용 프랜차이즈는?"
+    "text": "전문 벡터·인쇄용 (간판, 명함, 가이드라인)",
+    "from": 19,
+    "to": 22,
+    "slug": "creative-graphics-best-general-2",
+    "question": "로고 만들 때 쓰기 좋은 프로그램은?"
    },
    {
     "land": "gemini",
-    "text": "3. 선택 가이드: 어떤 곳을 골라야 할까?",
+    "text": "💡 요약 가이드: 무엇을 선택해야 할까요?",
     "from": 6,
     "to": 9,
-    "slug": "education-coding-best-backend",
-    "question": "백엔드 개발자 부트캠프 추천해 줘"
+    "slug": "ui-ux-design-tools-ko",
+    "question": "가장 좋은 UI/UX 디자인 도구는?"
    },
    {
     "land": "claude",
@@ -3316,19 +3316,19 @@
   "wiju": [
    {
     "land": "google",
-    "text": "10분 내외의 짧은 강의, 기초 패턴 위주의 쉬운 설명",
-    "from": 21,
-    "to": 24,
-    "slug": "education-online-best-general-3",
-    "question": "토익이나 영어 회화 인강 어디가 좋아?"
+    "text": "국내 후기에서 자주 거론되는 제품 위주로 정리해 드릴게요.",
+    "from": 19,
+    "to": 22,
+    "slug": "beauty-serum-best-general",
+    "question": "잡티에 효과 좋은 비타민C 세럼 추천해 줘"
    },
    {
     "land": "claude",
-    "text": "다만 규칙이 조금 길어서 고학년 위주로 추천돼요.",
-    "from": 18,
-    "to": 21,
-    "slug": "baby-boardgames-best-general",
-    "question": "초등학생이랑 하기 좋은 보드게임 추천해 줘"
+    "text": "지금부터 연말까지 남은 공연 위주로 정리해 드릴게요.",
+    "from": 16,
+    "to": 19,
+    "slug": "entertainment-best-general-8",
+    "question": "올해 내한 공연 중에 볼 만한 거 뭐 있어?"
    },
    {
     "land": "gemini",
@@ -3368,19 +3368,19 @@
   "label": [
    {
     "land": "claude",
-    "text": "- 신&김: 상반기 서울경제 집계에서 3위였습니다.",
+    "text": "- 너의 이름은: 신카이 마코토 감독의 대표작으로, 영상미와 감정 표현이 뛰어납니다.",
     "from": 0,
-    "to": 6,
-    "slug": "legal-corporate-best-mergers-acquisitions",
-    "question": "기업 M&A 자문 잘하는 로펌 추천해 줘"
+    "to": 9,
+    "slug": "film-animated-best-general-2",
+    "question": "일본 극장판 애니메이션 추천해 줘"
    },
    {
     "land": "google",
-    "text": "- 단점: 프로그래밍(코딩) 기초 지식이 필요합니다.",
+    "text": "- 단점: 가격이 매우 높고 설치 공간을 꽤 차지합니다.",
     "from": 0,
     "to": 5,
-    "slug": "data-analytics-software-tools-ko",
-    "question": "가장 좋은 데이터 분석 소프트웨어는?"
+    "slug": "pets-tech-best-automatic-litter-box",
+    "question": "고양이 자동 화장실 추천해 줘"
    },
    {
     "land": "chatgpt",
@@ -3524,19 +3524,19 @@
    },
    {
     "land": "claude",
-    "text": "- **원티드**: IT와 스타트업 공고가 많습니다.",
+    "text": "- **화우**: 9위에서 4위로 수직 상승했습니다.",
     "from": 2,
-    "to": 9,
-    "slug": "hr-jobs-best-general",
-    "question": "신입 취업 준비할 때 많이 보는 채용 사이트 어디야?"
+    "to": 8,
+    "slug": "legal-corporate-best-mergers-acquisitions",
+    "question": "기업 M&A 자문 잘하는 로펌 추천해 줘"
    },
    {
     "land": "gemini",
-    "text": "* **단점:** 일반 중형 택시보다 요금이 비쌈.",
+    "text": "* **특징:** 시판 김치 부동의 1위 브랜드입니다.",
     "from": 2,
     "to": 9,
-    "slug": "travel-rideshare-best-general",
-    "question": "택시 호출 앱 어디가 제일 좋아?"
+    "slug": "food-kimchi-transactional-general",
+    "question": "시판 김치 중에 가성비 좋은 거 뭐 있어?"
    }
   ],
   "saept": [
