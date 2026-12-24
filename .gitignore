@@ -17,6 +17,7 @@ node_modules/
 /dist/
 /tmp/
 /.cache/
+/shots/
 *.log
 
 # 개인 설정

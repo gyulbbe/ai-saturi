@@ -32,7 +32,17 @@ jobs:
       - name: 누리집과 공유 그림을 만들고 빠진 것이 없는지 훑기
         run: npm run site
       - name: 만든 누리집을 Chrome으로 눌러 보기 (한 번 걸리면 다시 해 본다)
+        env:
+          SHOTS: shots
         run: npm run test:screen || npm run test:screen
+      - name: 그때 찍은 화면 남기기
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: 화면
+          path: shots
+          retention-days: 30
+          if-no-files-found: ignore
       - name: 배포할 파일에 API 키가 섞였는지 검사
         run: npm run secrets
       - uses: actions/upload-pages-artifact@v5

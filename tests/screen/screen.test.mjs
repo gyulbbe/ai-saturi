@@ -2,9 +2,10 @@
 //
 //   npm run test:screen          쪽 갈래마다 몇 쪽씩 골라 본다 (배포할 때마다)
 //   ALL=1 npm run test:screen    305쪽을 다 본다
+//   SHOTS=화면 npm run test:screen   눌러 본 화면을 그림으로 남긴다
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright-core";
@@ -194,4 +195,18 @@ test("어느 폭에서도 가로로 넘치거나 오류가 나는 쪽이 없다"
     await page.close();
   }));
   assert.deepEqual(wrong, []);
+});
+
+test("화면을 그림으로 남긴다", { skip: !process.env.SHOTS }, async (t) => {
+  mkdirSync(process.env.SHOTS, { recursive: true });
+  for (const [name, size] of [["phone", PHONE], ["desk", DESK]]) {
+    for (const path of ["", "news/", "map/", "word/", "word/daman/", "innocent/", "quiz/", "prompt/", "method/"]) {
+      const page = await visit(t, path, size, { reducedMotion: "reduce" });
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: join(process.env.SHOTS, `${name}-${path.replaceAll("/", "-") || "home-"}all.png`), fullPage: true });
+      if (path) continue;
+      if (size === PHONE) await press(page, "start");
+      await page.screenshot({ path: join(process.env.SHOTS, `${name}-home-card.png`) });
+    }
+  }
 });

@@ -27,7 +27,7 @@ const strongest = [...rows].sort((a, b) => b.share - a.share)[0];
 
     <form class="border-ink mt-8 flex max-w-[30rem] items-end border-b-2" role="search" data-find>
       <label for="q" class="sr-only">사전에서 찾기</label>
-      <input id="q" type="search" autocomplete="off" placeholder="사전에서 찾기. 이를테면 ‘꼽힙니다’" class="placeholder:text-pencil min-h-12 flex-1 bg-transparent text-lg outline-none" />
+      <input id="q" type="search" autocomplete="off" placeholder="사전에서 찾기. 이를테면 ‘꼽힙니다’" class="placeholder:text-pencil min-h-12 min-w-0 flex-1 bg-transparent text-lg outline-none" />
     </form>
     <p data-none hidden class="mt-6">사전에 없는 말이다. 사람도 흔히 쓰거나, AI가 생각보다 덜 쓰는 말일 수 있다. <a class="hover:text-pen underline underline-offset-4" href={to("/innocent/")}>억울한 말</a>도 찾아본다.</p>
 
