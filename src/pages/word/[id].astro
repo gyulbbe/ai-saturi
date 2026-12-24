@@ -21,15 +21,14 @@ const repairs = list.map((q) => ({ ...q, after: mended(q.text, w.id) })).filter(
 const pair = w.pair ? wordOf(w.pair) : null;
 const thick = fields.map((f) => ({ ...f, hit: f.special.find((s) => s.id === w.id) })).filter((f) => f.hit).sort((a, b) => b.hit!.lift - a.hit!.lift).slice(0, 5);
 const head = w.head.replace(/\*\*/g, "");
-/** 따옴표 뒤에 붙일 조사. ‘다만’은, ‘특징’은, ‘할 때’는 */
-const topic = j(head, "는").slice(head.length);
 const said = `${top.name}의 답 100편 가운데 ${per(e.share[top.id])}편`;
 ---
 
 <Page
   path={`/word/${w.id}/`}
   og={`word-${w.id}`}
-  title={`‘${head}’${topic} 누구 말투인가: AI 사투리 사전`}
+  data={{ "@type": "DefinedTerm", name: head, description: w.mean, inDefinedTermSet: new URL(to("/word/"), Astro.site).href }}
+  title={`${j(`‘${head}’`, "는")} 누구 말투인가: AI 사투리 사전`}
   description={`${w.mean} ${said}${saram === null ? "" : `, 사람 글 100편 가운데 ${per(saram)}편`}에 나온다. 고칠 말과 실제로 쓰인 문장을 함께 실었다.`}
 >
   <article class="mx-auto max-w-[76rem] px-5 md:px-8">

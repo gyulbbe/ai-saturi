@@ -1,18 +1,37 @@
 ---
-import validate from "../../data/stats/validate.json";
 import SeaChart from "../components/SeaChart.astro";
 import Source from "../components/Source.astro";
 import Page from "../layouts/Page.astro";
 import { ledger, pageOf } from "../lib/ledger";
 import { SAMPLES } from "../lib/samples";
-import { card, evidence, paint, rareness, read, STEPS, tally, whereabouts } from "../lib/sheet";
-import { day, GENRANK, headline, human, humanShare, landOf, lands, latest, monthDay, moves, num, panelSize, per, questionUrl, quiz, to, wordOf } from "../lib/site";
+import { card, evidence, paint, rareness, read, spared, STEPS, tally, whereabouts } from "../lib/sheet";
+import { day, drawn, GENRANK, human, humanShare, j, landOf, lands, latest, moves, mute, num, per, questionUrl, quiz, quotes, to, trials, wordOf } from "../lib/site";
 
 const sample = SAMPLES[0];
 const r = read(sample.text);
 const active = r.marks.findIndex((m) => m.red);
 const answer = sample.answers.find((a) => r.marks[active].text.includes(a.ask));
 const examples = SAMPLES.map(pageOf);
+
+/** 이번 주에 잰 것 가운데 소문과 다르거나 유난한 것. 새 주가 오면 그 주의 말로 바뀐다. */
+const wronged = trials.find((t) => t.id === "ttohan" && t.side === "free") ?? trials.find((t) => t.side === "free")!;
+const [turn] = moves.turns;
+const weeksApart = turn ? Math.round((Date.parse(turn.to) - Date.parse(turn.from)) / 6048e5) : 0;
+/** 한 AI 가 달고 사는데 사람은 안 쓰는 말 */
+const tic = drawn
+  .filter((w) => !["짜임", "기호"].includes(w.kind))
+  .flatMap((w) => lands.map((l) => ({ w, l, share: latest.entries[w.id].share[l.id], saram: humanShare(w.id) ?? 0 })))
+  .filter((t) => t.share >= 10)
+  .map((t) => ({ ...t, score: t.share * Math.log2(t.share / Math.max(t.saram, 0.01)) }))
+  .sort((a, b) => b.score - a.score)[0];
+/** 사람은 흔히 쓰는데 여섯 AI 가 안 쓰는 말 */
+const hush = mute.find((w) => /^[가-힣]+$/.test(w.head) && w.share < 1);
+const found = [
+  { page: "억울한 말", href: "/innocent/", line: `${j(`‘${wronged.head}’`, "는")} AI 말투가 아니다`, note: `사람이 ${per(wronged.ratio)}배 더 쓴다` },
+  turn && { page: "말투 소식", href: `/news/#${turn.land}-${turn.to}`, line: `${j(landOf(turn.land).name, "가")} ${weeksApart}주 만에 말투를 바꿨다`, note: `이름은 그대로, 말투는 ${turn.ri}리` },
+  { page: "사전", href: `/word/${tic.w.id}/`, line: `${j(tic.l.name, "는")} ${j(`‘${tic.w.head}’`, "를")} 달고 산다`, note: `답 100편에 ${per(tic.share)}편` },
+  hush && { page: "사람 말", href: `/saram/#${hush.id}`, line: `여섯 AI는 ${j(`‘${hush.head}’`, "를")} 안 쓴다`, note: `답 100편에 ${per(hush.share)}편, 사람은 ${per(hush.human)}편` },
+].filter((f) => f);
 
 /** 같은 자리에서 AI 와 사람이 고르는 말. 숫자는 답 100편, 사람 글 100편 가운데 몇 편. */
 const share = (id: string, land?: string) => (land ? latest.entries[id].share[land as "claude"] : humanShare(id)!);
@@ -36,6 +55,7 @@ const habits: [string, string[]][] = [
 
 <Page
   path="/"
+  data={{ "@type": "WebApplication", name: "AI 사투리", applicationCategory: "UtilitiesApplication", operatingSystem: "Web", isAccessibleForFree: true, isBasedOn: GENRANK }}
   title="AI 사투리: AI 말투에 빨간 줄을 긋는 교정지"
   description={`AI로 다듬은 글을 붙이면 AI 말투만 골라 빨간 줄을 긋고, 그 자리에서 내 말로 고친다. GenRank.com이 모은 여섯 AI의 답 ${num(latest.answers)}편과 사람 글 ${num(human.pieces)}토막을 견주어 만든 말투 사전.`}
 >
@@ -62,12 +82,14 @@ const habits: [string, string[]][] = [
           </div>
         </div>
 
-        <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div data-row class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
           <p data-tally class="mr-auto" set:html={tally(r)} />
           <button type="button" data-do="undo" data-undo disabled class="hover:text-pen min-h-11 underline underline-offset-4 disabled:opacity-35">되돌리기</button>
           <button type="button" data-do="bulk" data-bulk class="border-ink hover:bg-blot min-h-11 border px-4 transition-colors">바로 고칠 {r.ready}곳 한꺼번에 고치기</button>
-          <button type="button" data-do="copy" data-copy class="border-ink hover:bg-blot min-h-11 border px-4 transition-colors disabled:pointer-events-none disabled:opacity-35">고친 글 복사</button>
+          <button type="button" data-do="copy" data-copy disabled class="border-ink hover:bg-blot min-h-11 border px-4 transition-colors disabled:pointer-events-none disabled:opacity-35">고친 글 복사</button>
         </div>
+        <p data-spared class="text-pencil mt-1 text-[0.95rem] empty:hidden" set:html={spared(r)} />
+        <p data-trail class="mt-1 text-[0.95rem] empty:hidden"></p>
         <p data-say role="status" class="text-pen min-h-7"><noscript>자바스크립트를 켜야 글을 고칠 수 있다. 사전과 말투 지도는 켜지 않아도 읽을 수 있다.</noscript></p>
         <div><section data-why class="border-ink @container mt-5 border-t pt-4" set:html={evidence(r, active)} /></div>
       </section>
@@ -79,14 +101,19 @@ const habits: [string, string[]][] = [
           <figcaption class="mt-3 text-[0.95rem] leading-6">
             <p data-where set:html={whereabouts(r)} />
             <p data-rare class="text-pencil mt-1">{rareness(r)}</p>
-            <p class="text-pencil mt-1 text-sm"><a href={to("/map/")} class="hover:text-pen underline underline-offset-4">말투 거리</a>를 ‘리’로 적었다. 사람 글 한 편은 {Math.round(validate.reach.saram[1] / 10) * 10}리쯤이다.</p>
+            <p class="mt-1 flex flex-wrap gap-x-5 text-sm">
+              <a href={to("/map/")} class="hover:text-pen py-1 underline underline-offset-4">말투 거리를 재는 법</a>
+              <button type="button" data-do="picture" data-map-picture class="hover:text-pen py-1 underline underline-offset-4">이 지도를 그림으로 저장</button>
+            </p>
           </figcaption>
         </figure>
         <aside
           data-card
           data-open="false"
+          data-far="false"
+          data-done="false"
           aria-label="낱말 카드"
-          class="border-ink bg-paper max-desk:fixed max-desk:inset-x-0 max-desk:bottom-0 max-desk:z-40 max-desk:max-h-[60dvh] max-desk:overflow-y-auto max-desk:overscroll-contain max-desk:px-5 max-desk:pb-6 max-desk:translate-y-full max-desk:transition-transform max-desk:duration-300 max-desk:data-[open=true]:translate-y-0 desk:sticky desk:top-4 desk:mt-6 border-t-2 pt-4"
+          class="group/card border-ink bg-paper max-desk:fixed max-desk:inset-x-0 max-desk:bottom-0 max-desk:z-40 max-desk:max-h-[60dvh] max-desk:px-5 max-desk:pb-6 max-desk:translate-y-full max-desk:transition-transform max-desk:duration-300 max-desk:data-[open=true]:translate-y-0 desk:sticky desk:top-4 desk:mt-6 desk:max-h-[calc(100dvh-2rem)] overflow-x-hidden overflow-y-auto overscroll-contain border-t-2 pt-4 [&_:focus-visible]:-outline-offset-2"
         >
           <div class="desk:hidden bg-paper border-hair sticky -top-4 z-10 -mx-5 -mt-4 mb-4 flex items-center gap-x-3 border-b py-1 pr-2 pl-5 text-sm">
             <span class="relative h-7 flex-1" aria-hidden="true">
@@ -94,9 +121,9 @@ const habits: [string, string[]][] = [
               <svg data-voyage viewBox="-22 -32 44 52" class="absolute bottom-0.5 left-0 h-7 w-6 transition-[left] duration-1000 ease-[cubic-bezier(.3,.7,.2,1)]" fill="var(--color-paper)" stroke="var(--color-pen)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M-19 5C-8 8 8 8 20 4L12 17H-11Z" /><path d="M0 5V-29" fill="none" /><path d="M3-27C12-20 17-11 18-1H3Z" /><path d="M-3-20C-9-14-13-7-14-1H-3Z" /></svg>
             </span>
             <span data-left class="whitespace-nowrap tabular-nums">뭍까지 {r.ri}리</span>
-            <span class="flex"><Fragment set:html={STEPS} /><button type="button" data-do="close" aria-label="낱말 카드 닫기" class="hover:text-pen grid size-10 place-items-center text-lg">✕</button></span>
+            <span class="flex"><span class="flex group-data-[done=true]/card:hidden" set:html={STEPS} /><button type="button" data-do="close" aria-label="낱말 카드 닫기" class="hover:text-pen grid size-10 place-items-center text-lg">✕</button></span>
           </div>
-          <p data-heard class="text-pen desk:hidden mb-3 text-[0.95rem] empty:hidden"></p>
+          <p data-heard class="text-pen desk:group-data-[far=false]/card:hidden mb-3 text-[0.95rem] empty:hidden"></p>
           <div data-body set:html={card(r, active, answer)} />
         </aside>
       </div>
@@ -111,9 +138,25 @@ const habits: [string, string[]][] = [
     <button type="button" data-do="start" data-bar-start class="bg-pen text-paper min-h-11 px-4.5 font-semibold whitespace-nowrap">하나씩</button>
   </div>
 
+  <section class="mx-auto mt-20 max-w-[76rem] px-5 md:mt-24 md:px-8">
+    <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">이번 주에 잰 것</h2>
+    <ul class="border-ink mt-6 border-t-2 md:mt-8">
+      {found.map((f) => (
+        <li class="border-hair border-b">
+          <a href={to(f.href)} class="hover:text-pen grid items-baseline gap-x-6 py-4 md:grid-cols-[7rem_1fr_auto] md:py-5">
+            <span class="text-pencil text-[0.95rem] max-md:text-sm">{f.page}</span>
+            <span class="font-serif text-xl font-black md:text-2xl">{f.line}</span>
+            <span class="text-pen font-semibold tabular-nums">{f.note}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <Source class="mt-3" what={`여섯 AI의 답 ${num(latest.answers)}편과 사람 글 ${num(human.pieces)}토막을 견주었다.`} from={quotes[tic.w.id]?.find((q) => q.land === tic.l.id)} />
+  </section>
+
   <section id="ledger" class="mx-auto mt-24 max-w-[76rem] scroll-mt-6 px-5 md:px-8">
     <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">자꾸 묻어 오는 말은 장부에 남는다</h2>
-    <p class="mt-3 max-w-[40rem]">내 글을 붙일 때마다 날짜와 길이, 그어진 말을 이 기기에 적어 둔다. 글은 적지 않는다. 몇 편이 쌓이면 AI에게 미리 빼 달라고 할 말이 보인다.</p>
+    <p class="mt-3 max-w-[40rem]">내 글을 붙일 때마다 붙인 때와 길이, 그어진 말을 이 기기에 적어 둔다. 글은 적지 않는다. 몇 편이 쌓이면 AI에게 미리 빼 달라고 할 말이 보인다.</p>
     <div data-ledger set:html={ledger(examples, false)} />
   </section>
 
@@ -138,33 +181,14 @@ const habits: [string, string[]][] = [
     <p class="text-pencil mt-3 text-sm">숫자는 100편 가운데 몇 편에 나오는지다. AI 답은 {day(latest.week)} 주, 사람 글은 2013~2020년에 쓴 누리집 글이다. <span class="whitespace-nowrap">출처: <a href={GENRANK} class="text-ink hover:text-pen underline underline-offset-4">GenRank.com</a></span></p>
   </section>
 
-  {moves.turns.length > 0 && (
-    <section class="mx-auto mt-24 max-w-[76rem] px-5 md:px-8">
-      <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">이름은 그대로인데 말투가 바뀌었다</h2>
-      <p class="mt-3 max-w-[40rem]">똑같은 질문 {panelSize}개에 한 답을 주마다 견주면, 이름을 둔 채 말투만 훌쩍 옮겨 간 때가 보인다. 그래서 사전을 주마다 다시 센다.</p>
-      <ul class="border-ink mt-8 border-t-2">
-        {moves.turns.slice(0, 3).map((t) => (
-          <li class="border-hair border-b">
-            <a href={to(`/news/#${t.land}-${t.to}`)} class="hover:text-pen grid items-baseline gap-x-6 py-5 md:grid-cols-[12rem_1fr_auto]">
-              <span class="text-pencil whitespace-nowrap">{monthDay(t.from)}~{monthDay(t.to)}</span>
-              <span class="font-serif text-xl font-black md:text-2xl">{landOf(t.land).name}, {headline(t).map((part) => <><span class="inline-block">{part}</span>{" "}</>)}</span>
-              <span class="text-pen text-lg font-semibold tabular-nums">{t.ri}리</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <Source class="mt-3" what="‘리’는 말투 거리다." from={moves.turns[0].pairs[0]} />
-    </section>
-  )}
-
   <section class="mx-auto mt-24 max-w-[76rem] px-5 md:px-8">
     <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">섬마다 입버릇이 있다</h2>
     <ol class="border-ink mt-8 border-t-2 md:columns-2 md:gap-x-14">
       {habits.map(([id, list]) => (
-        <li class="border-hair break-inside-avoid border-b py-4">
-          <h3><a href={to(`/ai/${id}/`)} class="hover:text-pen font-serif text-xl font-black">{landOf(id).name}</a></h3>
-          <p class="mt-1 flex flex-wrap gap-x-5 gap-y-1">
-            {list.map((w) => <span class="whitespace-nowrap"><a href={to(`/word/${w}/`)} class="hover:text-pen underline-offset-4 hover:underline">{wordOf(w).head}</a> <span class="text-pencil tabular-nums">{per(share(w, id))}</span></span>)}
+        <li class="border-hair grid break-inside-avoid grid-cols-[7.5rem_1fr] items-baseline gap-x-3 border-b py-3.5 md:grid-cols-[9.5rem_1fr]">
+          <h3><a href={to(`/ai/${id}/`)} class="hover:text-pen font-serif text-lg font-black md:text-xl">{landOf(id).name}</a></h3>
+          <p class="flex flex-wrap gap-x-4">
+            {list.map((w) => <span class="whitespace-nowrap max-md:nth-3:hidden"><a href={to(`/word/${w}/`)} class="hover:text-pen underline-offset-4 hover:underline">{wordOf(w).head}</a> <span class="text-pencil tabular-nums">{per(share(w, id))}</span></span>)}
           </p>
         </li>
       ))}

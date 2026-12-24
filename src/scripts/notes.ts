@@ -1,8 +1,13 @@
 // 글 위의 손글씨가 옆 손글씨와 부딪치거나 종이를 벗어나면 비켜 놓는다. 들어갈 자리가 없으면 숨긴다.
+// 두 줄로 꺾인 말의 돼지꼬리는 마지막 줄 끝으로 옮긴다.
 
 const ruler = document.createElement("canvas").getContext("2d")!;
 
 export function spread(paper: HTMLElement) {
+  paper.querySelectorAll<HTMLElement>(".pen-tail").forEach((node) => {
+    const boxes = [...node.getClientRects()];
+    if (boxes.length) node.style.setProperty("--tail", boxes.length > 1 ? `${(boxes.at(-1)!.right - boxes[0].left).toFixed(1)}px` : "100%");
+  });
   const nodes = [...paper.querySelectorAll<HTMLElement>("[data-pen]")];
   if (!nodes.length) return;
   const size = parseFloat(getComputedStyle(paper).fontSize);

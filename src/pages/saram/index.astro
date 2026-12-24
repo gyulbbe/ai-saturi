@@ -1,9 +1,11 @@
 ---
 import Source from "../../components/Source.astro";
 import Page from "../../layouts/Page.astro";
-import { human, mute, num, per, questionUrl, quotes, saramRows, to } from "../../lib/site";
+import { human, j, mute, num, per, questionUrl, quotes, saramRows, to } from "../../lib/site";
 
 const rest = saramRows.filter((r) => r.times < 2);
+/** 사람 말인 줄 알았는데 되레 AI 가 더 쓰는 말 */
+const fooled = rest.filter((r) => r.times < 1).map((r) => `‘${r.head}’`);
 const never = mute.filter((r) => r.share < 1);
 /** 이 말을 가장 자주 쓰는 AI 가 실제로 쓴 답 */
 const seen = (w: (typeof mute)[number]) => quotes[w.id]?.find((q) => q.land === w.top.id);
@@ -40,7 +42,7 @@ const seen = (w: (typeof mute)[number]) => quotes[w.id]?.find((q) => q.land === 
     {rest.length > 0 && (
       <section class="mt-10">
         <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">AI도 곧잘 쓰는 말</h2>
-        <p class="mt-2 max-w-[42rem]">사람 말인 줄 알고 재 보았는데 크게 다르지 않았다. 넣는다고 뭍에 가까워지지는 않는다.</p>
+        <p class="mt-2 max-w-[42rem]">사람 말인 줄 알고 재 보았는데 사람이 AI의 두 배를 넘겨 쓰지는 않았다.{fooled.length > 0 && ` ${j(fooled.join(", "), "는")} 되레 AI가 더 쓴다.`} 넣는다고 뭍에 가까워지지는 않는다.</p>
         <ul class="mt-4 grid gap-x-16 md:grid-cols-2">
           {rest.map((w) => (
             <li id={w.id} class="border-hair target:bg-blot flex scroll-mt-6 items-baseline gap-2 border-b py-3"><span class="font-serif text-lg font-bold">{w.head}</span><span class="leader" aria-hidden="true"></span><span class="whitespace-nowrap">사람 {per(w.human)}, {w.top.name} {per(w.share)}</span></li>

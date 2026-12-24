@@ -1,4 +1,4 @@
-// 내 교정 장부. 글은 남기지 않고 날짜와 길이, 그어진 말만 이 기기에 적는다.
+// 내 교정 장부. 글은 남기지 않고 붙인 때와 길이, 그어진 말만 이 기기에 적는다.
 
 import { askFrom, leafOf, ledger, pageOf, type Page } from "../lib/ledger";
 import { SAMPLES } from "../lib/samples";
@@ -51,7 +51,8 @@ export function turn(r: Reading): number {
   if (old) return old;
   const sign = signOf(r.text);
   const now = new Date();
-  leaves.push({ ...leafOf(`${now.getMonth() + 1}월 ${now.getDate()}일`, r), signs: [sign, sign] });
+  const at = now.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
+  leaves.push({ ...leafOf(`${now.getMonth() + 1}월 ${now.getDate()}일`, r), at, signs: [sign, sign] });
   push();
   return sign;
 }

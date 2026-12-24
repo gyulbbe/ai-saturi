@@ -6,8 +6,8 @@ import type { Sample } from "./samples";
 import { read, type Reading } from "./sheet";
 
 type Word = { id: string; head: string; kind: string };
-/** 붙인 글 한 편. 글은 적지 않는다. ids 는 빨간 줄이 그어진 말, left 는 고친 뒤에 남은 빨간 줄이다. */
-export type Page = { name: string; words: number; red: number; left: number; ids: string[] };
+/** 붙인 글 한 편. 글은 적지 않는다. at 은 붙인 시각, ids 는 빨간 줄이 그어진 말, left 는 고친 뒤에 남은 빨간 줄이다. */
+export type Page = { name: string; at?: string; words: number; red: number; left: number; ids: string[] };
 
 /** 읽은 글을 장부의 한 쪽으로 줄인다. */
 export const leafOf = (name: string, r: Reading): Page => ({ name, words: r.words, red: r.red, left: r.red, ids: [...new Set(r.marks.filter((m) => m.red).map((m) => m.id))] });
@@ -27,16 +27,16 @@ export function tallied(pages: Page[]): { word: Word; pages: number }[] {
     .map(([id, s]) => ({ word: wordOf.get(id)!, pages: s.pages }));
 }
 
-/** 장부로 만든 부탁말. 되풀이된 말이 있으면 그 말만, 없으면 나온 말을 모두 막는다. */
+/** 장부로 만든 부탁말. 자주 묻어 온 말부터 막는다. */
 export function askFrom(pages: Page[], most = 16): string {
   const all = tallied(pages);
-  const again = all.filter((t) => t.pages > 1);
-  const list = again.length ? again : all;
-  const row = (t: (typeof all)[number]) => `${said(t.word)}${pages.length > 1 ? ` (${t.pages}편)` : ""}`;
+  const again = all.some((t) => t.pages > 1);
+  const row = (t: (typeof all)[number]) => `${said(t.word)}${again ? ` (${t.pages}편)` : ""}`;
   return ask(
-    pages.length > 1 ? `네가 다듬은 글 ${pages.length}편에 자꾸 나온 말이야. 괄호 안은 그 가운데 몇 편에 나왔는지야.` : "네가 다듬은 글에 나온 말이야.",
-    list.filter((t) => !isSign(t.word)).slice(0, most).map(row),
-    list.filter((t) => isSign(t.word)).slice(0, 5).map(row),
+    `내 글${pages.length > 1 ? ` ${pages.length}편` : ""}에서 AI 말투로 잡힌 말이야.${again ? " 괄호 안은 몇 편에 나왔는지야." : ""}`,
+    all.filter((t) => !isSign(t.word)).slice(0, most).map(row),
+    all.filter((t) => isSign(t.word)).slice(0, 5).map(row),
+    "아래 것은 쓰지 마. 날짜나 준비물처럼 줄줄이 적을 것은 줄만 바꿔 적어.",
   );
 }
 
@@ -51,13 +51,13 @@ const button = "border-ink hover:bg-blot min-h-11 border px-4 transition-colors"
 export function ledger(pages: Page[], own: boolean): string {
   const all = tallied(pages);
   const again = all.filter((t) => t.pages > 1);
-  const top = (again.length ? again : all).slice(0, 7);
+  const top = (again.length ? again : all).slice(0, 5);
   const latest = pages.at(-1)!;
   const before = pages.at(-2);
   const rows = pages.slice(-SHOWN).reverse().map((p) => {
     const heads = p.ids.flatMap((id) => wordOf.get(id)?.head ?? []);
     const red = p.left < p.red ? `<s class="text-pencil decoration-pen">${p.red}곳</s> → ${p.left}곳` : `${p.red}곳`;
-    return `<tr class="border-hair border-b align-baseline [&>*]:py-3 [&>*]:pr-4"><th scope="row" class="text-left font-normal whitespace-nowrap">${p.name}<span class="text-pencil block text-sm tabular-nums">${p.words}어절</span></th><td class="font-semibold whitespace-nowrap tabular-nums">${red}</td><td class="text-[0.95rem] leading-6"><span class="line-clamp-2">${heads.join(", ") || "없음"}</span></td></tr>`;
+    return `<tr class="border-hair border-b align-baseline [&>*]:py-3 [&>*]:pr-4"><th scope="row" class="text-left font-normal whitespace-nowrap">${p.name}<span class="text-pencil block text-sm tabular-nums">${p.at ? `${p.at}, ` : ""}${p.words}어절</span></th><td class="font-semibold whitespace-nowrap tabular-nums">${red}</td><td class="text-[0.95rem] leading-6"><span class="line-clamp-2">${heads.join(", ") || "없음"}</span></td></tr>`;
   });
   const title = pages.length < 2 ? "두 편부터 되풀이되는 말이 보인다" : again.length ? `${pages.length}편 가운데 ${again[0].pages}편에 ‘${again[0].word.head}’` : `${pages.length}편에 되풀이된 말은 없다`;
   const change = own && before ? `<p class="mt-3">100어절에 빨간 줄이 앞 글은 ${Math.round(per100(before))}곳, 이번 글은 ${Math.round(per100(latest))}곳이다.</p>` : "";

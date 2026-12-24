@@ -36,7 +36,7 @@ const better = Object.entries(cures.words as Record<string, number[]>).map(([wor
         <p>사람 글에도 줄은 그어진다. 1,000편을 재면 {Math.round(over(0))}편에 한 줄이라도 있다. 그런데 100어절에 세 곳이 넘는 글은 {Math.round(over(3))}편, 일곱 곳이 넘는 글은 {per(over(7))}편뿐이다.</p>
 
         <h2 class="mt-12">고칠 말은 어떻게 골랐나</h2>
-        <p>권하는 말도 같은 답과 같은 사람 글에서 세었다. {better.map((b) => `‘${b.word}’`).join(", ")}{j(better.at(-1)!.word, "는").slice(better.at(-1)!.word.length)} 사람이 AI보다 {Math.floor(better.at(-1)!.times)}배 넘게 자주 쓰는 말이다. 이렇게 재어서 사람이 더 쓴다고 나온 말에만 카드에 몇 배인지 적는다.</p>
+        <p>권하는 말도 같은 답과 같은 사람 글에서 세었다. {j(better.map((b) => `‘${b.word}’`).join(", "), "는")} 사람이 AI보다 {Math.floor(better.at(-1)!.times)}배 넘게 자주 쓰는 말이다. 이렇게 재어서 사람이 더 쓴다고 나온 말에만 카드에 몇 배인지 적는다.</p>
         <p>‘-세요’나 ‘-해야 합니다’는 AI도 많이 쓴다. 그래도 ‘-는 것이 좋습니다’ 자리에 권하는 까닭은 에두르지 않고 바로 말하게 하려는 것이다. 바꾸는 것보다 내가 겪은 일을 적는 쪽이 늘 낫다.</p>
 
         <h2 class="mt-12">어느 섬 말씨인지는 얼마나 맞나</h2>
@@ -60,7 +60,7 @@ const better = Object.entries(cures.words as Record<string, number[]>).map(([wor
           <li>AI에게 메모를 주고 다듬게 한 글. 질문에 답한 글로 익혔기 때문에 섬은 거의 맞히지 못한다. 클로드(Opus 5.6)가 다듬은 글 {polish.memos}편으로 재니 빨간 줄은 100어절에 {per(polish.plain.per100)}곳 그어졌지만 클로드 섬이라고 짚은 것은 {polish.plain.located}편뿐이었다.</li>
           <li>공문, 안내문, 상품 설명처럼 사람도 틀대로 쓰는 글. AI가 바로 그런 글에서 말을 배웠다.</li>
           <li>‘-다’로 끝나는 글. 여섯 AI는 ‘-습니다’와 ‘-아요’로만 답한다. ‘-다’로 맺은 AI 글이 없어서 그 꼴은 재지 못했고, 덜 긋는다.</li>
-          <li>AI가 지어 준 블로그 글의 첫머리. ‘고민되시죠?’ 같은 말은 답 {num(latest.answers)}편에 한 번도 안 나왔다. 재지 못한 말에는 긋지 않는다.</li>
+          <li>AI가 지어 준 블로그 글의 첫인사. ‘안녕하세요, 이웃님들’로 여는 답은 2026년 12월 20일 주 7,945편에 하나도 없었다. 재지 못한 말에는 긋지 않는다.</li>
         </ul>
         <p>그래서 이 교정지는 남의 글이 AI 글인지 가리는 데 쓸 수 없다. 줄이 없다고 사람이 쓴 것도, 줄이 많다고 AI가 쓴 것도 아니다. 내 글을 내 말로 고칠 때만 쓴다.</p>
       </section>
@@ -68,7 +68,7 @@ const better = Object.entries(cures.words as Record<string, number[]>).map(([wor
       <aside class="space-y-12">
         <section>
           <h2>내 글은 어디로 가나</h2>
-          <p>아무 데도 가지 않는다. 교정은 브라우저 안에서 끝나고 글을 받는 서버가 없다. 쓰던 글은 창을 닫으면 사라진다. <a class="hover:text-pen underline underline-offset-4" href={to("/#ledger")}>장부</a>에는 날짜와 길이, 그어진 말의 이름만 이 기기에 남고, 언제든 지울 수 있다.</p>
+          <p>아무 데도 가지 않는다. 교정은 브라우저 안에서 끝나고 글을 받는 서버가 없다. 쓰던 글은 창을 닫으면 사라진다. <a class="hover:text-pen underline underline-offset-4" href={to("/#ledger")}>장부</a>에는 붙인 때와 길이, 그어진 말의 이름만 이 기기에 남고, 언제든 지울 수 있다.</p>
         </section>
         <section>
           <h2>자료와 도구</h2>

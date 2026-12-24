@@ -1,10 +1,10 @@
 ---
 import Source from "../../components/Source.astro";
 import Page from "../../layouts/Page.astro";
-import { cards, fields, num, to } from "../../lib/site";
+import { cards, categoryUrl, fields, num, questionUrl, to } from "../../lib/site";
 
 const groups = [...new Set(cards.map((c) => c.field))]
-  .map((key) => ({ name: fields.find((f) => f.key === key)?.name, list: cards.filter((c) => c.field === key) }))
+  .map((key) => ({ key, name: fields.find((f) => f.key === key)?.name, list: cards.filter((c) => c.field === key) }))
   .filter((g) => g.name)
   .sort((a, b) => b.list.length - a.list.length);
 const rest = cards.filter((c) => !fields.some((f) => f.key === c.field));
@@ -18,13 +18,13 @@ const rest = cards.filter((c) => !fields.some((f) => f.key === c.field));
 >
   <div class="mx-auto max-w-[76rem] px-5 md:px-8">
     <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">같은 질문, 여섯 가지 첫마디</h1>
-    <p class="mt-4 max-w-[42rem]">방언 조사원은 고장마다 같은 그림을 보여 주고 뭐라고 부르는지 받아 적는다. 여기서는 여섯 AI에게 같은 질문을 던지고 입을 떼는 말을 받아 적었다. 옛 모델이 한 첫마디도 함께 있다.</p>
+    <p class="mt-4 max-w-[42rem]">방언 조사원은 고장마다 같은 그림을 보여 주고 뭐라고 부르는지 받아 적는다. 여기서는 여섯 AI에게 같은 질문을 던지고 입을 떼는 말을 받아 적었다. 옛 모델이 한 첫마디도 함께 있다. ‘원문’을 누르면 GenRank.com의 그 질문이 열린다.</p>
     <Source class="mt-2" what={`질문 ${num(cards.length)}개를 골랐다.`} />
     <div class="mt-10 md:columns-2 md:gap-x-14">
-      {[...groups, ...(rest.length ? [{ name: "그 밖의 질문", list: rest }] : [])].map((g) => (
+      {[...groups, ...(rest.length ? [{ key: null, name: "그 밖의 질문", list: rest }] : [])].map((g) => (
         <section class="mb-10 break-inside-avoid">
-          <h2 class="border-ink border-t-2 pt-2 text-lg font-semibold">{g.name}</h2>
-          <ul>{g.list.map((c) => <li class="border-hair border-b"><a href={to(`/q/${c.slug}/`)} class="font-serif hover:text-pen block py-2.5 text-lg">{c.text}</a></li>)}</ul>
+          <h2 class="border-ink border-t-2 pt-2 text-lg font-semibold">{g.key ? <a href={categoryUrl(g.key)} title={`GenRank.com의 ${g.name}`} class="decoration-hair hover:text-pen underline underline-offset-4">{g.name}</a> : g.name}</h2>
+          <ul>{g.list.map((c) => <li class="border-hair flex items-baseline gap-x-4 border-b"><a href={to(`/q/${c.slug}/`)} class="font-serif hover:text-pen flex-1 py-2.5 text-lg">{c.text}</a><a href={questionUrl(c.slug)} aria-label={`GenRank.com에서 ‘${c.text}’ 보기`} class="text-pencil decoration-hair hover:text-pen py-2.5 text-sm underline underline-offset-4">원문</a></li>)}</ul>
         </section>
       ))}
     </div>

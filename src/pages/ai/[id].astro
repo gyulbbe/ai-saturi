@@ -112,10 +112,13 @@ const top3 = list.filter((r) => r.word.kind !== "짜임" && r.word.kind !== "기
 </Page>
 
 <script>
+  import { clip } from "../../scripts/clip";
   const button = document.querySelector<HTMLButtonElement>("[data-copy-prompt]");
   button?.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(document.querySelector("[data-prompt]")!.textContent!);
-    button.textContent = "복사했다";
-    setTimeout(() => (button.textContent = "부탁말 복사"), 2500);
+    const prompt = document.querySelector("[data-prompt]")!;
+    const done = await clip(prompt.textContent!);
+    if (!done) getSelection()!.selectAllChildren(prompt);
+    button.textContent = done ? "복사했다. 글 앞에 붙이면 된다" : "골라 두었다. 직접 복사한다";
+    setTimeout(() => (button.textContent = "부탁말 복사"), 3500);
   });
 </script>

@@ -1,19 +1,28 @@
 ---
 import Source from "../../components/Source.astro";
 import Page from "../../layouts/Page.astro";
-import { human, landOf, latest, num, per, questionUrl, quotes, to, trials } from "../../lib/site";
+import { drawn, human, j, landOf, latest, num, per, questionUrl, quotes, to, trials } from "../../lib/site";
 
 const times = (n: number) => (n >= 10 ? Math.round(n) : n.toFixed(1).replace(/\.0$/, ""));
-/** ratio 는 사람이 AI 의 몇 배로 쓰는지다. 1 보다 작으면 AI 가 더 쓴다. */
+const inBook = (id: string) => drawn.some((w) => w.id === id);
+/** 사람 글 전체와 추천 글을 따로 재면 답이 갈리는 말은 두 값을 다 적는다. */
 const rows = trials.map((r) => {
-  const [side, ratio] = r.fair >= 1.5 ? (["free", r.fair] as const) : r.unfair >= 1.5 ? (["guilty", 1 / r.unfair] as const) : (["even", Math.sqrt(r.fair / r.unfair)] as const);
-  return { ...r, side, ratio, seen: quotes[r.id]?.find((q) => q.land === r.top) };
-}).sort((a, b) => b.ratio - a.ratio);
-const free = rows.filter((r) => r.side === "free");
+  const even = r.side === "even";
+  return {
+    ...r,
+    span: even ? r.span : ([r.ratio, r.ratio] as [number, number]),
+    said: even ? `사람이 ${times(r.span[0])}~${times(r.span[1])}배` : r.side === "guilty" ? `AI가 ${times(1 / r.ratio)}배` : r.ai < 0.05 ? "AI는 거의 안 쓴다" : `사람이 ${times(r.ratio)}배`,
+    own: even && per(r.low) !== per(r.high) ? `${per(r.low)}~${per(r.high)}` : per(r.side === "free" ? r.low : r.high),
+    seen: quotes[r.id]?.find((q) => q.land === r.top),
+  };
+});
+const of = (side: string) => rows.filter((r) => r.side === side);
+const free = of("free");
+const listed = of("guilty").filter((r) => inBook(r.id)).map((r) => `‘${r.head}’`);
 const groups = [
   { name: "누명을 벗은 말", note: "여섯 AI 어느 쪽보다 사람이 더 자주 쓴다. 지우지 않아도 된다.", list: free },
-  { name: "비긴 말", note: "사람도 AI도 비슷하게 쓴다. 이 말만 보고 AI가 썼다고 할 수 없다.", list: rows.filter((r) => r.side === "even") },
-  { name: "소문이 맞은 말", note: "가장 자주 쓰는 AI가 사람보다 많이 쓴다. 빨간 줄을 그을 만큼은 아니어서 사전에는 넣지 않았다.", list: rows.filter((r) => r.side === "guilty") },
+  { name: "비긴 말", note: "차이가 1.5배가 안 되거나, 사람 글을 통째로 잴 때와 권하는 글만 잴 때가 서로 다르다. 이 말만 보고 AI가 썼다고 할 수 없다.", list: of("even") },
+  { name: "소문이 맞은 말", note: `가장 자주 쓰는 AI가 사람보다 많이 쓴다. ${listed.length ? `세 배를 넘긴 ${listed.slice(0, -1).map((h) => j(h, "와")).join(" ")} ${j(listed.at(-1)!, "는")} 사전에 올렸고, 나머지는` : "그래도"} 줄을 그을 만큼은 아니다.`.replace("  ", " "), list: of("guilty") },
 ];
 /** 눈금은 두 배마다 한 칸이다. 왼쪽 끝은 AI 가 네 배, 오른쪽 끝은 사람이 서른두 배. */
 const at = (ratio: number) => ((Math.min(5, Math.max(-2, Math.log2(ratio))) + 2) / 7) * 100;
@@ -24,12 +33,13 @@ const ticks: [number, string][] = [[1 / 4, "AI가 4배"], [1, "같다"], [4, "�
 <Page
   path="/innocent/"
   og="innocent"
-  title={`AI 말투로 몰린 억울한 말 ${free.length}가지: 또한, 무엇보다, 따라서`}
+  title={`AI 말투로 몰린 억울한 말 ${free.length}가지: 또한, 이러한, 즉`}
   description={`‘또한’을 쓰면 AI 글이라는 소문을 재 보았다. 여섯 AI의 답 ${num(latest.answers)}편과 사람 글 ${num(human.pieces)}토막을 견주니 오히려 사람이 더 자주 쓰는 말이 ${free.length}가지였다.`}
 >
   <div class="mx-auto max-w-[76rem] px-5 md:px-8">
     <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">‘또한’은 지우지 않아도 된다</h1>
     <p class="mt-4 max-w-[42rem]">AI 말투라고들 하는 말 {trials.length}가지를 재 보았다. {free.length}가지는 거꾸로 사람이 더 자주 쓰는 말이었다. 소문만 믿고 지우면 멀쩡한 우리말을 잃는다.</p>
+    <p class="mt-2 max-w-[42rem]">사람 글은 누리집 글 전체와 무엇을 권하는 글만 추린 것을 따로 쟀다. 둘 다 AI보다 1.5배 넘게 잦아야 누명을 벗겼다. AI 쪽은 추천을 묻는 질문에 한 답이라, 보고서나 과제를 맡긴 글에서는 다를 수 있다.</p>
     <Source class="mt-2" what="숫자는 1만 어절에 몇 번 나오는지다. AI는 여섯 가운데 가장 자주 쓰는 쪽을 적었고, 누르면 그렇게 답한 질문이 GenRank.com에서 열린다." />
 
     <div class="mt-10 grid gap-x-8 md:grid-cols-[13rem_1fr_15rem]" aria-hidden="true">
@@ -44,13 +54,17 @@ const ticks: [number, string][] = [[1 / 4, "AI가 4배"], [1, "같다"], [4, "�
         <ul>
           {g.list.map((r) => (
             <li class="border-hair grid grid-cols-[1fr_auto] items-center gap-x-8 border-t md:grid-cols-[13rem_1fr_15rem]">
-              <h3 class="font-serif py-2 text-lg font-bold">{r.head}</h3>
+              <h3 class="font-serif py-2 text-lg font-bold">{inBook(r.id) ? <a class="hover:text-pen underline decoration-1 underline-offset-4" href={to(`/word/${r.id}/`)}>{r.head}</a> : r.head}</h3>
               <div class="relative order-last col-span-2 mr-32 h-8 md:order-none md:col-span-1 md:h-full">
                 {ticks.map(([ratio]) => <span class:list={["absolute inset-y-0 w-px", ratio === 1 ? "bg-pencil" : "bg-hair"]} style={`left:${at(ratio).toFixed(1)}%`}></span>)}
-                <span class:list={["absolute top-1/2 h-2.5 -translate-y-1/2", r.ratio >= 1 ? "bg-pen rounded-r-xs" : "bg-ink rounded-l-xs"]} style={`left:${Math.min(middle, at(r.ratio)).toFixed(1)}%;width:${Math.abs(at(r.ratio) - middle).toFixed(1)}%`}></span>
-                <span class="bg-paper absolute top-1/2 ml-2 -translate-y-1/2 px-1 text-sm whitespace-nowrap" style={`left:${Math.max(middle, at(r.ratio)).toFixed(1)}%`}>{r.side === "free" ? (r.ai < 0.05 ? "AI는 거의 안 쓴다" : `사람이 ${times(r.ratio)}배`) : r.side === "even" ? "비슷하다" : `AI가 ${times(1 / r.ratio)}배`}</span>
+                {([[Math.min(1, r.span[0]), Math.min(1, r.span[1]), "bg-ink rounded-l-xs"], [Math.max(1, r.span[0]), Math.max(1, r.span[1]), "bg-pen rounded-r-xs"]] as const).map(([a, b, ink], i) => {
+                  // 한 값이면 가운데 줄에서 그 값까지, 두 값이면 두 값 사이를 칠한다.
+                  const [from, to] = r.side === "even" ? [a, b] : i ? [1, b] : [a, 1];
+                  return to > from && <span class:list={["absolute top-1/2 h-2.5 -translate-y-1/2", ink]} style={`left:${at(from).toFixed(1)}%;width:${(at(to) - at(from)).toFixed(1)}%`}></span>;
+                })}
+                <span class="bg-paper absolute top-1/2 ml-2 -translate-y-1/2 px-1 text-sm whitespace-nowrap" style={`left:${Math.max(middle, at(r.span[1])).toFixed(1)}%`}>{r.said}</span>
               </div>
-              <p class="text-right text-[0.95rem] tabular-nums md:text-left"><b class="font-semibold">사람 {per(r.human)}</b>, {r.seen ? <a href={questionUrl(r.seen.slug)} class="hover:text-pen underline decoration-1 underline-offset-4" title={`‘${r.seen.question}’에 한 답`}>{landOf(r.top).name} {per(r.ai)}</a> : `${landOf(r.top).name} ${per(r.ai)}`}</p>
+              <p class="text-right text-[0.95rem] tabular-nums md:text-left"><b class="font-semibold">사람 {r.own}</b>, {r.seen ? <a href={questionUrl(r.seen.slug)} class="hover:text-pen underline decoration-1 underline-offset-4" title={`‘${r.seen.question}’에 한 답`}>{landOf(r.top).name} {per(r.ai)}</a> : `${landOf(r.top).name} ${per(r.ai)}`}</p>
             </li>
           ))}
         </ul>

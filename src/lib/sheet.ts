@@ -1,17 +1,23 @@
 // 교정지를 그리는 함수들. 첫 화면은 서버에서, 고친 뒤에는 브라우저에서 같은 함수로 그린다.
 
-import { accent, fixes, HUMAN, hangulRatio, locate, rarity, reach, scan, scanHuman, sureFix } from "../../engine/index.mjs";
+import { accent, bundle, findAll, fixes, flatten, HUMAN, hangulRatio, locate, rarity, reach, RUMORS, scan, scanHuman, sentenceAt, sureFix } from "../../engine/index.mjs";
 import { LANDS } from "../../scripts/lib/models.mjs";
 import deskFile from "../../data/stats/desk.json";
+import { reach as usual } from "../../data/stats/validate.json";
 import type { Answer } from "./samples";
 
 type LandId = "chatgpt" | "claude" | "gemini" | "google" | "naver-tab" | "naver-brief";
 /** human 이 null 인 말은 사람 글과 견줄 수 없는 서식이다. */
 type Word = { share: number[]; human: number | null; grade: "red" | "pencil" | "none"; quote?: [LandId, string, number, number, string, string] };
-type Entry = { id: string; head: string; kind: string; mean: string; ask?: string; pen?: string; or?: string; pair?: string; form?: boolean };
-export type Fix = { kind: "바꾸기" | "빼기" | "문장 빼기"; label: string; from: number; to: number; insert: string; only?: string };
-export type Hit = { id: string; from: number; to: number; parts: [number, number][]; text: string; entry: Entry };
-export type Mark = { id: string; key: string; from: number; to: number; parts: [number, number][]; text: string; entry: Entry; red: boolean; fixes: Fix[]; how: "swap" | "cut" | "ask"; pen: string };
+type Entry = { id: string; head: string; kind: string; mean: string; ask?: string; pen?: string; or?: string; pair?: string; form?: boolean; all?: string };
+/** 글의 from~to 를 insert 로 바꾸는 일 하나. quiet 는 자국을 남기지 않는다. */
+export type Step = { from: number; to: number; insert: string; quiet?: boolean };
+export type Fix = Step & { kind: "바꾸기" | "빼기" | "문장 빼기"; label: string; only?: string; steps?: Step[] };
+/** members 는 글머리표처럼 한 자리로 묶은 것들이다. */
+export type Hit = { id: string; from: number; to: number; parts: [number, number][]; text: string; entry: Entry; members?: Hit[] };
+export type Mark = Omit<Hit, "members"> & { key: string; count: number; red: boolean; fixes: Fix[]; how: "swap" | "cut" | "ask"; pen: string };
+/** 고친 자리. 지금 글의 from~to 가 본디 was 였다. */
+export type Spot = { from: number; to: number; was: string };
 export type Reading = {
   text: string;
   words: number;
@@ -41,6 +47,8 @@ const desk = deskFile as unknown as {
   words: Record<string, Word>;
   /** 사람이 여섯 AI 보다 두 배 넘게 쓰는 말. 값은 가장 자주 쓰는 AI 가 답 100편에 몇 편에서 쓰는지다. */
   saram: Record<string, number>;
+  /** AI 말투로 소문났지만 사람이 더 쓰는 말. 값은 사람이 몇 배로 쓰는지다. */
+  free: Record<string, number>;
   /** 고칠 말 가운데 사람이 정말 더 쓰는 것. 1만 어절에 [AI, 사람] */
   cures: Record<string, [number, number]>;
   curve: [number, number][];
@@ -67,7 +75,8 @@ const tidy = (s: string) => s.replace(/\s+/g, " ").trim();
 
 const headOf = (id: string) => (HUMAN as Entry[]).find((w) => w.id === id)!.head;
 
-const keyOf = (hit: Hit) => `${hit.id}|${hit.text}`;
+/** 그대로 두기로 한 말을 알아보는 이름. 별표와 글머리표는 글에 있는 것을 모두 한 말로 친다. */
+const keyOf = (hit: Hit) => `${hit.id}|${hit.entry.all ? "*" : hit.text}`;
 const isRedWord = (hit: Hit) => desk.words[hit.id].grade === "red";
 /** 빨간 줄을 그을 자리인지. kept 는 글쓴이가 살려 두기로 한 말이다. */
 export const isRed = (hit: Hit, kept: ReadonlySet<string>) => isRedWord(hit) && !kept.has(keyOf(hit));
@@ -77,8 +86,9 @@ function markOf(text: string, hit: Hit): Mark {
   const list = fixes(text, hit) as Fix[];
   const sure = sureFix(text, hit) as Fix | null;
   const how = !sure ? "ask" : sure.kind === "바꾸기" ? "swap" : "cut";
-  const pen = hit.entry.pen ?? (how === "swap" ? sure!.label : how === "cut" ? "" : list[0]?.kind === "문장 빼기" ? "꼭 할 말?" : hit.entry.or ?? "어떻게?");
-  return { id: hit.id, key: keyOf(hit), from: hit.from, to: hit.to, parts: hit.parts, text: hit.text, entry: hit.entry, red: isRedWord(hit), fixes: list, how, pen };
+  const count = hit.members?.length ?? 1;
+  const pen = hit.entry.pen ?? (count > 1 ? `${count}곳 모두` : how === "swap" ? sure!.label : how === "cut" ? "" : list[0]?.kind === "문장 빼기" ? "꼭 할 말?" : hit.entry.or ?? "어떻게?");
+  return { id: hit.id, key: keyOf(hit), from: hit.from, to: hit.to, parts: hit.parts, text: hit.text, entry: hit.entry, count, red: isRedWord(hit), fixes: list, how, pen };
 }
 const marksIn = (text: string) => hitsIn(text).map((hit) => markOf(text, hit));
 
@@ -99,7 +109,7 @@ function berth(ri: number, y: number): [number, number] {
 export function read(text: string, kept: ReadonlySet<string> = new Set()): Reading {
   const long = text.length > LONGEST;
   const hits = long ? [] : hitsIn(text);
-  const marks = hits.filter((hit) => !kept.has(keyOf(hit))).map((hit) => markOf(text, hit));
+  const marks = (bundle(hits.filter((hit) => !kept.has(keyOf(hit)))) as Hit[]).map((hit) => markOf(text, hit));
   const red = marks.filter((m) => m.red);
   // 그대로 두기로 했다고 말투가 바뀌지는 않는다. 짙기와 자리는 둔 말까지 세어 잰다.
   const all = hits.filter(isRedWord);
@@ -113,7 +123,7 @@ export function read(text: string, kept: ReadonlySet<string> = new Set()): Readi
     words,
     marks,
     red: red.length,
-    kept: all.length - red.length,
+    kept: bundle(all.filter((hit) => kept.has(keyOf(hit)))).length,
     pencil: marks.length - red.length,
     ready: red.filter((m) => m.how !== "ask").length,
     per100,
@@ -134,26 +144,41 @@ const HOW = {
   ask: "pen-wave pen-note",
 };
 
-/** 글에 조각을 끼운다. 한 자리가 두 조각이면(굵은 글씨의 별표) 뒤 조각에는 돼지꼬리만 단다. */
-function weave(text: string, marks: Mark[], piece: (m: Mark, i: number, style: string, first: boolean) => string): string {
+/** 글에 조각을 끼운다. 한 자리가 여러 조각이면(굵은 글씨의 별표) 뒤 조각에는 돼지꼬리만 단다. plain 은 조각에 들 글을 적는 법이다. */
+function weave(text: string, marks: Mark[], piece: (m: Mark, i: number, style: string, first: boolean) => string, plain = (from: number, to: number) => esc(text.slice(from, to))): string {
   const parts = marks.flatMap((m, i) => m.parts.map(([from, to], k) => ({ m, i, from, to, first: k === 0, last: k === m.parts.length - 1 }))).sort((a, b) => a.from - b.from);
   let html = "";
   let at = 0;
   for (const { m, i, from, to, first, last } of parts) {
     const style = !m.red ? "pencil-line" : last ? HOW[m.how] : "pen-strike";
-    html += `${esc(text.slice(at, from))}<span ${piece(m, i, style, first)}>${esc(text.slice(from, to))}</span>`;
+    html += `${plain(at, from)}<span ${piece(m, i, style, first)}>${plain(from, to)}</span>`;
     at = to;
   }
-  return html + esc(text.slice(at));
+  // 글 끝에서 뺀 자리까지 담으려고 한 글자를 더 준다.
+  return html + plain(at, text.length + 1);
 }
 
-/** 거울 층의 글. 줄 그은 자리마다 누를 수 있는 조각을 둔다. */
-export function paint(text: string, marks: Mark[], active = -1): string {
+/** 고친 자리는 빨간 글씨로, 뺀 자리는 이음표로 보인다. 폭이 없는 표시라 글자가 밀리지 않는다. */
+const traced = (text: string, spots: Spot[], look: number) => (from: number, to: number): string => {
+  let html = "";
+  let at = from;
+  spots.forEach((s, i) => {
+    if (s.from >= to || (s.from === s.to ? s.from < from : s.to <= from)) return;
+    const [a, b] = [Math.max(s.from, from), Math.min(s.to, to)];
+    const name = a === b ? `뺀 자리. 앞 글 ${tidy(s.was)}` : `고친 자리 ${tidy(text.slice(s.from, s.to))}. 앞 글 ${tidy(s.was) || "없음"}`;
+    html += `${esc(text.slice(at, a))}<span data-s="${i}" ${a === s.from ? `role="button" tabindex="0" aria-label="${esc(name)}"` : ""} class="cursor-pointer rounded-sm ${a === b ? "pen-join" : "text-pen"} ${i === look ? "bg-blot" : "hover:bg-blot/70"}">${esc(text.slice(a, b))}</span>`;
+    at = b;
+  });
+  return html + esc(text.slice(at, to));
+};
+
+/** 거울 층의 글. 줄 그은 자리와 고친 자리마다 누를 수 있는 조각을 둔다. look 은 들여다보는 고친 자리다. */
+export function paint(text: string, marks: Mark[], active = -1, spots: Spot[] = [], look = -1): string {
   const html = weave(text, marks, (m, i, style, first) => {
     const label = m.red ? `${tidy(m.text)}. ${m.how === "swap" ? `고칠 말 ${m.pen}` : m.how === "cut" ? "빼도 되는 말" : m.pen}` : `${tidy(m.text)}. 연필 줄`;
     const role = first ? `role="button" tabindex="0" ${m.red && m.pen ? `data-pen="${esc(m.pen)}"` : ""} aria-label="${esc(label)}"` : `aria-hidden="true"`;
-    return `${role} data-i="${i}" style="--n:${i}" class="relative cursor-pointer rounded-sm transition-colors ${style} ${i === active ? "bg-blot" : "hover:bg-blot/70"}"`;
-  });
+    return `${role} data-i="${i}" style="--n:${i}" class="relative cursor-pointer rounded-sm transition-colors ${style} ${i === active && look < 0 ? "bg-blot" : "hover:bg-blot/70"}"`;
+  }, traced(text, spots, look));
   return `${html}\u200b`;
 }
 
@@ -178,10 +203,32 @@ export function tally(r: Reading): string {
   const pencil = r.pencil ? `. 연필 줄 ${r.pencil}곳은 사람도 곧잘 쓰는 말이라 둬도 된다` : "";
   if (!r.red) return `${words}에 ${r.kept ? `빨간 줄 ${r.kept}곳을 그대로 두었다` : "빨간 줄이 없다"}${pencil}`;
   const ask = r.red - r.ready;
-  return `${words}에 빨간 줄 <b class="text-pen font-semibold">${r.red}곳</b>${r.ready && ask ? `. <span class="inline-block">바로 고칠 곳 ${r.ready}, 내가 답할 곳 ${ask}</span>` : ""}${pencil}`;
+  return `${words}에 빨간 줄 <b class="text-pen font-semibold">${r.red}곳</b>${r.ready && ask ? `. <span class="inline-block">바로 고칠 곳 ${r.ready}, 내가 정할 곳 ${ask}</span>` : ""}${pencil}`;
+}
+
+/** 고친 자리를 보는 법. 교정지 아래에 적는다. */
+export const trail = (spots: Spot[]) => (spots.length ? `<span class="text-pen">빨간 글씨</span>는 고친 자리다. 누르면 앞 글을 보고 그 자리만 되돌린다.` : "");
+
+/** AI 말투로 소문났지만 사람이 더 쓰는 말이 글에 있으면, 왜 긋지 않았는지 적는다. */
+export function spared(r: Reading, most = 3): string {
+  if (r.trouble) return "";
+  const flat = flatten(r.text);
+  const found = (RUMORS as (Entry & { find: RegExp })[])
+    .filter((w) => w.id in desk.free)
+    .sort((a, b) => desk.free[b.id] - desk.free[a.id])
+    .flatMap((w) => {
+      const [m] = findAll(w, flat) as RegExpExecArray[];
+      return m ? [{ said: /[가-힣]/.test(m[0]) ? tidy(m[0]) : w.head, times: n1(desk.free[w.id]) }] : [];
+    });
+  if (!found.length) return "";
+  const list = found.slice(0, most);
+  const names = list.map((w) => `‘${esc(w.said)}’${list.length > 1 ? `(${w.times}배)` : ""}`).join(", ");
+  return `${names}에는 긋지 않았다. AI 말투라고들 하지만 재 보니 사람이 ${list.length > 1 ? "그만큼" : `${list[0].times}배`} 더 쓴다. <a class="text-ink hover:text-pen whitespace-nowrap underline underline-offset-4" href="${base}/innocent/">억울한 말 ${Object.keys(desk.free).length}가지</a>`;
 }
 
 const SHORT = 40;
+/** 사람 글 한 편이 보통 떠 있는 자리(보류 시험의 가운데값) */
+const USUAL = Math.round(usual.saram[1] / 10) * 10;
 /** 빨간 줄이 처음부터 없는 짧은 글. 사람 말투라고도 아니라고도 하지 못한다. first 는 처음에 그은 빨간 줄 수다. */
 export const tooShort = (r: Reading, first = 0) => !r.trouble && r.words < SHORT && !first && !r.red && !r.kept;
 
@@ -191,7 +238,7 @@ export function whereabouts(r: Reading, first = 0): string {
   if (tooShort(r, first)) return `배는 ${SHORT}어절이 넘어야 띄운다. 짧은 글은 말투를 재기 어렵다.`;
   if (!r.red && !r.kept) return "뭍에 닿았다. 사전에 있는 AI 말투가 이 글에는 없다.";
   if (!r.ri) return "뭍에 닿아 있다. 남은 줄은 굵게나 글머리표 같은 서식이다. 서식은 사람 글과 견줄 수 없어서 거리에 넣지 않는다.";
-  const far = `뭍까지 <b class="font-semibold tabular-nums">${r.ri}리</b>.`;
+  const far = `뭍까지 <b class="font-semibold tabular-nums">${r.ri}리</b>. 사람 글은 보통 ${USUAL}리다.`;
   if (r.words < SHORT) return `${far} ${SHORT}어절이 안 되는 글이라 어느 섬과 닮았는지는 말하지 않는다.`;
   if (r.best === "saram") return `${far} 여섯 섬보다 뭍에 가깝다.`;
   const outer = r.ri > FARTHEST ? "가장 먼 섬보다도 멀리 떠 있다. " : "";
@@ -240,7 +287,8 @@ export function evidence(r: Reading, active: number): string {
   return `<h2 class="font-semibold">‘${esc(m.entry.head)}’에 왜 줄을 그었나</h2><div class="mt-3 grid gap-x-12 gap-y-5 @xl:grid-cols-2"><div><h3 class="text-pencil mb-2 text-sm">답 100편 가운데 몇 편에 나오나</h3>${bars(w.share, w.human)}</div><div class="space-y-4">${quote}<p class="text-[0.95rem]">${lead} <a class="hover:text-pen underline underline-offset-4" href="${base}/word/${id}/">이 말의 낱말 쪽 보기</a></p><p class="text-pencil text-sm">${day(desk.week)} 주, 여섯 AI의 답 ${desk.answers.toLocaleString("ko-KR")}편. <span class="whitespace-nowrap">출처: <a class="text-ink hover:text-pen underline underline-offset-4" href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a></span></p></div></div>`;
 }
 
-const slip = "border-ink hover:bg-blot flex min-h-11 items-center border px-3.5 py-1 text-left transition-colors";
+const slip = "border-ink hover:bg-blot flex min-h-11 items-center gap-x-2 border px-3.5 py-1 text-left transition-colors";
+const plain = "hover:text-pen min-h-11 underline underline-offset-4";
 
 /** 권하는 말을 사람이 AI 보다 얼마나 더 쓰는지. 재어서 사람이 더 쓴다고 나온 말에만 적는다. */
 function cure(label: string): string {
@@ -250,26 +298,22 @@ function cure(label: string): string {
 }
 
 /** 고칠 말이 적힌 쪽지. 바꿀 말은 손글씨로 보인다. */
-function slips(m: Mark, answer?: Answer): string {
-  const out: string[] = [];
-  if (answer) out.push(`<button type="button" data-do="answer" class="${slip} border-pen w-full flex-wrap gap-x-3"><span class="text-pencil text-sm">글쓴이의 대답</span><span class="font-pen text-pen text-[1.6rem] leading-8">${esc(answer.to)}</span></button>`);
-  m.fixes.forEach((f, i) => {
-    const note = f.only ?? cure(f.label);
-    out.push(
-      f.kind === "바꾸기"
-        ? `<button type="button" data-do="fix" data-n="${i}" class="${slip} flex-wrap gap-x-2"><span class="font-pen text-pen text-[1.6rem] leading-8">${esc(f.label)}</span>${note ? `<span class="text-pencil text-sm">${note}</span>` : ""}</button>`
-        : `<button type="button" data-do="fix" data-n="${i}" class="${slip}">${f.label}</button>`,
-    );
-  });
-  return out.join("");
-}
+const slips = (m: Mark) => m.fixes.map((f, i) => {
+  const note = f.only ?? (f.kind === "바꾸기" ? cure(f.label) : "");
+  const label = f.kind === "바꾸기" ? `<span class="font-pen text-pen text-[1.6rem] leading-8">${esc(f.label)}</span>` : f.label;
+  return `<button type="button" data-do="fix" data-n="${i}" class="${slip} flex-wrap">${label}${note ? `<span class="text-pencil text-sm">${note}</span>` : ""}</button>`;
+}).join("");
 
-/** 넣을 말이 들어갈 자리를 앞뒤 글과 함께 보인다. 쓰는 대로 빈칸이 채워진다. */
-function blank(text: string, m: Mark): string {
-  const before = text.slice(text.lastIndexOf("\n", m.from - 1) + 1, m.from);
-  const after = text.slice(m.to, m.to + 80).split("\n")[0];
-  const short = (s: string, n: number) => (s.length > n ? "…" : "");
-  return `<p data-quote class="font-serif mt-2 text-[0.95rem] leading-7" aria-live="polite">${short(before, 24)}${esc(before.slice(-24))}<span data-blank class="border-pen text-pen inline-block min-w-14 border-b leading-6"></span>${esc(after.slice(0, 24))}${short(after, 24)}</p>`;
+const SWAP = `<button form="write" class="${slip} font-semibold">이 문장으로 바꾸기</button>`;
+/** 줄 그은 말이 든 문장을 통째로 고쳐 쓰는 칸. 처음 누르면 줄 그은 말이 골라져 있어 그 말만 바꿔 써도 된다. */
+function rewrite(r: Reading, m: Mark, open: boolean): string {
+  const [from, to] = sentenceAt(r.text, m.from, m.to);
+  const line = r.text.slice(from, to);
+  return `<form id="write" class="mt-4" ${open ? "" : "hidden"}>
+  <label for="own">${esc(m.entry.ask ?? "이 문장을 내 말로 다시 쓴다")}</label>
+  <textarea id="own" name="own" rows="${Math.min(6, Math.ceil(line.length / 22))}" autocomplete="off" spellcheck="false" enterkeyhint="done" data-from="${m.from - from}" data-to="${m.to - from}" class="border-ink focus:border-pen font-serif selection:bg-pen/20 field-sizing-content mt-1.5 block max-h-48 w-full resize-none border px-3 py-2 text-base leading-7 outline-none">${esc(line)}</textarea>
+  ${open ? "" : `<div class="mt-2">${SWAP}</div>`}
+</form>`;
 }
 
 export const STEPS = `<button type="button" data-do="prev" aria-label="앞 자리" class="hover:text-pen grid size-10 place-items-center text-xl">←</button><button type="button" data-do="next" aria-label="다음 자리" class="hover:text-pen grid size-10 place-items-center text-xl">→</button>`;
@@ -282,41 +326,59 @@ export function card(r: Reading, active: number, answer?: Answer, again = ""): s
   // 제목은 글에 있는 말 그대로 적는다. 기호와 짜임, 긴 말은 사전에 올린 이름으로 부른다.
   const own = tidy(m.text);
   const said = !["기호", "짜임"].includes(m.entry.kind) && own.length <= 14;
+  const title = said ? own : m.entry.head;
+  // 물어봐야 고칠 수 있는 말이면 문장을 고쳐 쓰는 칸부터 편다. 글 전체에 흩어진 서식은 고쳐 쓸 문장이 없다.
+  const asks = m.how === "ask" && m.count === 1;
+  const later = m.count === 1 && !asks ? `<button type="button" data-do="write" class="${slip} border-hair">문장 고쳐 쓰기</button>` : "";
+  const told = answer ? `<button type="button" data-do="answer" class="${slip} border-pen mt-4 w-full flex-wrap gap-x-3"><span class="text-pencil text-sm">글쓴이의 대답</span><span class="font-pen text-pen text-[1.6rem] leading-8">${esc(answer.to)}</span></button>` : "";
+  const buttons = `<div class="${asks ? "mt-2" : "mt-4"} flex flex-wrap gap-2">${asks ? SWAP : ""}${slips(m)}<button type="button" data-do="keep" class="${slip} border-hair">그대로 두기</button>${later}</div>`;
+  const form = m.count === 1 ? rewrite(r, m, asks) : "";
   return `
 <header class="flex items-start gap-x-3">
   <div class="min-w-0 flex-1">
-    <h2 class="font-serif text-2xl leading-tight font-black">${esc(said ? own : m.entry.head)}</h2>
-    <p class="text-pencil mt-0.5 text-sm">${m.entry.kind}${said && own !== m.entry.head ? ` ‘${esc(m.entry.head)}’` : ""}</p>
+    <h2 class="font-serif ${title.length > 9 ? "text-xl" : "text-2xl"} leading-tight font-black">${esc(title)}</h2>
+    <p class="text-pencil mt-0.5 text-sm">${m.entry.kind}${said && own !== m.entry.head ? ` ‘${esc(m.entry.head)}’` : ""}${m.count > 1 ? `, 이 글에 ${m.count}곳` : ""}</p>
   </div>
   <p class="text-pencil pt-1.5 text-sm whitespace-nowrap">${order}</p>
   <span class="max-desk:hidden -mt-1 -mr-2 flex">${STEPS}</span>
 </header>
 <p class="mt-2 leading-7">${m.red ? "" : "사람도 곧잘 쓰는 말이라 연필로만 그었다. "}${esc(m.entry.mean)}</p>
 ${again && `<p class="text-pen mt-1"><a class="underline-offset-4 hover:underline" href="#ledger">${again}</a></p>`}
-<div class="mt-4 flex flex-wrap gap-2">${slips(m, answer)}<button type="button" data-do="keep" class="${slip} border-hair">그대로 두기</button></div>
-<form data-write class="mt-4">
-  <label class="text-[0.95rem]" for="own">${esc(m.entry.ask ?? "다른 말로 쓰면?")}</label>
-  <span class="border-ink mt-1 flex items-end border-b">
-    <input id="own" name="own" autocomplete="off" enterkeyhint="done" placeholder="‘${esc(tidy(m.text).slice(0, 14))}’ 자리에 쓸 말" class="placeholder:text-pencil/80 min-w-0 flex-1 bg-transparent py-2 text-base outline-none" />
-    <button class="hover:text-pen min-h-11 px-3 font-semibold">넣기</button>
-  </span>
-  ${blank(r.text, m)}
-</form>`;
+${told}${asks ? form + buttons : buttons + form}`;
 }
 
-/** 휴대폰에서는 교정지 밑의 단추가 멀어서 카드 끝에도 둔다. */
-export function tools(r: Reading, undo: boolean): string {
+/** 고친 자리를 누르면 앞 글과 지금 글을 나란히 보인다. */
+export function compared(text: string, spots: Spot[], look: number): string {
+  const { from, to, was } = spots[look];
+  const now = tidy(text.slice(from, to));
+  const row = (name: string, words: string) => `<div class="flex gap-x-4 py-2"><dt class="text-pencil w-10 shrink-0 pt-0.5 text-sm">${name}</dt><dd class="font-serif min-w-0 text-lg leading-7">${words}</dd></div>`;
+  return `
+<header class="flex items-baseline justify-between gap-x-3">
+  <h2 class="font-serif text-2xl leading-tight font-black">고친 자리</h2>
+  <p class="text-pencil text-sm tabular-nums">${look + 1} / ${spots.length}</p>
+</header>
+<dl class="border-hair mt-3 border-y">${row("앞", tidy(was) ? `<s class="decoration-pen">${esc(tidy(was))}</s>` : "없던 말")}${row("지금", now ? `<span class="text-pen">${esc(now)}</span>` : "뺐다")}</dl>
+<div class="mt-4 flex flex-wrap gap-2">
+  <button type="button" data-do="revert" class="${slip} font-semibold">이 자리만 되돌리기</button>
+  <button type="button" data-do="start" class="${slip} border-hair">고친 대로 두기</button>
+</div>`;
+}
+
+/** 교정지 밑의 단추가 화면에 없을 때 카드 끝에서 대신하는 단추. 휴대폰에서는 늘 보인다. */
+export function tools(r: Reading, undo: boolean, changed: boolean): string {
   const bulk = r.ready >= 2 ? `<button type="button" data-do="bulk" class="${slip}">바로 고칠 ${r.ready}곳 한꺼번에 고치기</button>` : "";
-  const back = undo ? `<button type="button" data-do="undo" class="hover:text-pen min-h-11 underline underline-offset-4">되돌리기</button>` : "";
-  return bulk || back ? `<div class="desk:hidden border-hair mt-5 flex items-center justify-between gap-4 border-t pt-3">${bulk}${back}</div>` : "";
+  const back = undo ? `<button type="button" data-do="undo" class="${plain}">되돌리기</button>` : "";
+  const take = changed && r.red ? `<button type="button" data-do="copy" class="${plain}">복사</button>` : "";
+  return bulk || back ? `<div class="border-hair desk:group-data-[far=true]/card:flex mt-5 hidden flex-wrap items-center gap-x-5 gap-y-2 border-t pt-3 max-desk:flex">${bulk}${back}${take}</div>` : "";
 }
 
 /** AI 가 답 100편에 한 편도 안 쓰는 사람 말. 첫 화면의 귀띔에 쓴다. */
 const rarest = Object.entries(desk.saram).filter(([, share]) => share < 1).map(([id]) => id);
 
-/** 빨간 줄을 다 지운 뒤에 보이는 카드. start 는 글을 붙였을 때의 빨간 줄 수와 뭍까지의 거리, noted 는 장부에 적은 글인지다. */
-export function finished(r: Reading, start: { red: number; ri: number }, noted = false): string {
-  if (r.trouble) return `<p class="font-serif text-xl leading-8">${tally(r)}</p><p class="text-pencil mt-3">후기, 공지, 상세페이지, 메일처럼 내 이름으로 낼 글이면 된다.</p>`;
+/** 글을 다 살핀 뒤에 보이는 카드. start 는 글을 붙였을 때의 빨간 줄 수와 뭍까지의 거리, changed 는 글이 달라졌는지, noted 는 장부에 적은 글인지다. */
+export function finished(r: Reading, start: { red: number; ri: number }, { changed = false, noted = false } = {}): string {
+  const again = `<button type="button" data-do="paste" class="${changed ? slip : "bg-ink text-paper hover:bg-pen min-h-11 px-5 font-semibold transition-colors"}">${r.trouble ? "내 글 붙이기" : "다른 글 붙이기"}</button>`;
+  if (r.trouble) return `<p class="font-serif text-xl leading-8">${tally(r)}</p><p class="text-pencil mt-3">후기, 공지, 상세페이지, 메일처럼 내 이름으로 낼 글이면 된다.</p><div class="mt-5">${again}</div>`;
   const short = tooShort(r, start.red);
   const mended = Math.max(0, start.red - r.kept);
   const title = short ? "그을 데가 없다" : !start.red ? "빨간 줄이 없다" : mended ? "교정을 마쳤다" : "모두 그대로 두었다";
@@ -326,16 +388,20 @@ export function finished(r: Reading, start: { red: number; ri: number }, noted =
       ? "사전에 있는 AI 말투가 하나도 나오지 않았다. 사람이 썼다는 뜻은 아니다."
       : r.kept
         ? `${mended ? `${mended}곳을 고치고 ${r.kept}곳은 그대로 두었다` : `빨간 줄 ${r.kept}곳을 고치지 않았다`}. 뭍까지 ${r.ri}리 남은 자리다. 내가 늘 쓰는 말이어서 두었으면 그걸로 됐다.`
-        : `빨간 줄 ${start.red}곳을 지우고 ${start.ri ? `${start.ri}리를 건너 ` : ""}뭍에 닿았다.`;
+        : `빨간 줄 ${start.red}곳을 지우고 ${start.ri ? `${start.ri}리를 건너 ` : ""}뭍에 닿았다. 사전에 있는 말은 다 봤다.`;
   const heads = r.saram.slice(0, 6).map((s) => `<span class="whitespace-nowrap">‘${esc(s.head)}’</span>`).join(", ");
   const own = r.saram.length
-    ? `사람이 AI보다 훨씬 자주 쓰는 말이 ${r.saram.length}가지 들었다. ${heads}${r.saram.length > 6 ? " …" : ""}`
+    ? `사람이 AI보다 훨씬 자주 쓰는 말이 ${r.saram.length}가지 들었다(${heads}${r.saram.length > 6 ? " …" : ""}).`
     : `사람 냄새가 나는 말은 아직 없다. ${["deorago", "geureonde", "neyo", "amuteun"].filter((id) => rarest.includes(id)).slice(0, 2).map((id) => `<span class="whitespace-nowrap">‘${headOf(id)}’</span>`).join(", ")} 같은 말은 AI 답 100편에 한 편이 안 나온다.`;
   return `
-${short || (start.red && !mended) ? "" : `<p class="text-pen border-pen animate-stamp font-serif float-right -mt-1 ml-4 flex size-20 -rotate-9 flex-col items-center justify-center rounded-full border-3 leading-none font-black" aria-hidden="true"><span class="text-2xl leading-7">교료</span><span class="font-sans text-[0.7rem] font-semibold">다 고침</span></p>`}
+${mended ? `<p class="text-pen border-pen animate-stamp font-serif float-right -mt-1 ml-4 flex size-20 -rotate-9 items-center justify-center rounded-full border-3 text-2xl leading-none font-black" aria-hidden="true">교료</p>` : ""}
 <h2 class="font-serif text-2xl leading-tight font-black">${title}</h2>
 <p class="mt-3">${what}</p>
-<p class="mt-3">${own} <a class="hover:text-pen whitespace-nowrap underline underline-offset-4" href="${base}/saram/">AI가 좀처럼 안 하는 말</a></p>
+<div class="mt-5 flex flex-wrap gap-2">
+  ${changed ? `<button type="button" data-do="copy" class="bg-ink text-paper hover:bg-pen min-h-11 px-5 font-semibold transition-colors">고친 글 복사</button>` : again}
+  ${start.ri > r.ri ? `<button type="button" data-do="picture" class="${slip}">뱃길 그림 저장</button>` : ""}
+</div>
+<p class="mt-5">${own} <a class="hover:text-pen whitespace-nowrap underline underline-offset-4" href="${base}/saram/">AI가 좀처럼 안 하는 말</a></p>
 <form data-add class="mt-4">
   <label for="more">후기라면 겪은 일 한 줄을 보탠다</label>
   <span class="border-ink mt-1 flex items-end border-b">
@@ -343,10 +409,6 @@ ${short || (start.red && !mended) ? "" : `<p class="text-pen border-pen animate-
     <button class="hover:text-pen min-h-11 px-3 font-semibold">보태기</button>
   </span>
 </form>
-<div class="mt-6 flex flex-wrap gap-2">
-  <button type="button" data-do="copy" class="bg-ink text-paper hover:bg-pen min-h-11 px-5 font-semibold transition-colors">고친 글 복사</button>
-  ${start.ri > r.ri ? `<button type="button" data-do="picture" class="${slip}">뱃길 그림 저장</button>` : ""}
-</div>
-${noted ? `<p class="mt-4"><a class="hover:text-pen underline underline-offset-4" href="#ledger">장부에 적었다. 그동안 내 글에 묻어 온 말 보기</a></p>` : ""}
+${noted ? `<p class="mt-5"><a class="hover:text-pen underline underline-offset-4" href="#ledger">장부에 적었다. 그동안 내 글에 묻어 온 말 보기</a></p>` : ""}
 <p class="text-pencil mt-4 text-sm">사전은 매주 새 답으로 다시 센다. 쓸 만했다면 <a class="text-ink hover:text-pen underline underline-offset-4" href="https://github.com/gyulbbe/ai-saturi" target="_blank" rel="noopener">GitHub에 별</a>을 달아 둔다.</p>`;
 }

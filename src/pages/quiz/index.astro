@@ -42,6 +42,7 @@ const marks = ["①", "②", "③", "④"];
 </Page>
 
 <script>
+  import { clip } from "../../scripts/clip";
   import { josa } from "../../../engine/index.mjs";
   import { pen } from "../../lib/sheet";
   import { spread } from "../../scripts/notes";
@@ -152,12 +153,11 @@ const marks = ["①", "②", "③", "④"];
     if (el.matches("[data-share]")) {
       const text = stage.dataset.score!;
       const told = stage.querySelector("[data-told]")!;
-      try {
-        if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ text });
-        else { await navigator.clipboard.writeText(text); told.textContent = "점수를 복사했다. 붙여 넣어 보낸다."; }
-      } catch (error) {
-        if ((error as Error).name !== "AbortError") told.textContent = "보내지 못했다. 화면을 찍어 보낸다.";
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+        const how = await navigator.share({ text }).then(() => "", (error: Error) => error.name);
+        if (!how || how === "AbortError") return;
       }
+      told.textContent = (await clip(text)) ? "점수를 복사했다. 붙여 넣어 보낸다." : "보내지 못했다. 화면을 찍어 보낸다.";
     }
   });
   document.addEventListener("keydown", (e) => {

@@ -12,6 +12,7 @@ import quizFile from "../../data/stats/quiz.json";
 import quotesFile from "../../data/stats/quotes.json";
 import weeksFile from "../../data/stats/weeks.json";
 import { HUMAN, josa, RUMORS, WORDS } from "../../engine/index.mjs";
+import { rumorRows } from "../../scripts/lib/rumors.mjs";
 import { saramRows as compare } from "../../scripts/lib/saram.mjs";
 
 export type LandId = "chatgpt" | "claude" | "gemini" | "google" | "naver-tab" | "naver-brief";
@@ -66,8 +67,7 @@ export function headline(t: Turn): string[] {
   if (Math.abs(was - now) / Math.max(was, now) >= 0.3) return [`답이 ${was}어절에서`, `${now}어절로 ${now < was ? "짧아졌다" : "길어졌다"}`];
   // 기호와 짜임은 소리 내어 읽을 수 없어 뺀다.
   const first = (list: Shift[]) => list.map((s) => wordOf(s.id)).find((w) => !["짜임", "기호"].includes(w.kind))!.head;
-  const quote = (word: string) => `‘${word}’${josa(word, "가")}`;
-  return [`${quote(first(t.down))} 줄고`, `${quote(first(t.up))} 늘었다`];
+  return [`${j(`‘${first(t.down)}’`, "가")} 줄고`, `${j(`‘${first(t.up)}’`, "가")} 늘었다`];
 }
 /** 옛 모델까지 아우른 모델 이름 */
 export const modelOf = (id: string) => retired.find((r) => r.id === id)?.name ?? landOf(id).model;
@@ -88,15 +88,8 @@ export const saramRows = compare(saram, latest, human) as ((typeof saram)[number
 /** 사람이 여섯 AI 어느 쪽보다 두 배 넘게 쓰는 말 */
 export const mute = saramRows.filter((r) => r.times >= 2);
 
-/** AI 말투라는 소문이 도는 말을 재 본 것. 1만 어절에 몇 번으로 견주고, 사람 쪽은 전체 글과 추천 글 가운데 결론에 불리한 쪽을 쓴다. */
-export const trials = rumors.map((w) => {
-  const { per10k } = latest.entries[w.id];
-  const own = [human.entries[w.id].per10k, human.entries[w.id].advicePer10k];
-  const top = lands.reduce((a, b) => (per10k[b.id] > per10k[a.id] ? b : a)).id;
-  const ai = per10k[top];
-  const fair = Math.min(...own) / Math.max(ai, 0.05);
-  return { ...w, top, ai, fair, unfair: ai / Math.max(...own), human: fair >= 1.5 ? Math.min(...own) : Math.max(...own) };
-});
+/** AI 말투라는 소문이 도는 말을 재 본 것 */
+export const trials = rumorRows(rumors, latest, human) as ((typeof rumors)[number] & { top: LandId; ai: number; low: number; high: number; side: "free" | "guilty" | "even"; ratio: number; span: [number, number] })[];
 
 /** 같은 회사의 모델을 나온 차례로 늘어놓은 것. 옛 모델은 마지막으로 잰 주의 값을 쓴다. */
 export const lines = (["chatgpt", "claude", "gemini"] as LandId[]).map((land) => {
@@ -150,7 +143,7 @@ export const REPO = "https://github.com/gyulbbe/ai-saturi";
 
 // ── 적기 ────────────────────────────────────────────────────────────
 export const num = (n: number) => n.toLocaleString("ko-KR");
-/** 낱말에 맞는 조사를 붙인다. j("네이버 AI탭", "가") → "네이버 AI탭이" */
+/** 낱말에 맞는 조사를 붙인다. j("네이버 AI탭", "가") → "네이버 AI탭이", j("‘또한’", "는") → "‘또한’은" */
 export const j = (word: string, particle: string) => word + josa(word, particle);
 export const per = (n: number) => (n >= 10 ? String(Math.round(n)) : n >= 1 ? n.toFixed(1).replace(/\.0$/, "") : n < 0.05 ? "0" : n.toFixed(1));
 export const day = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); return `${y}년 ${m}월 ${d}일`; };

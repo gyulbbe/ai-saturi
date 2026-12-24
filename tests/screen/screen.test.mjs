@@ -26,6 +26,8 @@ const DESK = { width: 1280, height: 800 };
 const REVIEW = "연남동 카페를 정리해 드립니다. 뛰어난 커피 맛을 자랑하는 곳입니다. 다만 주말에는 대기가 있을 수 있으니 미리 확인하는 것이 좋습니다. 부담 없이 들르기 좋은 곳을 찾는 분께 추천합니다. 가격은 지점에 따라 달라질 수 있으니 참고하시기 바랍니다.";
 const NOTICE = "연말 영업시간을 안내해 드립니다. 다만 예약 상황에 따라 대기 시간이 달라질 수 있으니 방문 전 전화로 확인하시는 것이 좋습니다. 원하시는 메뉴를 미리 알려주시면 더 빠르게 준비해 드리겠습니다. 포장 주문 시에는 특별 할인 혜택을 제공합니다.";
 
+const PLAIN = "퇴근하고 배고파서 그냥 눈에 보이는 순댓국집에 들어갔다. 자리가 하나 남아 있었는데 옆 테이블 아저씨들이 소주를 벌써 세 병째 비우고 있어서 좀 시끄럽더라. 특 하나 시켰는데 만 이천 원. 고기가 진짜 많이 들었고 김치는 좀 셔서 나는 좋았는데 엄마는 싫어할 듯.";
+
 /** 새 창에서 쪽을 연다. 복사와 붙이기는 창 안의 가짜 클립보드로 한다. 오류가 나면 끝에서 걸린다. */
 async function visit(t, path, size = DESK, options = {}) {
   const context = await browser.newContext({ viewport: size, ...options });
@@ -93,6 +95,51 @@ for (const [name, size] of [["휴대폰", PHONE], ["컴퓨터", DESK]]) {
     assert.equal(await held(page), mended);
   });
 
+  test(`${name}: 고친 자리를 누르면 앞 글을 보이고 그 자리만 되돌린다`, async (t) => {
+    const page = await visit(t, "", size);
+    const spots = page.locator("[data-mirror] [data-s]");
+    await paste(page, REVIEW);
+    await press(page, "bulk");
+    const all = await spots.count();
+    assert.ok(all >= 2, `고친 자리 ${all}곳`);
+    // 뺀 자리는 폭이 없어서 누르는 일만 흉내 낸다.
+    await spots.first().dispatchEvent("click");
+    const was = (await page.locator("[data-body] s").textContent()).trim();
+    assert.ok(REVIEW.includes(was) && !(await text(page)).includes(was), was);
+    await press(page, "revert");
+    assert.ok((await text(page)).includes(was));
+    assert.equal(await spots.count(), all - 1);
+    await page.reload();
+    await page.waitForSelector("html[data-desk-ready]");
+    assert.equal(await spots.count(), all - 1, "새로 고쳐도 고친 자리가 남는다");
+  });
+
+  test(`${name}: 줄 그은 문장을 내 말로 고쳐 쓴다`, async (t) => {
+    const page = await visit(t, "", size);
+    await paste(page, REVIEW);
+    if (size === PHONE) await press(page, "start");
+    for (let i = 0; i < 9 && !(await page.locator("#own").isVisible()); i++) await press(page, "keep");
+    const [box, first] = [page.locator("#own"), await reds(page)];
+    await box.click();
+    const picked = await box.evaluate((b) => b.value.slice(b.selectionStart, b.selectionEnd));
+    assert.ok(picked && REVIEW.includes(picked), "줄 그은 말이 골라져 있다");
+    await page.keyboard.type("고소한");
+    await page.keyboard.press("Enter");
+    assert.ok((await text(page)).includes("고소한"));
+    assert.equal(await reds(page), first - 1);
+  });
+
+  test(`${name}: 줄 그을 데 없는 글에는 도장도 복사도 내밀지 않는다`, async (t) => {
+    const page = await visit(t, "", size);
+    await paste(page, PLAIN);
+    assert.match(await page.locator("[data-tally]").innerText(), /빨간 줄이 없다/);
+    if (size === PHONE) await press(page, "start");
+    const card = await page.locator("[data-body]").innerText();
+    assert.match(card, /사람이 썼다는 뜻은 아니다/);
+    assert.doesNotMatch(card, /교료|고친 글 복사/);
+    assert.equal(await page.locator("[data-do=copy]:visible:enabled").count(), 0);
+  });
+
   test(`${name}: 장부에 글은 남기지 않고 되풀이된 말만 남긴다`, async (t) => {
     const page = await visit(t, "", size);
     const book = () => page.evaluate(() => localStorage.getItem("ai-saturi:ledger") ?? "[]");
@@ -105,7 +152,7 @@ for (const [name, size] of [["휴대폰", PHONE], ["컴퓨터", DESK]]) {
     assert.doesNotMatch(await book(), /연남동|커피|연말|예약/);
     assert.match(await ledger.innerText(), /2편 가운데 2편/);
     await ledger.locator("[data-do=ask]").click();
-    assert.match(await held(page), /^내 글을 다듬을 때 아래 말은 쓰지 마[\s\S]*"다만" \(2편\)/);
+    assert.match(await held(page), /^내 글을 다듬을 때 아래 말은 쓰지 마[\s\S]*내 글 2편[\s\S]*"다만" \(2편\)/);
     await ledger.locator("[data-do=burn]").click();
     await ledger.locator("[data-do=burn]").click();
     assert.equal(await book(), "[]");
@@ -156,6 +203,22 @@ test("자바스크립트를 꺼도 줄 그은 글과 숫자를 읽는다", async
   assert.ok((await reds(page)) > 5);
   const words = await page.locator("body").innerText();
   for (const need of ["AI 말투만 골라", "제미나이", "출처: GenRank.com"]) assert.ok(words.includes(need), need);
+});
+
+test("새 방식의 복사를 막은 브라우저에서도 복사가 된다", async (t) => {
+  const page = await visit(t, "", DESK, { permissions: ["clipboard-read", "clipboard-write"] });
+  // 막힌 것처럼 꾸미고, 옛 방식이 고른 글을 엿본다.
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new DOMException("막음", "NotAllowedError"));
+    document.addEventListener("copy", () => (window.took = document.activeElement.value));
+  });
+  await press(page, "bulk");
+  await press(page, "copy");
+  await page.locator("[data-do=copy]", { hasText: "복사했다" }).first().waitFor();
+  assert.equal(await page.evaluate(() => window.took), await text(page));
+  await page.locator("#ledger [data-do=ask]").click();
+  await page.locator("#ledger [data-do=ask]", { hasText: "복사했다" }).waitFor();
+  assert.match(await page.evaluate(() => window.took), /^내 글을 다듬을 때/);
 });
 
 test("교정기를 받지 못하면 그렇다고 알린다", async (t) => {

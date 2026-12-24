@@ -27,7 +27,7 @@ const head = (text: string) => text.replace(/\*\*/g, "");
 const cafe = read(SAMPLES[0].text);
 const ear = quiz.find((q) => q.land === "claude" && q.text.length <= 40) ?? quiz[0];
 /** 가장 억울한 말. 제목에 쓰는 ‘또한’이 먼저다. */
-const wronged = trials.find((w) => w.head === "또한") ?? trials.reduce((a, b) => (b.fair > a.fair ? b : a));
+const wronged = trials.find((w) => w.head === "또한" && w.side === "free") ?? trials[0];
 /** 이름이 짧은 업종 여섯. 칸 안에 낱말과 배수가 한 줄로 들어가야 한다. */
 const briefly = fields.filter((f) => f.name.length + head(wordOf(f.special[0].id).head).length <= 16).sort((a, b) => b.special[0].lift - a.special[0].lift).slice(0, 6);
 const firsts = (c: Card) => (["chatgpt", "claude", "gemini", "naver-tab", "google"] as LandId[]).filter((l) => c.now[l]).slice(0, 3).map((l) => ({ name: landOf(l).name, first: c.now[l]!.first }));
@@ -116,7 +116,7 @@ const big = "font-serif font-black leading-[1.22] tracking-[-0.025em]";
           <h1 class={`${big} text-[78px]`}>‘또한’은<br />지우지 않아도<br />된다</h1>
           <div class="text-[30px]">
             <p class="text-pencil mb-6 text-[24px]">1만 어절에 몇 번 쓰나</p>
-            {[{ name: "사람 글", v: wronged.human, color: "bg-pen" }, { name: `${landOf(wronged.top).name}, AI 가운데 으뜸`, v: wronged.ai, color: "bg-ink" }].map((r, _, all) => <div class="mb-7"><p>{r.name}</p><p class="mt-2 flex items-center gap-4"><span class={`${r.color} h-6 rounded-r-xs`} style={`width:${(r.v / all[0].v) * 330}px`}></span><b class="text-[40px] font-semibold">{per(r.v)}</b></p></div>)}
+            {[{ name: "사람 글", v: wronged.low, color: "bg-pen" }, { name: `${landOf(wronged.top).name}, AI 가운데 으뜸`, v: wronged.ai, color: "bg-ink" }].map((r, _, all) => <div class="mb-7"><p>{r.name}</p><p class="mt-2 flex items-center gap-4"><span class={`${r.color} h-6 rounded-r-xs`} style={`width:${(r.v / all[0].v) * 330}px`}></span><b class="text-[40px] font-semibold">{per(r.v)}</b></p></div>)}
           </div>
         </div>
       )}
