@@ -54,7 +54,7 @@ const habits: [string, string[]][] = [
 
         <div data-sheet class="crop-marks desk:px-11 desk:py-9 mt-3 px-5 py-6">
           <div class="relative">
-            <div data-mirror class="manuscript" set:html={paint(sample.text, r.marks, active)} />
+            <div data-mirror class="manuscript drawing" set:html={paint(sample.text, r.marks, active)} />
             <textarea data-input aria-label="고칠 글" spellcheck="false" placeholder="여기에 글을 붙인다" class="manuscript caret-pen selection:bg-pen/20 placeholder:text-pencil pointer-events-none absolute inset-0 size-full resize-none overflow-hidden bg-transparent text-transparent outline-none selection:text-transparent focus:pointer-events-auto">{sample.text}</textarea>
           </div>
         </div>

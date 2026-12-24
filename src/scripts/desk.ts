@@ -56,8 +56,13 @@ function answerFor(m: Mark | undefined): Answer | undefined {
 }
 
 // ── 그리기 ──────────────────────────────────────────────────────────
-function draw({ typing = false } = {}) {
-  mirror.innerHTML = paint(text, now.marks, active);
+function draw({ typing = false, fresh = false, still = false } = {}) {
+  if (!still) {
+    mirror.classList.toggle("drawing", fresh);
+    // 줄이 많아도 다 긋는 데 1.5초를 넘기지 않는다.
+    mirror.style.setProperty("--step", `${Math.min(90, 1500 / Math.max(1, now.marks.length)).toFixed(1)}ms`);
+    mirror.innerHTML = paint(text, now.marks, active);
+  }
   if (input.value !== text) input.value = text;
   settle();
   el("tally").innerHTML = tally(now);
@@ -164,7 +169,7 @@ function load(next: string, from: Sample | null) {
   start = setOut(now);
   route = [now.at];
   open(false);
-  draw();
+  draw({ fresh: true });
 }
 function undo() {
   const back = past.pop();
@@ -270,7 +275,7 @@ input.addEventListener("input", (e) => {
     if (text.length - (past.at(-1)?.text.length ?? 0) > text.length / 2) [sample, start, route] = [null, setOut(now), [now.at]];
     input.blur();
   }
-  draw({ typing: !pasted && phone.matches });
+  draw({ typing: !pasted && phone.matches, fresh: pasted });
 });
 
 document.addEventListener("click", (e) => {
@@ -337,7 +342,8 @@ if (saved) {
   past.length = 0;
 }
 open(false);
-draw();
+// 줄은 서버에서 이미 그어 두었다. 긋고 있는 줄을 지우고 다시 긋지 않는다.
+draw({ still: true });
 document.documentElement.dataset.deskReady = "";
 document.fonts.ready.then(settle);
 new ResizeObserver(settle).observe(mirror);

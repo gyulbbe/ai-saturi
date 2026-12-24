@@ -43,6 +43,7 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       transition-duration: 0.01ms !important;
     }
   }
@@ -52,23 +53,24 @@
    줄은 그림이라 글이 두 줄로 꺾여도 줄마다 새로 그어진다. */
 @utility pen-strike {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M.5 11.6C18 9.6 41 12.4 63 10.4 78 9 90 10.2 99.5 8.6' fill='none' stroke='%23cf2418' stroke-width='1.7' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-  background-size: 100% 100%;
+  background-size: var(--ink, 100%) 100%;
   background-repeat: no-repeat;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 @utility pen-wave {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='6'%3E%3Cpath d='M0 3.6C2.3.8 4.6.8 7 3.2S11.7 5.8 14 3.6' fill='none' stroke='%23cf2418' stroke-width='1.5'/%3E%3C/svg%3E");
-  background-position: 0 100%;
-  background-size: 14px 6px;
-  background-repeat: repeat-x;
+  /* 앞의 흰 띠는 줄을 긋는 동안만 아직 긋지 않은 데를 가린다. */
+  background-image: linear-gradient(var(--color-paper), var(--color-paper)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='6'%3E%3Cpath d='M0 3.6C2.3.8 4.6.8 7 3.2S11.7 5.8 14 3.6' fill='none' stroke='%23cf2418' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-position: 100% 100%, 0 100%;
+  background-size: calc(100% - var(--ink, 100%)) 7px, 14px 6px;
+  background-repeat: no-repeat, repeat-x;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 @utility pencil-line {
   background-image: linear-gradient(var(--color-pencil), var(--color-pencil));
   background-position: 0 calc(100% - 0.1em);
-  background-size: 100% 1px;
+  background-size: var(--ink, 100%) 1px;
   background-repeat: no-repeat;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -101,6 +103,27 @@
     height: 0.9em;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M1 13.5C6 13 10.5 11 13 7.6 14.8 5 13.6 2 11.2 2.6 8.6 3.3 9 7.4 11.8 9.4 13.8 10.8 16.4 10.8 19 9.6' fill='none' stroke='%23cf2418' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
     pointer-events: none;
+  }
+}
+/* 새 글이 오면 빨간 펜이 앞에서부터 차례로 지나간다. 고치는 동안에는 다시 긋지 않는다. */
+@property --ink {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@keyframes ink {
+  from { --ink: 0%; }
+}
+@keyframes jot {
+  from { clip-path: inset(-20% 105% -20% -5%); }
+  to { clip-path: inset(-20% -5% -20% -5%); }
+}
+@utility drawing {
+  & [data-i] {
+    --at: calc(var(--n) * var(--step, 90ms) + 0.3s);
+    animation: ink 0.32s ease-out var(--at) both;
+    &::before { animation: jot 0.3s ease-out calc(var(--at) + 0.18s) both; }
+    &::after { animation: jot 0.2s ease-out calc(var(--at) + 0.26s) both; }
   }
 }
 /* 교정지 네 귀퉁이의 재단 표시 */

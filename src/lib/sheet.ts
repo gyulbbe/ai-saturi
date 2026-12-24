@@ -120,7 +120,7 @@ export function paint(text: string, marks: Mark[], active = -1): string {
   const html = weave(text, marks, (m, i, style, first) => {
     const label = m.red ? `${tidy(m.text)}. ${m.how === "swap" ? `고칠 말 ${m.pen}` : m.how === "cut" ? "빼도 되는 말" : m.pen}` : `${tidy(m.text)}. 연필 줄`;
     const role = first ? `role="button" tabindex="0" ${m.red && m.pen ? `data-pen="${esc(m.pen)}"` : ""} aria-label="${esc(label)}"` : `aria-hidden="true"`;
-    return `${role} data-i="${i}" class="relative cursor-pointer rounded-sm transition-colors ${style} ${i === active ? "bg-blot" : "hover:bg-blot/70"}"`;
+    return `${role} data-i="${i}" style="--n:${i}" class="relative cursor-pointer rounded-sm transition-colors ${style} ${i === active ? "bg-blot" : "hover:bg-blot/70"}"`;
   });
   return `${html}\u200b`;
 }
