@@ -8,6 +8,8 @@
 
 글은 기기를 떠나지 않는다. 줄을 긋고 고치는 데 AI를 부르지 않으므로 고친 글에 다른 AI 말투가 묻어나지 않는다.
 
+내 글을 붙일 때마다 그어진 말이 그 기기의 [장부](https://gyulbbe.github.io/ai-saturi/#ledger)에 남는다. 몇 편이 쌓이면 자꾸 묻어 오는 말이 보이고, 그 말을 빼 달라는 부탁말을 복사해 다음 글을 맡길 때 붙인다.
+
 ## 순위표를 방언 조사지로 읽는다
 
 방언을 조사할 때는 여러 고장 사람에게 같은 것을 묻고 대답을 들리는 대로 받아 적는다. [GenRank.com](https://www.genrank.com/ko-kr)은 매주 여섯 AI에게 한국어 질문 2,900여 개를 똑같이 던지고 답을 글자 그대로 남긴다. 브랜드 순위를 내려고 모은 답이지만, 순위를 걷어 내고 말투만 읽으면 여섯 고장의 방언 조사지다.
@@ -33,7 +35,7 @@
 |---|---|---|
 | 독창성 | [교정지](https://gyulbbe.github.io/ai-saturi/). 순위, 점검 보고서, AI끼리 견주는 표가 아니라 남의 답으로 내 글을 고친다 | [src/scripts/desk.ts](src/scripts/desk.ts) |
 | 데이터의 새 쓰임 | 브랜드 순위용 답 원문을 말투 자료로 쓴다. 여기 아니면 못 보는 사실은 [말투 소식](https://gyulbbe.github.io/ai-saturi/news/)과 [억울한 말](https://gyulbbe.github.io/ai-saturi/innocent/)에 근거 문장과 함께 있다 | [scripts/stats.mjs](scripts/stats.mjs), [scripts/moves.mjs](scripts/moves.mjs) |
-| 사용자와 문제 | AI로 다듬은 글을 내 이름으로 올리기 직전의 사람. 첫 화면에 보기 글이 이미 펼쳐져 있어 읽지 않고 눌러 본다 | [src/pages/index.astro](src/pages/index.astro) |
+| 사용자와 문제 | AI로 다듬은 글을 내 이름으로 올리기 직전의 사람. 첫 화면에 보기 글이 이미 펼쳐져 있어 읽지 않고 눌러 본다. 다음 글을 쓸 때는 [장부](https://gyulbbe.github.io/ai-saturi/#ledger)에 쌓인 내 버릇을 보러 온다 | [src/pages/index.astro](src/pages/index.astro), [src/scripts/ledger.ts](src/scripts/ledger.ts) |
 | 핵심 기능 | 글을 바꾸면 줄, 고칠 말, 배의 자리가 달라진다. 고치기, 되돌리기, 복사까지 한 화면에서 끝난다 | [engine/](engine), 시험은 [tests/](tests) |
 | 디자인과 만듦새 | 흰 종이, 검은 잉크, 빨간 펜, 연필. 색은 넷뿐이고 카드 격자와 아이콘이 없다. 폭마다 확인한 것은 [아래](#화면-폭마다-확인한-것) | [src/styles/global.css](src/styles/global.css), [src/components/SeaChart.astro](src/components/SeaChart.astro) |
 | 검색 노출 | [낱말](https://gyulbbe.github.io/ai-saturi/word/daman/) 144쪽, [질문](https://gyulbbe.github.io/ai-saturi/q/attractions-families-ko/) 105쪽, [업종](https://gyulbbe.github.io/ai-saturi/field/products-fashion/) 38쪽, [AI](https://gyulbbe.github.io/ai-saturi/ai/claude/) 6쪽이 저마다 제목, 설명, 공유 그림을 갖는다 | [scripts/check-site.mjs](scripts/check-site.mjs)가 쪽마다 훑는다 |
@@ -62,6 +64,7 @@ npm ci
 npm test          # 줄 긋기와 고치기 시험
 npm run dev       # http://localhost:4321/ai-saturi/
 npm run site      # 누리집, 글꼴, 공유 그림을 만들고 빠진 것을 훑는다. Chrome이 깔려 있어야 한다
+npm run test:screen   # 만든 누리집을 Chrome으로 눌러 본다. 휴대폰과 컴퓨터 폭에서 고치기, 장부, 듣기평가까지
 ```
 
 Node 22를 쓴다. Windows에서 폴더 이름에 한글이 있으면 Node 22.13.1이 `.js`를 읽다 멈추는 것을 겪었다. 영문 폴더에 두면 된다.
@@ -104,11 +107,13 @@ npm run refresh                        # 다시 세어 data/stats를 바꾼다
 
 ![휴대폰, 태블릿, 컴퓨터 폭의 화면](docs/widths.png)
 
+배포할 때마다 [tests/screen](tests/screen/screen.test.mjs)이 Chrome으로 직접 눌러 보고, 하나라도 걸리면 올리지 않는다.
+
 | 확인한 것 | 결과 |
 |---|---|
 | 320, 375, 390, 768, 1280px에서 가로로 넘치는 쪽 | 없음 |
-| 휴대폰(375px)에서 받는 글꼴 | 첫 화면 146KB, 낱말 쪽 91KB. 쪽에 나오는 글자만 담아 [10분의 1로 줄였다](scripts/fonts.mjs) |
-| 글꼴이 0.6초 늦게 올 때 화면이 밀리는 정도(CLS, 375px) | 첫 화면 0.001, 낱말 쪽 0.001. 임시 글꼴의 폭과 높이를 본 글꼴에 [맞춰 두었다](src/styles/global.css) |
+| 휴대폰(375px)에서 받는 글꼴 | 첫 화면 153KB, 낱말 쪽 91KB. 쪽에 나오는 글자만 담아 [10분의 1로 줄였다](scripts/fonts.mjs) |
+| 글꼴이 0.6초 늦게 올 때 화면이 밀리는 정도(CLS, 375px) | 첫 화면 0.001, 낱말 쪽 0.001. 임시 글꼴의 폭과 높이를 본 글꼴과 [같게 해 두었다](src/styles/global.css) |
 | 자판만으로 줄 고르기, 고치기, 되돌리기 | 됨 |
 | 인터넷이 끊겨도 줄 긋기 | 됨. 글을 보내는 요청 0건 |
 | 자바스크립트를 끈 화면 | 사전, 지도, 숫자는 그대로 읽힌다 |
@@ -116,6 +121,7 @@ npm run refresh                        # 다시 세어 data/stats를 바꾼다
 ## 글과 키
 
 - 붙인 글은 브라우저 안에서만 다룬다. 글을 받는 서버가 없다.
+- 장부에는 날짜, 길이, 그어진 말의 이름만 그 기기에 적는다. 글은 적지 않고, ‘장부 지우기’를 누르면 다 지운다.
 - GenRank API 키는 `.env`와 저장소 비밀 값에만 있다. 커밋과 푸시 전에 [검사 스크립트](scripts/check-secrets.mjs)가 돌고, 배포할 때 지난 커밋과 배포 파일을 한 번 더 훑는다.
 - 답 원문은 저장소에 올리지 않는다. 세어 낸 숫자와 60자 이하 인용만 싣고, 인용마다 GenRank.com의 그 질문으로 가는 링크를 붙였다.
 
