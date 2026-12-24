@@ -5,7 +5,7 @@ import SeaChart from "../../components/SeaChart.astro";
 import Source from "../../components/Source.astro";
 import Page from "../../layouts/Page.astro";
 import { bars, mended, UNFAIR } from "../../lib/sheet";
-import { categoryUrl, fields, humanShare, j, landOf, lands, latest, per, quotes, to, wordOf, words } from "../../lib/site";
+import { categoryUrl, fields, humanShare, j, landOf, lands, latest, per, quotes, reportUrl, to, wordOf, words } from "../../lib/site";
 
 export function getStaticPaths() {
   // 이번 주에 줄을 긋지 않는 말도 쪽은 남긴다. 주마다 셈이 달라져도 공유된 주소가 끊기지 않는다.
@@ -63,6 +63,7 @@ const said = `${top.name}의 답 100편 가운데 ${per(e.share[top.id])}편`;
           ) : <p class="mt-3">기계가 대신 고쳐 줄 수 없는 말이다. 내가 겪은 것을 적어야 한다.</p>}
           {w.ask && <p class="mt-5">고치기 전에 스스로 묻는다. <span class="font-pen text-pen text-[1.7rem] leading-8">{w.ask}</span></p>}
           <p class="mt-6"><a href={to("/")} class="bg-ink text-paper hover:bg-pen inline-flex min-h-11 items-center px-5 font-semibold transition-colors">내 글에서 찾아보기</a></p>
+          <p class="text-pencil mt-4 text-sm">멀쩡한 말인데 줄을 그었으면 <a class="text-ink hover:text-pen underline underline-offset-4" href={reportUrl(head)}>GitHub에 알린다</a>.</p>
         </section>
 
         {pair && (

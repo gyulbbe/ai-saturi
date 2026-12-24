@@ -1,7 +1,7 @@
 ---
 import Source from "../../components/Source.astro";
 import Page from "../../layouts/Page.astro";
-import { drawn, humanShare, landOf, lands, latest, num, per, questionUrl, quotes, to, words } from "../../lib/site";
+import { drawn, humanShare, landOf, lands, latest, missingUrl, num, per, questionUrl, quotes, to, words } from "../../lib/site";
 
 const kinds = [
   ["맺음말", "문장을 닫는 말"], ["첫마디", "글을 여는 말"], ["끝인사", "글을 접는 말"], ["이음말", "문장을 잇는 말"],
@@ -29,9 +29,9 @@ const strongest = [...rows].sort((a, b) => b.share - a.share)[0];
 
     <form class="border-ink mt-8 flex max-w-[30rem] items-end border-b-2" role="search" data-find>
       <label for="q" class="sr-only">사전에서 찾기</label>
-      <input id="q" type="search" autocomplete="off" placeholder="사전에서 찾기. 이를테면 ‘꼽힙니다’" class="placeholder:text-pencil min-h-12 min-w-0 flex-1 bg-transparent text-lg outline-none" />
+      <input id="q" type="search" autocomplete="off" placeholder="사전에서 찾기. 이를테면 ‘꼽힙니다’" class="placeholder:text-pencil min-h-12 min-w-0 flex-1 bg-transparent text-lg outline-none [&::-webkit-search-cancel-button]:grayscale" />
     </form>
-    <p data-none hidden class="mt-6">사전에 없는 말이다. 사람도 흔히 쓰거나, AI가 생각보다 덜 쓰는 말일 수 있다. <a class="hover:text-pen underline underline-offset-4" href={to("/innocent/")}>억울한 말</a>도 찾아본다.</p>
+    <p data-none hidden class="mt-6">사전에 없는 말이다. 사람도 흔히 쓰거나, AI가 생각보다 덜 쓰는 말일 수 있다. <a class="hover:text-pen underline underline-offset-4" href={to("/innocent/")}>억울한 말</a>도 찾아본다. 그래도 AI가 달고 사는 말 같으면 <a data-missing class="hover:text-pen underline underline-offset-4" href={missingUrl()}>GitHub에 알린다</a>.</p>
 
     {kinds.map(([kind, note]) => {
       const list = rows.filter((w) => w.kind === kind).sort((a, b) => b.share - a.share);
@@ -57,7 +57,9 @@ const strongest = [...rows].sort((a, b) => b.share - a.share)[0];
 </Page>
 
 <script>
+  import { missingUrl } from "../../lib/links";
   const input = document.querySelector<HTMLInputElement>("#q")!;
+  const none = document.querySelector<HTMLElement>("[data-none]")!;
   const words = [...document.querySelectorAll<HTMLElement>("[data-word]")];
   const kinds = [...document.querySelectorAll<HTMLElement>("[data-kind]")];
   const find = () => {
@@ -68,7 +70,8 @@ const strongest = [...rows].sort((a, b) => b.share - a.share)[0];
       if (!w.hidden) shown++;
     }
     for (const k of kinds) k.hidden = !k.querySelector("[data-word]:not([hidden])");
-    document.querySelector<HTMLElement>("[data-none]")!.hidden = shown > 0;
+    none.hidden = shown > 0;
+    none.querySelector<HTMLAnchorElement>("[data-missing]")!.href = missingUrl(want);
   };
   input.addEventListener("input", find);
   input.form!.addEventListener("submit", (e) => e.preventDefault());

@@ -4,6 +4,7 @@ import { accent, bundle, findAll, fixes, flatten, HUMAN, hangulRatio, locate, ra
 import { LANDS } from "../../scripts/lib/models.mjs";
 import deskFile from "../../data/stats/desk.json";
 import { reach as usual } from "../../data/stats/validate.json";
+import { questionUrl, reportUrl } from "./links";
 import type { Answer } from "./samples";
 
 type LandId = "chatgpt" | "claude" | "gemini" | "google" | "naver-tab" | "naver-brief";
@@ -267,7 +268,6 @@ export function bars(share: number[], human: number | null, { wide = false } = {
     .join("")}</dl>`;
 }
 
-export const questionUrl = (slug: string) => `https://www.genrank.com/ko-kr/q/${encodeURIComponent(slug)}`;
 
 export const UNFAIR = "서식은 누리집 글을 글자로 옮길 때 지워져서 사람 글과 견주지 않았다";
 
@@ -284,7 +284,7 @@ export function evidence(r: Reading, active: number): string {
   const quote = slug
     ? `<figure class="text-[0.95rem]"><blockquote class="font-serif leading-7">“${esc(text!.slice(0, from))}<mark class="pencil-line bg-transparent text-inherit">${esc(text!.slice(from, to))}</mark>${esc(text!.slice(to))}”</blockquote><figcaption class="text-pencil mt-1 text-sm">${landName(land!)}, ‘${esc(question!)}’에 한 답. <a class="text-ink hover:text-pen underline underline-offset-4" href="${questionUrl(slug)}" target="_blank" rel="noopener">GenRank.com에서 이 질문 보기</a></figcaption></figure>`
     : "";
-  return `<h2 class="font-semibold">‘${esc(m.entry.head)}’에 왜 줄을 그었나</h2><div class="mt-3 grid gap-x-12 gap-y-5 @xl:grid-cols-2"><div><h3 class="text-pencil mb-2 text-sm">답 100편 가운데 몇 편에 나오나</h3>${bars(w.share, w.human)}</div><div class="space-y-4">${quote}<p class="text-[0.95rem]">${lead} <a class="hover:text-pen underline underline-offset-4" href="${base}/word/${id}/">이 말의 낱말 쪽 보기</a></p><p class="text-pencil text-sm">${day(desk.week)} 주, 여섯 AI의 답 ${desk.answers.toLocaleString("ko-KR")}편. <span class="whitespace-nowrap">출처: <a class="text-ink hover:text-pen underline underline-offset-4" href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a></span></p></div></div>`;
+  return `<h2 class="font-semibold">‘${esc(m.entry.head)}’에 왜 줄을 그었나</h2><div class="mt-3 grid gap-x-12 gap-y-5 @xl:grid-cols-2"><div><h3 class="text-pencil mb-2 text-sm">답 100편 가운데 몇 편에 나오나</h3>${bars(w.share, w.human)}</div><div class="space-y-4">${quote}<p class="text-[0.95rem]">${lead} <a class="hover:text-pen underline underline-offset-4" href="${base}/word/${id}/">이 말의 낱말 쪽 보기</a></p><p class="text-[0.95rem]">멀쩡한 말인데 그었으면 <a class="hover:text-pen underline underline-offset-4" href="${esc(reportUrl(m.entry.head))}" target="_blank" rel="noopener">GitHub에 알린다</a>. 붙인 글은 딸려 가지 않는다.</p><p class="text-pencil text-sm">${day(desk.week)} 주, 여섯 AI의 답 ${desk.answers.toLocaleString("ko-KR")}편. <span class="whitespace-nowrap">출처: <a class="text-ink hover:text-pen underline underline-offset-4" href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a></span></p></div></div>`;
 }
 
 const slip = "border-ink hover:bg-blot flex min-h-11 items-center gap-x-2 border px-3.5 py-1 text-left transition-colors";

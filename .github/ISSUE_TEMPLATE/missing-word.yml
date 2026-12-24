@@ -1,0 +1,21 @@
+name: 사전에 없는 말
+description: AI가 달고 사는데 줄이 그어지지 않은 말을 찾았을 때
+title: "사전에 없는 말 ‘’"
+body:
+  - type: input
+    id: word
+    attributes:
+      label: 찾은 말
+      placeholder: 이를테면 ‘-에 진심인’
+    validations:
+      required: true
+  - type: input
+    id: who
+    attributes:
+      label: 어느 AI가 썼나
+      placeholder: 챗GPT, 클로드, 제미나이, 네이버 AI
+  - type: textarea
+    id: sentence
+    attributes:
+      label: 그 말이 든 문장
+      description: 누구나 볼 수 있다. 이름과 연락처는 지우고 적는다. GenRank.com의 답에서 세어 보고 사람보다 세 배 넘게 잦으면 사전에 올린다.

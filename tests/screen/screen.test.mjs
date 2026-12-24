@@ -198,6 +198,23 @@ test("인터넷이 끊겨도 줄을 긋고, 글은 어디로도 보내지 않는
   assert.deepEqual(sent.filter((r) => !/^GET \S+\.woff2 $/.test(r)), []);
 });
 
+test("잘못 그은 줄을 알리는 주소에는 낱말만 싣고 붙인 글은 싣지 않는다", async (t) => {
+  const page = await visit(t, "");
+  await paste(page, REVIEW);
+  const pieces = REVIEW.split(/[.\s]+/).filter(Boolean).map((_, i, all) => all.slice(i, i + 3).join(" ")).slice(0, -2);
+  for (let i = 0; i < 6; i++) {
+    const link = new URL(await page.locator('[data-why] a[href*="/issues/new"]').getAttribute("href"));
+    assert.deepEqual([...link.searchParams.keys()], ["template", "title", "word"]);
+    const word = link.searchParams.get("word");
+    assert.equal(link.searchParams.get("title"), `‘${word}’에 그은 줄`);
+    for (const piece of pieces) assert.ok(!decodeURIComponent(link.search.replaceAll("+", " ")).includes(piece), piece);
+    await press(page, "next");
+  }
+  const words = await visit(t, "word/");
+  await words.locator("#q").fill("진심인");
+  assert.equal(new URL(await words.locator("[data-missing]").getAttribute("href")).searchParams.get("word"), "진심인");
+});
+
 test("자바스크립트를 꺼도 줄 그은 글과 숫자를 읽는다", async (t) => {
   const page = await visit(t, "", DESK, { javaScriptEnabled: false });
   assert.ok((await reds(page)) > 5);

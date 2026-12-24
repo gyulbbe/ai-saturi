@@ -136,10 +136,7 @@ export const rareAt = (per100: number) => (human.curve.findLast(([at]) => at <= 
 // ── 주소 ────────────────────────────────────────────────────────────
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 export const to = (path: string) => `${base}${path}`;
-export const GENRANK = "https://www.genrank.com/ko-kr";
-export const questionUrl = (slug: string) => `${GENRANK}/q/${encodeURIComponent(slug)}`;
-export const categoryUrl = (key: string) => `${GENRANK}/c/${key}`;
-export const REPO = "https://github.com/gyulbbe/ai-saturi";
+export * from "./links";
 
 // ── 적기 ────────────────────────────────────────────────────────────
 export const num = (n: number) => n.toLocaleString("ko-KR");

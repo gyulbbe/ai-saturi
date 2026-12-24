@@ -1,0 +1,21 @@
+name: 잘못 그은 줄
+description: 멀쩡한 말에 빨간 줄이 그어졌을 때
+title: "‘’에 그은 줄"
+body:
+  - type: input
+    id: word
+    attributes:
+      label: 줄이 그어진 말
+      placeholder: 다만
+    validations:
+      required: true
+  - type: textarea
+    id: sentence
+    attributes:
+      label: 그 말이 든 문장
+      description: 누구나 볼 수 있다. 이름과 연락처는 지우고 한 문장만 적는다. 비워 두어도 된다.
+  - type: textarea
+    id: why
+    attributes:
+      label: 왜 그대로 두어야 하나
+      description: 이를테면 “우리 업계에서는 늘 쓰는 말이다.”
