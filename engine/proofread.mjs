@@ -60,7 +60,8 @@ export function scanHuman(text, { words = HUMAN } = {}) {
   return words.flatMap((entry) => findAll(entry, flat).map((m) => ({ entry, id: entry.id, from: m.index, to: m.index + m[0].length, text: text.slice(m.index, m.index + m[0].length) }))).sort((a, b) => a.from - b.from);
 }
 
-function sentenceAt(text, from, to) {
+/** 그 자리가 든 문장의 처음과 끝. 줄이 바뀌면 문장도 끝난 것으로 본다. */
+export function sentenceAt(text, from, to) {
   let start = from;
   while (start > 0 && !(text[start - 1] === "\n" || (/[.!?…]/.test(text[start - 1]) && /\s/.test(text[start] ?? "")))) start--;
   while (start < from && /\s/.test(text[start])) start++;
@@ -73,14 +74,17 @@ function sentenceAt(text, from, to) {
 const PAIRS = [["**", "**"], ["__", "__"], ['"', '"'], ["'", "'"], ["“", "”"], ["‘", "’"], ["(", ")"], ["[", "]"]];
 
 /**
- * 뺄 자리를 다듬는다. 겹친 빈칸과 짝 없는 문장 부호, 속이 빈 따옴표를 함께 빼고, 줄에 기호만 남으면 그 줄을 지운다.
+ * 뺄 자리를 다듬는다. 겹친 빈칸과 짝 없는 문장 부호, 속이 빈 따옴표, 이을 말이 없어진 "및"을 함께 빼고, 줄에 기호만 남으면 그 줄을 지운다.
  * 낱말 가운데를 잘라 조사만 남기게 되면 null 을 준다. "체크리스트를"에서 체크리스트만 뺄 수는 없다.
  */
 function cutRange(text, from, to) {
   if (/[가-힣]/.test(text[to - 1]) && /[가-힣]/.test(text[to] ?? "")) return null;
   let [a, b] = [from, to];
-  b += /^(?:,| ?:)?/.exec(text.slice(b))[0].length;
-  for (let pair; (pair = PAIRS.find(([open, close]) => text.slice(a - open.length, a) === open && text.startsWith(close, b))); ) [a, b] = [a - pair[0].length, b + pair[1].length];
+  const mark = () => (b += /^(?:,| ?:)?/.exec(text.slice(b, b + 2))[0].length);
+  mark();
+  for (let pair; (pair = PAIRS.find(([open, close]) => text.slice(a - open.length, a) === open && text.startsWith(close, b))); mark()) [a, b] = [a - pair[0].length, b + pair[1].length];
+  // "결과 요약 및 핵심 정리"에서 뒤쪽을 빼면 "및"이 홀로 남는다.
+  if (/^\s*(?:$|[\n.!?)\]])/.test(text.slice(b, b + 4))) a -= / (?:및|그리고) $/.exec(text.slice(Math.max(0, a - 6), a))?.[0].trimStart().length ?? 0;
   while (text[b] === " " && (a === 0 || /[\s(["'“‘*#_>]/.test(text[a - 1]))) b++;
   if (text[a - 1] === " " && (b >= text.length || /[\s.,!?)\]”’]/.test(text[b]))) a--;
   const start = text.lastIndexOf("\n", a - 1) + 1;
@@ -117,34 +121,65 @@ function breeds(text, hit, fix) {
 
 /**
  * 고칠 말 목록. 저마다 바뀔 자리(from, to)와 넣을 말(insert)을 갖는다.
- * @returns {Array<{label:string, from:number, to:number, insert:string, only?:string, kind:"바꾸기"|"빼기"|"문장 빼기"}>}
+ * only 는 고침이 맞는 때를 적은 말이고, quiet 는 별표를 떼는 것처럼 자국을 남기지 않을 고침이다.
+ * @returns {Array<{label:string, from:number, to:number, insert:string, only?:string, quiet?:boolean, kind:"바꾸기"|"빼기"|"문장 빼기"}>}
  */
 export function fixes(text, hit) {
+  if (hit.members?.length > 1) return together(text, hit);
   const out = [];
-  const add = (fix) => out.some((f) => f.from === fix.from && f.to === fix.to && f.insert === fix.insert) || out.push(fix);
+  const add = (fix) => out.some((f) => f.from === fix.from && f.to === fix.to && f.insert === fix.insert) || out.push(hit.entry.all ? { ...fix, quiet: true } : fix);
   for (const rule of hit.entry.fix ?? []) {
     let to = typeof rule === "function" ? rule(hit.m) : rule;
     let only, label;
-    let back = 0;
-    if (to && typeof to === "object") ({ to, only, label, back = 0 } = to);
+    let [back, ahead] = [0, 0];
+    if (to && typeof to === "object") ({ to, only, label, back = 0, ahead = 0 } = to);
     if (!to) continue;
     if (to === CUT || to === DROP) {
-      const range = cutRange(text, ...(to === DROP ? sentenceAt(text, hit.from, hit.to) : [hit.from - back, hit.to]));
+      const range = cutRange(text, ...(to === DROP ? sentenceAt(text, hit.from, hit.to) : [hit.from - back, hit.to + ahead]));
       if (range) add({ kind: to === DROP ? "문장 빼기" : "빼기", label: label ?? (to === DROP ? "문장째 빼기" : "이 말 빼기"), from: range[0], to: range[1], insert: "", ...(only && { only }) });
     } else {
       const insert = to.replace(/\$(\d)/g, (_, n) => hit.m[n] ?? "");
       if (insert === hit.text) continue;
-      const [particle, length] = /[가-힣]$/.test(insert) ? repairJosa(insert, text.slice(hit.to)) : ["", 0];
+      const [particle, length] = /[가-힣]$/.test(insert) ? repairJosa(insert, text.slice(hit.to + ahead)) : ["", 0];
       let from = hit.from - back;
-      let end = hit.to + length;
+      let end = hit.to + ahead + length;
       // 문장 부호로 바꿀 때는 둘레의 빈칸까지 삼킨다. "가게 — 주인" → "가게, 주인"
-      if (/^[,. ]/.test(insert)) while (text[from - 1] === " ") from--;
+      if (/^[,.: ]/.test(insert)) while (text[from - 1] === " ") from--;
       if (/\s$/.test(insert)) while (text[end] === " ") end++;
       const fix = { kind: label ? "빼기" : "바꾸기", label: label ?? (insert.trim() || insert), from, to: end, insert: insert + particle, ...(only && { only }) };
       if (label || !breeds(text, hit, fix)) add(fix);
     }
   }
   return out;
+}
+
+/** 묶은 자리를 한 번에 고친다. 저마다 첫 번째로 권하는 고침을 뒤에서부터 넣어 한 덩이로 만든다. steps 는 그 낱낱의 고침이다. */
+function together(text, { entry, members }) {
+  const each = members.map((hit) => fixes(text, hit)[0]).filter((fix, i, all) => fix && fix.from >= (all[i - 1]?.to ?? 0));
+  if (!each.length) return [];
+  const [from, to] = [each[0].from, each.at(-1).to];
+  let insert = text.slice(from, to);
+  for (const fix of each.reverse()) insert = insert.slice(0, fix.from - from) + fix.insert + insert.slice(fix.to - from);
+  return [{ kind: "빼기", label: entry.all, from, to, insert, steps: each }];
+}
+
+/**
+ * 글머리표와 별표처럼 한 글에 몇십 번 나오는 서식은 한 자리로 묶는다. 하나씩 떼게 하면 교정이 아니라 청소가 된다.
+ * 묶인 자리는 members 를 갖고, parts 에는 흩어진 조각이 모두 든다.
+ */
+export function bundle(hits) {
+  const groups = new Map();
+  return hits.flatMap((hit) => {
+    if (!hit.entry.all) return [hit];
+    const group = groups.get(hit.id);
+    if (group) {
+      group.members.push(hit);
+      group.parts.push(...hit.parts);
+      return [];
+    }
+    groups.set(hit.id, { ...hit, parts: [...hit.parts], members: [hit] });
+    return [groups.get(hit.id)];
+  });
 }
 
 export const applyFix = (text, fix) => text.slice(0, fix.from) + fix.insert + text.slice(fix.to);
@@ -161,10 +196,10 @@ export function sureFix(text, hit) {
  * @param {string} text
  * @param {(hit: object) => boolean} [accept] 고쳐도 되는 줄인지
  * @param {(text: string) => string} [view] 코드 블록처럼 재지 않을 곳을 같은 길이로 가린 글
- * @returns {{text: string, count: number}}
+ * @returns {{text: string, count: number, steps: Array}} steps 는 넣은 차례대로 적은 고침이다
  */
 export function mend(text, accept = () => true, view = (t) => t) {
-  let count = 0;
+  const steps = [];
   for (let round = 0; round < 5; round++) {
     const todo = scan(view(text)).filter(accept).map((hit) => sureFix(text, hit)).filter(Boolean).sort((a, b) => b.from - a.from || b.to - a.to);
     if (!todo.length) break;
@@ -173,10 +208,60 @@ export function mend(text, accept = () => true, view = (t) => t) {
       if (fix.to > edge) continue;
       text = applyFix(text, fix);
       edge = fix.from;
-      count++;
+      steps.push(fix);
     }
   }
-  return { text, count };
+  return { text, count: steps.length, steps };
+}
+
+/** 앞 글과 뒤 글이 다른 데 하나. 낱말 가운데에서 끊지 않는다. */
+export function between(before, after) {
+  const most = Math.min(before.length, after.length);
+  let [lead, tail] = [0, 0];
+  while (lead < most && before[lead] === after[lead]) lead++;
+  while (tail < most - lead && before.at(-1 - tail) === after.at(-1 - tail)) tail++;
+  while (lead > 0 && /\S/.test(before[lead - 1])) lead--;
+  while (tail > 0 && /\S/.test(before[before.length - tail])) tail--;
+  return { from: lead, to: before.length - tail, insert: after.slice(lead, after.length - tail) };
+}
+
+/**
+ * 고친 자리를 따라간다. 자리 { from, to, was } 는 지금 글의 from~to 가 본디 was 였다는 뜻이다.
+ * 고침 하나를 넣고 난 뒤의 자리들을 준다. 맞닿은 자리는 하나로 합치고, 본디 글로 돌아온 자리는 지운다.
+ * @param {Array<{from:number, to:number, was:string}>} spots
+ * @param {string} text 고침을 넣기 앞의 글
+ * @param {{from:number, to:number, insert:string, quiet?:boolean}} fix
+ */
+export function track(spots, text, { from, to, insert, quiet = false }) {
+  const shift = insert.length - (to - from);
+  if (quiet) {
+    // 별표나 우물 정자를 떼도 그 안의 글은 그대로 남는다. 남은 글을 찾아 그 안에 있던 자리를 함께 옮긴다.
+    const core = insert.replace(/^\[|\]$/g, "");
+    const at = core ? text.slice(from, to).indexOf(core) : -1;
+    const inside = (p) => from + insert.indexOf(core) + Math.min(Math.max(p - from - at, 0), core.length);
+    const move = (p, edge) => (p <= from ? p : p >= to ? p + shift : at < 0 ? edge : inside(p));
+    return spots.map((spot) => ({ ...spot, from: move(spot.from, from), to: move(spot.to, from + insert.length) }));
+  }
+  const apart = [];
+  const near = [];
+  for (const spot of spots) {
+    if (spot.to < from) apart.push(spot);
+    else if (spot.from > to) apart.push({ ...spot, from: spot.from + shift, to: spot.to + shift });
+    else near.push(spot);
+  }
+  const first = Math.min(from, ...near.map((spot) => spot.from));
+  const last = Math.max(to, ...near.map((spot) => spot.to));
+  let was = "";
+  let at = first;
+  for (const spot of near) {
+    was += text.slice(at, spot.from) + spot.was;
+    at = spot.to;
+  }
+  was += text.slice(at, last);
+  const now = text.slice(first, from) + insert + text.slice(to, last);
+  // 빈칸만 달라진 자리는 자국을 남기지 않는다.
+  if (now.trim() !== was.trim()) apart.push({ from: first, to: last + shift, was });
+  return apart.sort((a, b) => a.from - b.from);
 }
 
 /** 억양. 100어절마다 AI 말투가 몇 군데인지 센다. */

@@ -1,0 +1,7 @@
+코드는 MIT(LICENSE)로 푼다. 자료와 글꼴은 저마다의 조건을 따른다.
+
+- data/stats 의 숫자와 60자 이하 인용은 GenRank.com 공개 API 로 받은 답에서 셌다. 다시 쓸 때는 GenRank.com 의
+  이용 조건을 따르고 출처를 ‘GenRank.com’으로 적는다. https://www.genrank.com/ko-kr
+- 사람 글 쪽 숫자(data/stats/human.json, data/stats/cures.json)는 Allen AI 의 mC4 한국어판(ODC-BY)에서 셌다.
+  https://huggingface.co/datasets/allenai/c4
+- 글꼴은 본명조(Noto Serif KR), IBM Plex Sans KR, 나눔손글씨 펜이고 모두 SIL OFL 1.1 이다. npm 의 Fontsource 로 받는다.

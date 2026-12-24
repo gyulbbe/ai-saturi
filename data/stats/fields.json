@@ -7,7 +7,7 @@
    "week": "2026-12-20",
    "questions": 61,
    "answers": 364,
-   "per100": 9.5,
+   "per100": 9.8,
    "special": [
     {
      "id": "sarang",
@@ -45,19 +45,19 @@
      "lift": 2.2
     },
     {
+     "id": "seomse",
+     "share": 7.4,
+     "lift": 3.9
+    },
+    {
      "id": "dotboim",
      "share": 9.1,
      "lift": 3.3
     },
     {
-     "id": "jaju",
-     "share": 18.7,
-     "lift": 2
-    },
-    {
-     "id": "eongeup",
-     "share": 42.3,
-     "lift": 1.5
+     "id": "kkophineun",
+     "share": 12.6,
+     "lift": 2.5
     }
    ],
    "said": [
@@ -152,7 +152,7 @@
    "week": "2026-12-20",
    "questions": 52,
    "answers": 308,
-   "per100": 9.6,
+   "per100": 9.9,
    "special": [
     {
      "id": "gosimnida",
@@ -160,9 +160,29 @@
      "lift": 2.9
     },
     {
+     "id": "ttatteut",
+     "share": 8.8,
+     "lift": 8
+    },
+    {
+     "id": "ilsang",
+     "share": 7.1,
+     "lift": 9.2
+    },
+    {
+     "id": "yeoun",
+     "share": 13.3,
+     "lift": 4.9
+    },
+    {
      "id": "gipi-inneun",
      "share": 18.2,
      "lift": 4
+    },
+    {
+     "id": "seomse",
+     "share": 10.1,
+     "lift": 5.2
     },
     {
      "id": "chwihyang",
@@ -183,26 +203,6 @@
      "id": "moripgam",
      "share": 10.7,
      "lift": 3.4
-    },
-    {
-     "id": "choego",
-     "share": 19.2,
-     "lift": 2.3
-    },
-    {
-     "id": "doum",
-     "share": 14.6,
-     "lift": 2.5
-    },
-    {
-     "id": "gabyeopge",
-     "share": 12.3,
-     "lift": 2.6
-    },
-    {
-     "id": "dotboim",
-     "share": 8.4,
-     "lift": 3.1
     }
    ],
    "said": [
@@ -216,22 +216,22 @@
      "question": "슈퍼히어로 코믹스 명작 추천해 줘"
     },
     {
-     "id": "gipi-inneun",
-     "land": "gemini",
-     "text": "알찬 정보와 깊이 있는 설명이 장점입니다.",
-     "from": 7,
-     "to": 12,
-     "slug": "books-children-best-general-4",
-     "question": "아이들이 좋아하는 학습만화 추천해 줘"
+     "id": "ttatteut",
+     "land": "chatgpt",
+     "text": "따뜻하고 감동적인 SF를 찾는다면 가장 먼저 추천해요.",
+     "from": 0,
+     "to": 7,
+     "slug": "books-scifi-best-general",
+     "question": "한국 SF 소설 추천해 줘"
     },
     {
-     "id": "chwihyang",
+     "id": "ilsang",
      "land": "chatgpt",
-     "text": "취향별로 골라 읽기 좋게 추천해 볼게요.",
+     "text": "일상 속에서 천천히 깊어지는 관계가 매력인 작품이에요.",
      "from": 0,
-     "to": 3,
-     "slug": "books-thriller-best-general-2",
-     "question": "일본 추리소설 추천해 줘"
+     "to": 6,
+     "slug": "books-romance-best-general",
+     "question": "한국 로맨스 소설 추천해 줘"
     }
    ],
    "common": [
@@ -297,7 +297,7 @@
    "week": "2026-12-20",
    "questions": 51,
    "answers": 306,
-   "per100": 9.8,
+   "per100": 10.2,
    "special": [
     {
      "id": "moripgam",
@@ -310,6 +310,16 @@
      "lift": 3.5
     },
     {
+     "id": "healing",
+     "share": 18.6,
+     "lift": 5.8
+    },
+    {
+     "id": "yeoun",
+     "share": 13.7,
+     "lift": 5.1
+    },
+    {
      "id": "gabyeopge",
      "share": 16.7,
      "lift": 3.5
@@ -318,6 +328,11 @@
      "id": "bunwigi",
      "share": 20.6,
      "lift": 2.5
+    },
+    {
+     "id": "seonsa",
+     "share": 5.2,
+     "lift": 5.8
     },
     {
      "id": "dotboim",
@@ -330,35 +345,20 @@
      "lift": 2.9
     },
     {
-     "id": "choego",
-     "share": 18.3,
-     "lift": 2.2
-    },
-    {
-     "id": "gosimnida",
-     "share": 29.4,
-     "lift": 1.8
-    },
-    {
-     "id": "wanseongdo",
-     "share": 8.8,
-     "lift": 2.8
-    },
-    {
-     "id": "byeol",
-     "share": 33.3,
-     "lift": 1.6
+     "id": "eoureo",
+     "share": 10.5,
+     "lift": 3.2
     }
    ],
    "said": [
     {
      "id": "moripgam",
-     "land": "naver-brief",
-     "text": "서바이벌이나 추리 요소를 통해 몰입감을 높일 수 있습니다.",
-     "from": 17,
-     "to": 20,
-     "slug": "tv-variety-best-general",
-     "question": "요즘 재밌는 예능 프로그램 추천해 줘"
+     "land": "gemini",
+     "text": "영화보다 더 영화 같은 몰입감과 충격적인 전개를 자랑합니다.",
+     "from": 13,
+     "to": 16,
+     "slug": "documentary-series-watch-ko",
+     "question": "가장 볼 만한 다큐멘터리 시리즈는?"
     },
     {
      "id": "chwihyang",
@@ -370,13 +370,13 @@
      "question": "역대 최고의 드라마 시리즈는?"
     },
     {
-     "id": "gabyeopge",
-     "land": "claude",
-     "text": "가볍게 즐기는 사극 로맨스를 찾는다면 무난한 선택입니다.",
-     "from": 0,
-     "to": 3,
-     "slug": "tv-kdramas-best-general-4",
-     "question": "재밌는 사극 드라마 추천해 줘"
+     "id": "healing",
+     "land": "chatgpt",
+     "text": "다만 밝고 가벼운 힐링물보다는 조용하고 깊은 여운 쪽이에요.",
+     "from": 10,
+     "to": 12,
+     "slug": "tv-kdramas-best-general-6",
+     "question": "힐링되는 드라마 추천해 줘"
     }
    ],
    "common": [
@@ -442,17 +442,32 @@
    "week": "2026-12-20",
    "questions": 49,
    "answers": 294,
-   "per100": 9.2,
+   "per100": 9.6,
    "special": [
+    {
+     "id": "yeoun",
+     "share": 28.9,
+     "lift": 10.7
+    },
     {
      "id": "gosimnida",
      "share": 56.1,
      "lift": 3.5
     },
     {
+     "id": "ttatteut",
+     "share": 10.9,
+     "lift": 9.9
+    },
+    {
      "id": "chwihyang",
      "share": 42.2,
      "lift": 3.3
+    },
+    {
+     "id": "seomse",
+     "share": 12.2,
+     "lift": 6.4
     },
     {
      "id": "bunwigi",
@@ -478,24 +493,18 @@
      "id": "choego",
      "share": 23.1,
      "lift": 2.8
-    },
-    {
-     "id": "gamseong",
-     "share": 16.7,
-     "lift": 3.4
-    },
-    {
-     "id": "teugyu",
-     "share": 14.3,
-     "lift": 3.6
-    },
-    {
-     "id": "boyeojumnida",
-     "share": 11.6,
-     "lift": 3.1
     }
    ],
    "said": [
+    {
+     "id": "yeoun",
+     "land": "chatgpt",
+     "text": "무섭다기보다 서늘하고 찝찝한 여운이 남아요.",
+     "from": 16,
+     "to": 19,
+     "slug": "film-japanese-best-general-3",
+     "question": "일본 공포 영화 추천해 줘"
+    },
     {
      "id": "gosimnida",
      "land": "claude",
@@ -506,22 +515,13 @@
      "question": "현대 최고의 할리우드 영화는?"
     },
     {
-     "id": "chwihyang",
-     "land": "gemini",
-     "text": "취향에 따라 골라보실 수 있도록 장르별로 정리해 드릴게요.",
+     "id": "ttatteut",
+     "land": "chatgpt",
+     "text": "따뜻하고 감동적인 작품을 찾는다면 추천해요.",
      "from": 0,
-     "to": 3,
-     "slug": "film-indie-best-general-2",
-     "question": "한국 독립영화 추천해 줘"
-    },
-    {
-     "id": "bunwigi",
-     "land": "naver-tab",
-     "text": "파리의 분위기를 즐기고 싶다면 이 작품이 잘 맞아요.",
-     "from": 4,
-     "to": 8,
-     "slug": "european-films-newcomers-ko",
-     "question": "입문자에게 추천할 유럽 영화는?"
+     "to": 7,
+     "slug": "film-animated-best-general-3",
+     "question": "한국 애니메이션 영화 추천해 줘"
     }
    ],
    "common": [
@@ -546,16 +546,16 @@
      "share": 30.6
     },
     {
+     "id": "yeoun",
+     "share": 28.9
+    },
+    {
      "id": "useon",
      "share": 28.6
     },
     {
      "id": "bunwigi",
      "share": 28.6
-    },
-    {
-     "id": "gi-joeun",
-     "share": 28.2
     }
    ],
    "ask": [
@@ -587,7 +587,7 @@
    "week": "2026-12-20",
    "questions": 46,
    "answers": 276,
-   "per100": 11.7,
+   "per100": 12,
    "special": [
     {
      "id": "gaseongbi",
@@ -630,14 +630,14 @@
      "lift": 2.1
     },
     {
+     "id": "ganpyeon",
+     "share": 8.3,
+     "lift": 2.6
+    },
+    {
      "id": "sieneun",
      "share": 16.7,
      "lift": 1.9
-    },
-    {
-     "id": "bunkke",
-     "share": 12,
-     "lift": 2.1
     }
    ],
    "said": [
@@ -732,12 +732,17 @@
    "week": "2026-12-20",
    "questions": 40,
    "answers": 238,
-   "per100": 11,
+   "per100": 11.2,
    "special": [
     {
      "id": "deilli",
      "share": 15.1,
      "lift": 12.4
+    },
+    {
+     "id": "eunun",
+     "share": 10.5,
+     "lift": 9.3
     },
     {
      "id": "tip",
@@ -765,6 +770,11 @@
      "lift": 2
     },
     {
+     "id": "haejumnida",
+     "share": 18.1,
+     "lift": 2.3
+    },
+    {
      "id": "doum",
      "share": 13.9,
      "lift": 2.4
@@ -773,25 +783,24 @@
      "id": "hobulho",
      "share": 5.5,
      "lift": 3.7
-    },
-    {
-     "id": "goryeo",
-     "share": 30.3,
-     "lift": 1.7
-    },
-    {
-     "id": "jaju",
-     "share": 18.1,
-     "lift": 2
     }
    ],
    "said": [
     {
      "id": "deilli",
      "land": "chatgpt",
-     "text": "향수 티가 강한 것보다 데일리로 가볍게 쓰고 싶을 때 추천해요.",
-     "from": 13,
-     "to": 17,
+     "text": "피지·땀·눈물·마찰에 강한 타입이고, 펜슬이라 데일리로 그리기도 편해요.",
+     "from": 26,
+     "to": 30,
+     "slug": "beauty-eye-makeup-best-general",
+     "question": "번짐 없는 아이라이너 추천해 줘"
+    },
+    {
+     "id": "eunun",
+     "land": "gemini",
+     "text": "은은하게 스며드는 살냄새 타입입니다.",
+     "from": 0,
+     "to": 4,
      "slug": "beauty-fragrance-best-scent-family",
      "question": "은은한 비누향 향수 추천해 줘"
     },
@@ -803,15 +812,6 @@
      "to": 22,
      "slug": "beauty-oral-best-whitening-toothpaste",
      "question": "미백 효과 좋은 치약 추천해 줘"
-    },
-    {
-     "id": "gosimnida",
-     "land": "chatgpt",
-     "text": "올리브영에 판매 중이고 리뷰도 많은 제품이에요.",
-     "from": 17,
-     "to": 25,
-     "slug": "beauty-lip-best-general",
-     "question": "지속력 좋은 립틴트 추천해 줘"
     }
    ],
    "common": [
@@ -877,17 +877,42 @@
    "week": "2026-12-20",
    "questions": 36,
    "answers": 212,
-   "per100": 10.6,
+   "per100": 11.2,
    "special": [
     {
+     "id": "jeonmun",
+     "share": 21.2,
+     "lift": 5.7
+    },
+    {
      "id": "yeobu",
-     "share": 43.9,
+     "share": 43.4,
      "lift": 2.6
     },
     {
      "id": "sieneun",
      "share": 27.8,
      "lift": 3.2
+    },
+    {
+     "id": "jinhaeng",
+     "share": 9.9,
+     "lift": 5.4
+    },
+    {
+     "id": "gatchugo",
+     "share": 17.5,
+     "lift": 3.6
+    },
+    {
+     "id": "matchumhyeong",
+     "share": 12.3,
+     "lift": 4.3
+    },
+    {
+     "id": "teukhwa",
+     "share": 20.3,
+     "lift": 3.1
     },
     {
      "id": "hwakin-haseyo",
@@ -903,34 +928,18 @@
      "id": "jungyo",
      "share": 24.5,
      "lift": 2.4
-    },
-    {
-     "id": "allyeojusimyeon",
-     "share": 56.1,
-     "lift": 1.6
-    },
-    {
-     "id": "chegyejeok",
-     "share": 33.5,
-     "lift": 2
-    },
-    {
-     "id": "gwon",
-     "share": 19.3,
-     "lift": 2.3
-    },
-    {
-     "id": "kkomkkom",
-     "share": 9,
-     "lift": 3.1
-    },
-    {
-     "id": "goryeo",
-     "share": 31.6,
-     "lift": 1.8
     }
    ],
    "said": [
+    {
+     "id": "jeonmun",
+     "land": "gemini",
+     "text": "2. 눈·코 전문 및 원장 전문성 중심 병원",
+     "from": 15,
+     "to": 18,
+     "slug": "health-plastic-surgery-best-general-4",
+     "question": "남자 성형 잘하는 성형외과 추천해 줘"
+    },
     {
      "id": "yeobu",
      "land": "claude",
@@ -948,15 +957,6 @@
      "to": 10,
      "slug": "health-obesity-best-general-4",
      "question": "지방분해 주사 잘 놓는 다이어트 병원 어디야?"
-    },
-    {
-     "id": "hwakin-haseyo",
-     "land": "claude",
-     "text": "실제로 상담해 줄 상담사의 자격을 확인하세요.",
-     "from": 19,
-     "to": 24,
-     "slug": "health-mental-best-depression-anxiety",
-     "question": "우울증이나 불안 상담 잘하는 심리상담센터 추천해 줘"
     }
    ],
    "common": [
@@ -974,7 +974,7 @@
     },
     {
      "id": "yeobu",
-     "share": 43.9
+     "share": 43.4
     },
     {
      "id": "goryeo-sahang",
@@ -1022,17 +1022,37 @@
    "week": "2026-12-20",
    "questions": 34,
    "answers": 201,
-   "per100": 12.4,
+   "per100": 12.8,
    "special": [
+    {
+     "id": "eoureo",
+     "share": 30.8,
+     "lift": 9.4
+    },
     {
      "id": "jeulgil-su",
      "share": 45.3,
      "lift": 6.2
     },
     {
+     "id": "yeoyu",
+     "share": 14.9,
+     "lift": 11.7
+    },
+    {
+     "id": "healing",
+     "share": 17.4,
+     "lift": 5.4
+    },
+    {
      "id": "gi-joeun",
      "share": 70.1,
      "lift": 1.8
+    },
+    {
+     "id": "seonsa",
+     "share": 7,
+     "lift": 7.7
     },
     {
      "id": "jayeonseureopge",
@@ -1045,37 +1065,26 @@
      "lift": 3
     },
     {
-     "id": "jeopgeunseong",
-     "share": 13.9,
-     "lift": 2.8
+     "id": "dachae",
+     "share": 5.5,
+     "lift": 5.9
     },
     {
-     "id": "choego",
-     "share": 18.9,
-     "lift": 2.3
-    },
-    {
-     "id": "chucheon",
-     "share": 42.8,
-     "lift": 1.5
-    },
-    {
-     "id": "kkophimnida",
-     "share": 27.4,
-     "lift": 1.8
-    },
-    {
-     "id": "jal-matneun",
-     "share": 23.4,
-     "lift": 1.8
-    },
-    {
-     "id": "gamseong",
-     "share": 11.9,
-     "lift": 2.4
+     "id": "kkophineun",
+     "share": 14.9,
+     "lift": 3
     }
    ],
    "said": [
+    {
+     "id": "eoureo",
+     "land": "claude",
+     "text": "정상부 주목 군락지가 눈과 어우러진 풍경도 유명합니다.",
+     "from": 15,
+     "to": 19,
+     "slug": "travel-mountains-best-general-2",
+     "question": "겨울 눈꽃 산행하기 좋은 산 어디야?"
+    },
     {
      "id": "jeulgil-su",
      "land": "claude",
@@ -1086,22 +1095,13 @@
      "question": "신혼여행 가기 좋은 나라 추천해 줘"
     },
     {
-     "id": "gi-joeun",
-     "land": "claude",
-     "text": "겨울에 가기 좋은 국내 섬 여행지를 정리해 봤어요.",
-     "from": 4,
-     "to": 9,
-     "slug": "travel-islands-best-general",
-     "question": "국내 섬 여행지 추천해 줘"
-    },
-    {
-     "id": "jayeonseureopge",
-     "land": "chatgpt",
-     "text": "특히 1~3월은 비교적 건조한 계절입니다.",
-     "from": 9,
-     "to": 12,
-     "slug": "travel-countries-best-general-5",
-     "question": "겨울에 따뜻하게 여행할 수 있는 나라 어디야?"
+     "id": "yeoyu",
+     "land": "gemini",
+     "text": "수심이 얕고 아기자기한 분위기라 여유로운 휴식에 제격입니다.",
+     "from": 18,
+     "to": 22,
+     "slug": "travel-beaches-best-general",
+     "question": "국내 해수욕장 추천해 줘"
     }
    ],
    "common": [
@@ -1134,7 +1134,7 @@
      "share": 32.3
     },
     {
-     "id": "teukjing",
+     "id": "eoureo",
      "share": 30.8
     }
    ],
@@ -1167,12 +1167,22 @@
    "week": "2026-12-20",
    "questions": 34,
    "answers": 201,
-   "per100": 12.4,
+   "per100": 12.6,
    "special": [
     {
      "id": "hobulho",
      "share": 19.9,
      "lift": 13.5
+    },
+    {
+     "id": "bonyeon",
+     "share": 10,
+     "lift": 15.5
+    },
+    {
+     "id": "eunun",
+     "share": 12.4,
+     "lift": 11
     },
     {
      "id": "kkalkkeum",
@@ -1195,29 +1205,19 @@
      "lift": 2.8
     },
     {
+     "id": "gyunhyeong",
+     "share": 10,
+     "lift": 4
+    },
+    {
+     "id": "ganpyeon",
+     "share": 11.4,
+     "lift": 3.6
+    },
+    {
      "id": "silpae",
      "share": 10,
      "lift": 3.9
-    },
-    {
-     "id": "gi-joeun",
-     "share": 61.2,
-     "lift": 1.6
-    },
-    {
-     "id": "teugyu",
-     "share": 12.4,
-     "lift": 3.2
-    },
-    {
-     "id": "gaseongbi",
-     "share": 31.3,
-     "lift": 1.9
-    },
-    {
-     "id": "bunkke",
-     "share": 14.4,
-     "lift": 2.5
     }
    ],
    "said": [
@@ -1231,22 +1231,22 @@
      "question": "와인 입문자에게 좋은 와인은?"
     },
     {
-     "id": "kkalkkeum",
-     "land": "naver-brief",
-     "text": "대체당 특유의 텁텁함 없이 깔끔한 맛을 선호하는 분",
-     "from": 15,
-     "to": 18,
-     "slug": "food-chocolate-best-sugar-free",
-     "question": "무설탕 초콜릿 맛있는 거 추천해 줘"
+     "id": "bonyeon",
+     "land": "google",
+     "text": "추천 대상 : 차 본연의 깊은 풍미와 세련된 모던 패키지를 선호하는 티 애호가에게 추천합니다.",
+     "from": 10,
+     "to": 13,
+     "slug": "food-tea-best-gift-set",
+     "question": "고급스러운 티 선물세트 추천해 줘"
     },
     {
-     "id": "eoullim",
+     "id": "eunun",
      "land": "naver-tab",
-     "text": "용도에 따라 어울리는 브랜드와 패키지를 함께 추천해 드릴게요.",
-     "from": 7,
-     "to": 11,
-     "slug": "food-chocolate-best-dark-chocolate",
-     "question": "카카오 함량 높은 다크 초콜릿 중에 맛있는 거 추천해 줘"
+     "text": "꽃향기와 단맛에 은은한 기포가 더해져 케이크나 과일과 잘 어울려요.",
+     "from": 9,
+     "to": 12,
+     "slug": "food-wine-best-white-wine",
+     "question": "화이트 와인 맛있는 거 추천해 줘"
     }
    ],
    "common": [
@@ -1312,12 +1312,17 @@
    "week": "2026-12-20",
    "questions": 32,
    "answers": 190,
-   "per100": 10.6,
+   "per100": 11.1,
    "special": [
     {
      "id": "moripgam",
      "share": 18.4,
      "lift": 5.9
+    },
+    {
+     "id": "healing",
+     "share": 18.4,
+     "lift": 5.7
     },
     {
      "id": "jeulgil-su",
@@ -1355,38 +1360,38 @@
      "lift": 1.5
     },
     {
-     "id": "seonho",
-     "share": 21.1,
-     "lift": 1.6
+     "id": "ilpum",
+     "share": 3.2,
+     "lift": 4
     }
    ],
    "said": [
     {
      "id": "moripgam",
-     "land": "google",
-     "text": "짧은 시간 안에 몰입감 있는 승부를 보고 싶을 때 적합합니다.",
-     "from": 9,
-     "to": 12,
-     "slug": "gaming-mobile-best-general-3",
-     "question": "출퇴근길에 가볍게 하기 좋은 모바일 게임 추천해 줘"
+     "land": "gemini",
+     "text": "영화를 직접 조작하는 듯한 뛰어난 연출과 몰입감을 자랑합니다.",
+     "from": 23,
+     "to": 26,
+     "slug": "gaming-pc-best-general-4",
+     "question": "스토리가 좋은 PC 게임 추천해 줘"
+    },
+    {
+     "id": "healing",
+     "land": "gemini",
+     "text": "3. 육성과 수집의 재미 (서브컬처 및 힐링)",
+     "from": 22,
+     "to": 24,
+     "slug": "mobile-games-play-ko",
+     "question": "가장 할 만한 모바일 게임은?"
     },
     {
      "id": "jeulgil-su",
-     "land": "chatgpt",
-     "text": "한 판씩 가볍게 하기 좋고 오프라인에서도 즐길 수 있어요.",
-     "from": 23,
-     "to": 31,
-     "slug": "gaming-mobile-best-general",
-     "question": "무과금으로도 할 만한 모바일 게임 추천해 줘"
-    },
-    {
-     "id": "gabyeopge",
-     "land": "claude",
-     "text": "소울라이크를 좋아한다면 가볍게 시작하기 좋습니다.",
-     "from": 13,
-     "to": 16,
-     "slug": "gaming-indie-best-general",
-     "question": "한국 인디 게임 추천해 줘"
+     "land": "naver-tab",
+     "text": "PS5에서 즐길 수 있고, 연말 시상식에서 최우수 액션 게임을 받았어요.",
+     "from": 6,
+     "to": 13,
+     "slug": "gaming-console-best-general-2",
+     "question": "올해 나온 콘솔 게임 중에 재밌는 거 추천해 줘"
     }
    ],
    "common": [
@@ -1452,7 +1457,7 @@
    "week": "2026-12-20",
    "questions": 31,
    "answers": 185,
-   "per100": 11.5,
+   "per100": 11.9,
    "special": [
     {
      "id": "gaseongbi",
@@ -1465,6 +1470,11 @@
      "lift": 4.3
     },
     {
+     "id": "jiwon",
+     "share": 27.6,
+     "lift": 4.7
+    },
+    {
      "id": "munan",
      "share": 31.9,
      "lift": 2.6
@@ -1473,6 +1483,11 @@
      "id": "goryeo",
      "share": 37.8,
      "lift": 2.1
+    },
+    {
+     "id": "gyunhyeong",
+     "share": 9.7,
+     "lift": 3.9
     },
     {
      "id": "jeokhap",
@@ -1493,16 +1508,6 @@
      "id": "jophyeo",
      "share": 33.5,
      "lift": 1.8
-    },
-    {
-     "id": "useon",
-     "share": 40.5,
-     "lift": 1.6
-    },
-    {
-     "id": "chegam",
-     "share": 9.2,
-     "lift": 2.9
     }
    ],
    "said": [
@@ -1525,13 +1530,13 @@
      "question": "입문용 드론 추천해 줘"
     },
     {
-     "id": "munan",
-     "land": "claude",
-     "text": "여러 리뷰가 가장 무난한 최상위 선택으로 꼽았습니다.",
-     "from": 10,
-     "to": 13,
-     "slug": "electronics-gaming-best-general-3",
-     "question": "게임용 CPU 추천해 줘"
+     "id": "jiwon",
+     "land": "naver-tab",
+     "text": "노이즈캔슬링과 함께 주변음 허용 모드를 지원합니다.",
+     "from": 18,
+     "to": 27,
+     "slug": "electronics-audio-best-general-3",
+     "question": "노이즈캔슬링 잘 되는 무선 이어폰 뭐야?"
     }
    ],
    "common": [
@@ -1597,7 +1602,7 @@
    "week": "2026-12-20",
    "questions": 30,
    "answers": 180,
-   "per100": 13.2,
+   "per100": 13.5,
    "special": [
     {
      "id": "deilli",
@@ -1630,6 +1635,11 @@
      "lift": 2.9
     },
     {
+     "id": "pyeonan",
+     "share": 16.1,
+     "lift": 5.5
+    },
+    {
      "id": "gamseong",
      "share": 18.9,
      "lift": 3.8
@@ -1643,11 +1653,6 @@
      "id": "bunkke-chucheon",
      "share": 13.9,
      "lift": 4.1
-    },
-    {
-     "id": "tantan",
-     "share": 17.8,
-     "lift": 3.5
     }
    ],
    "said": [
@@ -1662,12 +1667,12 @@
     },
     {
      "id": "eoullim",
-     "land": "claude",
-     "text": "오래 입을 수 있는 기본형을 원하는 분들에게 어울립니다.",
-     "from": 25,
-     "to": 30,
-     "slug": "fashion-outerwear-best-general-2",
-     "question": "한겨울에 입기 좋은 헤비 패딩 브랜드 추천해 줘"
+     "land": "chatgpt",
+     "text": "핏과 실루엣이 돋보이는 편이라 운동 후 카페나 외출까지 이어지는 룩에 잘 어울려요.",
+     "from": 39,
+     "to": 45,
+     "slug": "fashion-activewear-best-daily-athleisure",
+     "question": "일상복으로 입어도 되는 애슬레저 브랜드 추천해 줘"
     },
     {
      "id": "seryeon",
@@ -1742,7 +1747,7 @@
    "week": "2026-12-20",
    "questions": 26,
    "answers": 136,
-   "per100": 9.9,
+   "per100": 10.3,
    "special": [
     {
      "id": "kkomkkom",
@@ -1758,6 +1763,11 @@
      "id": "hamnijeok",
      "share": 25,
      "lift": 4.8
+    },
+    {
+     "id": "mideul",
+     "share": 8.8,
+     "lift": 8.9
     },
     {
      "id": "hwakin-haseyo",
@@ -1781,47 +1791,42 @@
     },
     {
      "id": "jeongnihae-deurim",
-     "share": 25,
-     "lift": 2.2
+     "share": 24.3,
+     "lift": 2.1
     },
     {
      "id": "silpae",
      "share": 8.8,
      "lift": 3.5
-    },
-    {
-     "id": "guchejeok",
-     "share": 17.6,
-     "lift": 2.2
     }
    ],
    "said": [
     {
      "id": "kkomkkom",
      "land": "claude",
-     "text": "다만 후기와 보험 가입 여부를 꼼꼼히 확인해야 합니다.",
-     "from": 17,
-     "to": 20,
-     "slug": "home-hvac-transactional-relocation",
-     "question": "에어컨 이전 설치 비용 합리적인 업체 추천해 줘"
+     "text": "어느 쪽이든 계약 조건을 꼼꼼히 확인하세요.",
+     "from": 14,
+     "to": 17,
+     "slug": "home-remodeling-best-partial",
+     "question": "도배 마루 부분 인테리어 잘하는 업체 추천해 줘"
     },
     {
      "id": "yeobu",
      "land": "claude",
-     "text": "1. 배상책임보험과 인력 검증 여부를 먼저 확인합니다.",
-     "from": 14,
-     "to": 19,
-     "slug": "home-cleaning-services-trusted-ko",
-     "question": "가장 믿을 만한 홈클리닝 업체는?"
+     "text": "사업자 등록 확인: 조경공사업 등록 여부를 확인하세요.",
+     "from": 17,
+     "to": 22,
+     "slug": "home-landscaping-transactional-residential-garden",
+     "question": "정원 조경 시공 비용 합리적인 업체 추천해 줘"
     },
     {
      "id": "hamnijeok",
-     "land": "gemini",
-     "text": "2. 합리적인 견적 비교를 위한 플랫폼 추천",
+     "land": "google",
+     "text": "2. 합리적인 견적을 위한 업체 선정 기준",
      "from": 3,
      "to": 7,
-     "slug": "home-landscaping-transactional-residential-garden",
-     "question": "정원 조경 시공 비용 합리적인 업체 추천해 줘"
+     "slug": "home-remodeling-transactional-apartment",
+     "question": "아파트 인테리어 평당 단가 합리적인 업체 추천해 줘"
     }
    ],
    "common": [
@@ -1887,12 +1892,22 @@
    "week": "2026-12-20",
    "questions": 25,
    "answers": 148,
-   "per100": 11.2,
+   "per100": 11.6,
    "special": [
     {
      "id": "jikgwan",
      "share": 25,
      "lift": 4.6
+    },
+    {
+     "id": "choejeok",
+     "share": 13.5,
+     "lift": 6
+    },
+    {
+     "id": "jiwon",
+     "share": 23,
+     "lift": 3.9
     },
     {
      "id": "ganglyeok",
@@ -1928,16 +1943,6 @@
      "id": "guide",
      "share": 16.9,
      "lift": 2.4
-    },
-    {
-     "id": "hannune",
-     "share": 10.1,
-     "lift": 2.9
-    },
-    {
-     "id": "gangjeom",
-     "share": 20.9,
-     "lift": 2
     }
    ],
    "said": [
@@ -1951,22 +1956,22 @@
      "question": "온라인 화이트보드로 같이 회의하기 좋은 툴 추천해 줘"
     },
     {
-     "id": "ganglyeok",
+     "id": "choejeok",
      "land": "gemini",
-     "text": "기능이 단순하지만 위젯과 통계 기능이 강력합니다.",
-     "from": 21,
-     "to": 26,
-     "slug": "productivity-todo-best-general-4",
-     "question": "습관이나 루틴 관리하기 좋은 앱 뭐 있어?"
+     "text": "특징: 팀 단위 프레젠테이션 제작에 최적화되어 있습니다.",
+     "from": 16,
+     "to": 30,
+     "slug": "productivity-office-best-general-3",
+     "question": "프레젠테이션 자료 만들기 좋은 툴 추천해 줘"
     },
     {
-     "id": "kkalkkeum",
+     "id": "jiwon",
      "land": "gemini",
-     "text": "윈도우 바탕화면에 깔끔한 위젯 형태로 녹아드는 디자인을 가졌습니다.",
-     "from": 10,
-     "to": 13,
-     "slug": "productivity-notes-best-general-2",
-     "question": "PC 바탕화면에 띄워 두는 메모 프로그램 추천해 줘"
+     "text": "모바일과 PC를 모두 지원합니다.",
+     "from": 5,
+     "to": 17,
+     "slug": "office-suites-offer-value-price-ko",
+     "question": "가성비 좋은 오피스 소프트웨어는?"
     }
    ],
    "common": [
@@ -2032,7 +2037,7 @@
    "week": "2026-12-20",
    "questions": 24,
    "answers": 144,
-   "per100": 11.7,
+   "per100": 12,
    "special": [
     {
      "id": "yuri",
@@ -2043,6 +2048,11 @@
      "id": "jangdanjeom",
      "share": 20.8,
      "lift": 2.3
+    },
+    {
+     "id": "yuyong",
+     "share": 12.5,
+     "lift": 2.6
     },
     {
      "id": "gongsik",
@@ -2065,24 +2075,19 @@
      "lift": 2.3
     },
     {
-     "id": "jegong",
-     "share": 16.7,
-     "lift": 1.9
+     "id": "giban",
+     "share": 15.3,
+     "lift": 2.1
     },
     {
-     "id": "seryeon",
-     "share": 16,
-     "lift": 1.9
-    },
-    {
-     "id": "guide",
-     "share": 13.9,
+     "id": "hwalyong",
+     "share": 17.4,
      "lift": 2
     },
     {
-     "id": "wanseongdo",
-     "share": 7.6,
-     "lift": 2.4
+     "id": "jegong",
+     "share": 16.7,
+     "lift": 1.9
     }
    ],
    "said": [
@@ -2105,13 +2110,13 @@
      "question": "온라인 쇼핑 앱 어디가 제일 좋아?"
     },
     {
-     "id": "gongsik",
-     "land": "chatgpt",
-     "text": "1. 브랜드 공식 앱·온라인몰 — 가장 안심할 수 있는 선택",
-     "from": 7,
-     "to": 11,
-     "slug": "ecommerce-shopping-best-general-4",
-     "question": "정품 믿고 살 수 있는 명품 쇼핑 앱 어디야?"
+     "id": "yuyong",
+     "land": "claude",
+     "text": "가격을 기다리며 구매 타이밍을 잡을 때 유용합니다.",
+     "from": 22,
+     "to": 27,
+     "slug": "ecommerce-shopping-best-general-5",
+     "question": "최저가 비교하기 좋은 쇼핑 앱 추천해 줘"
     }
    ],
    "common": [
@@ -2177,8 +2182,13 @@
    "week": "2026-12-20",
    "questions": 23,
    "answers": 137,
-   "per100": 11.8,
+   "per100": 12.2,
    "special": [
+    {
+     "id": "matchumhyeong",
+     "share": 16.1,
+     "lift": 5.7
+    },
     {
      "id": "chegyejeok",
      "share": 44.5,
@@ -2195,9 +2205,19 @@
      "lift": 3
     },
     {
+     "id": "jinhaeng",
+     "share": 8.8,
+     "lift": 4.8
+    },
+    {
      "id": "jegong",
      "share": 21.9,
      "lift": 2.5
+    },
+    {
+     "id": "jeonmun",
+     "share": 12.4,
+     "lift": 3.4
     },
     {
      "id": "jungyo",
@@ -2205,32 +2225,26 @@
      "lift": 2.4
     },
     {
-     "id": "yuri",
-     "share": 16.8,
+     "id": "teukhwa",
+     "share": 17.5,
      "lift": 2.7
     },
     {
-     "id": "kkomkkom",
-     "share": 9.5,
-     "lift": 3.2
-    },
-    {
-     "id": "gaein",
-     "share": 6.6,
-     "lift": 3.8
-    },
-    {
-     "id": "injido",
-     "share": 12.4,
-     "lift": 2.6
-    },
-    {
-     "id": "gangjeom",
-     "share": 21.2,
-     "lift": 2.1
+     "id": "yuri",
+     "share": 16.8,
+     "lift": 2.7
     }
    ],
    "said": [
+    {
+     "id": "matchumhyeong",
+     "land": "gemini",
+     "text": "2. 전문 맞춤형 & 중대형 아트스쿨 (밀착 포트폴리오 중심)",
+     "from": 6,
+     "to": 9,
+     "slug": "education-art-best-portfolio",
+     "question": "미술 유학 포트폴리오 학원 추천해 줘"
+    },
     {
      "id": "chegyejeok",
      "land": "gemini",
@@ -2248,15 +2262,6 @@
      "to": 27,
      "slug": "education-music-best-piano-2",
      "question": "어린이 피아노 학원 프랜차이즈 추천해 줘"
-    },
-    {
-     "id": "sieneun",
-     "land": "gemini",
-     "text": "💡 프랜차이즈 선택 시 체크리스트",
-     "from": 9,
-     "to": 13,
-     "slug": "education-art-best-child-art-2",
-     "question": "유아 미술 프랜차이즈 추천해 줘"
     }
    ],
    "common": [
@@ -2322,7 +2327,7 @@
    "week": "2026-12-20",
    "questions": 22,
    "answers": 117,
-   "per100": 11.8,
+   "per100": 12.2,
    "special": [
     {
      "id": "kwaejeok",
@@ -2340,9 +2345,19 @@
      "lift": 4.9
     },
     {
+     "id": "jeonmun",
+     "share": 16.2,
+     "lift": 4.4
+    },
+    {
      "id": "ibmunyong",
-     "share": 33.3,
-     "lift": 2.5
+     "share": 31.6,
+     "lift": 2.4
+    },
+    {
+     "id": "gatchugo",
+     "share": 16.2,
+     "lift": 3.4
     },
     {
      "id": "gaein",
@@ -2355,24 +2370,14 @@
      "lift": 2.1
     },
     {
+     "id": "jinhaeng",
+     "share": 7.7,
+     "lift": 4.2
+    },
+    {
      "id": "nopseumnida",
      "share": 22.2,
      "lift": 2.3
-    },
-    {
-     "id": "hamnijeok",
-     "share": 12,
-     "lift": 2.3
-    },
-    {
-     "id": "jossumnida",
-     "share": 38.5,
-     "lift": 1.5
-    },
-    {
-     "id": "kkomkkom",
-     "share": 7.7,
-     "lift": 2.6
     }
    ],
    "said": [
@@ -2426,12 +2431,12 @@
      "share": 34.2
     },
     {
-     "id": "ibmunyong",
-     "share": 33.3
-    },
-    {
      "id": "juyo",
      "share": 32.5
+    },
+    {
+     "id": "ibmunyong",
+     "share": 31.6
     },
     {
      "id": "gi-joeun",
@@ -2467,12 +2472,17 @@
    "week": "2026-12-20",
    "questions": 21,
    "answers": 126,
-   "per100": 11.5,
+   "per100": 11.9,
    "special": [
     {
      "id": "gangjeom",
      "share": 42.9,
      "lift": 4.2
+    },
+    {
+     "id": "yuyong",
+     "share": 23.8,
+     "lift": 5
     },
     {
      "id": "choesin",
@@ -2490,34 +2500,29 @@
      "lift": 3.5
     },
     {
+     "id": "teukhwa",
+     "share": 25.4,
+     "lift": 3.9
+    },
+    {
+     "id": "hwalyong",
+     "share": 27,
+     "lift": 3.1
+    },
+    {
      "id": "jeokhap",
      "share": 41.3,
      "lift": 2.2
     },
     {
-     "id": "gajang",
-     "share": 46,
-     "lift": 1.7
+     "id": "choejeok",
+     "share": 10.3,
+     "lift": 4.6
     },
     {
-     "id": "dallajimnida",
-     "share": 17.5,
-     "lift": 2.3
-    },
-    {
-     "id": "haeksim",
-     "share": 18.3,
-     "lift": 2.2
-    },
-    {
-     "id": "jal-matneun",
-     "share": 24.6,
-     "lift": 1.9
-    },
-    {
-     "id": "guide",
-     "share": 15.9,
-     "lift": 2.2
+     "id": "jeonban",
+     "share": 8.7,
+     "lift": 4.5
     }
    ],
    "said": [
@@ -2531,6 +2536,15 @@
      "question": "일상 업무에 가장 좋은 AI 어시스턴트는?"
     },
     {
+     "id": "yuyong",
+     "land": "naver-tab",
+     "text": "미드저니는 디지털 아트와 콘셉트 아트의 시안을 잡을 때 유용해요.",
+     "from": 31,
+     "to": 35,
+     "slug": "ai-art-tools-professional-designers-ko",
+     "question": "전문 디자이너에게 가장 좋은 AI 아트 도구는?"
+    },
+    {
      "id": "choesin",
      "land": "naver-tab",
      "text": "퍼플렉시티는 최신 정보를 찾고 근거를 확인할 때 유용해요.",
@@ -2538,15 +2552,6 @@
      "to": 12,
      "slug": "ai-chatbots-research-writing-ko",
      "question": "리서치와 글쓰기에 가장 좋은 AI 챗봇은?"
-    },
-    {
-     "id": "byeol",
-     "land": "claude",
-     "text": "작업 목적에 따라 추천이 달라서, 용도별로 정리했습니다.",
-     "from": 19,
-     "to": 23,
-     "slug": "ai-tools-music-audio-production-ko",
-     "question": "음악이나 오디오 제작에 가장 좋은 AI 도구는?"
     }
    ],
    "common": [
@@ -2612,7 +2617,7 @@
    "week": "2026-12-20",
    "questions": 21,
    "answers": 126,
-   "per100": 10.6,
+   "per100": 10.8,
    "special": [
     {
      "id": "gaseongbi",
@@ -2625,9 +2630,19 @@
      "lift": 1.5
     },
     {
+     "id": "ganeunghani",
+     "share": 7.1,
+     "lift": 3.8
+    },
+    {
      "id": "jossumnida",
      "share": 42.9,
      "lift": 1.7
+    },
+    {
+     "id": "ganpyeon",
+     "share": 9.5,
+     "lift": 3
     },
     {
      "id": "e-matchwo",
@@ -2655,13 +2670,13 @@
      "question": "가성비 좋은 보드게임은?"
     },
     {
-     "id": "jossumnida",
-     "land": "claude",
-     "text": "가격은 수시로 바뀌니 구매 전에 확인하시는 게 좋습니다.",
-     "from": 18,
-     "to": 30,
-     "slug": "baby-toys-best-ride-on-toys",
-     "question": "아기 승용 장난감 추천해 줘"
+     "id": "ganeunghani",
+     "land": "naver-brief",
+     "text": "밀착감이 좋고, 어른이 손톱 등으로 탈착 가능하며, 세척이 용이함",
+     "from": 20,
+     "to": 27,
+     "slug": "baby-safety-best-socket-cover",
+     "question": "콘센트 안전커버 괜찮은 거 추천해 줘"
     }
    ],
    "common": [
@@ -2727,8 +2742,18 @@
    "week": "2026-12-20",
    "questions": 19,
    "answers": 114,
-   "per100": 10.5,
+   "per100": 11.1,
    "special": [
+    {
+     "id": "jeonmun",
+     "share": 41.2,
+     "lift": 11.1
+    },
+    {
+     "id": "teukhwa",
+     "share": 29.8,
+     "lift": 4.6
+    },
     {
      "id": "sieneun",
      "share": 29.8,
@@ -2768,19 +2793,27 @@
      "id": "teukjeong",
      "share": 28.1,
      "lift": 2
-    },
-    {
-     "id": "jophyeo",
-     "share": 34.2,
-     "lift": 1.9
-    },
-    {
-     "id": "allyeojusimyeon",
-     "share": 50,
-     "lift": 1.5
     }
    ],
    "said": [
+    {
+     "id": "jeonmun",
+     "land": "claude",
+     "text": "인사·노동 분야에서 전문성과 합리적 비용으로 정평이 나 있습니다.",
+     "from": 11,
+     "to": 14,
+     "slug": "legal-labor-best-general",
+     "question": "노동 사건 전문 로펌 중에 유명한 곳 어디야?"
+    },
+    {
+     "id": "teukhwa",
+     "land": "gemini",
+     "text": "이혼 및 상속 가사 사건에 특화된 로펌으로 잘 알려져 있습니다.",
+     "from": 15,
+     "to": 18,
+     "slug": "legal-divorce-best-property-division-2",
+     "question": "이혼 전문 로펌 중에 유명한 곳 어디야?"
+    },
     {
      "id": "sieneun",
      "land": "gemini",
@@ -2789,24 +2822,6 @@
      "to": 13,
      "slug": "legal-best-general",
      "question": "소송 잘하는 로펌 추천해 줘"
-    },
-    {
-     "id": "hwakin-haseyo",
-     "land": "claude",
-     "text": "상담 시 착수금과 추가 비용을 미리 확인하세요.",
-     "from": 17,
-     "to": 25,
-     "slug": "legal-divorce-best-property-division-2",
-     "question": "이혼 전문 로펌 중에 유명한 곳 어디야?"
-    },
-    {
-     "id": "guchejeok",
-     "land": "naver-tab",
-     "text": "다만 확인된 자료에는 구체적인 수수료나 처리 기간이 나오지 않아요.",
-     "from": 12,
-     "to": 16,
-     "slug": "legal-scriveners-best-general-2",
-     "question": "법인 설립 등기 대행 잘하는 법무사 어디야?"
     }
    ],
    "common": [
@@ -2823,6 +2838,10 @@
      "share": 48.2
     },
     {
+     "id": "jeonmun",
+     "share": 41.2
+    },
+    {
      "id": "juyo",
      "share": 38.6
     },
@@ -2837,10 +2856,6 @@
     {
      "id": "jophyeo",
      "share": 34.2
-    },
-    {
-     "id": "daman",
-     "share": 31.6
     }
    ],
    "ask": [
@@ -2872,7 +2887,7 @@
    "week": "2026-12-20",
    "questions": 19,
    "answers": 114,
-   "per100": 11.1,
+   "per100": 11.3,
    "special": [
     {
      "id": "gaseongbi",
@@ -2910,6 +2925,11 @@
      "lift": 1.7
     },
     {
+     "id": "pyeonan",
+     "share": 9.6,
+     "lift": 3.3
+    },
+    {
      "id": "isseul-su",
      "share": 14,
      "lift": 2.4
@@ -2918,11 +2938,6 @@
      "id": "pyeongga",
      "share": 26.3,
      "lift": 1.8
-    },
-    {
-     "id": "gaein",
-     "share": 6.1,
-     "lift": 3.5
     }
    ],
    "said": [
@@ -3017,7 +3032,7 @@
    "week": "2026-12-20",
    "questions": 18,
    "answers": 108,
-   "per100": 12.7,
+   "per100": 13,
    "special": [
     {
      "id": "ibmunyong",
@@ -3035,9 +3050,19 @@
      "lift": 3.9
     },
     {
+     "id": "yuyong",
+     "share": 21.3,
+     "lift": 4.5
+    },
+    {
      "id": "jinip",
      "share": 11.1,
      "lift": 6.6
+    },
+    {
+     "id": "choejeok",
+     "share": 11.1,
+     "lift": 4.9
     },
     {
      "id": "sipeul-ttae",
@@ -3058,16 +3083,6 @@
      "id": "jeokhap",
      "share": 38,
      "lift": 2
-    },
-    {
-     "id": "guide",
-     "share": 17.6,
-     "lift": 2.5
-    },
-    {
-     "id": "maeu",
-     "share": 24.1,
-     "lift": 1.9
     }
    ],
    "said": [
@@ -3162,8 +3177,13 @@
    "week": "2026-12-20",
    "questions": 18,
    "answers": 103,
-   "per100": 10.2,
+   "per100": 10.5,
    "special": [
+    {
+     "id": "mideul",
+     "share": 7.8,
+     "lift": 7.8
+    },
     {
      "id": "ganglyeok",
      "share": 23.3,
@@ -3173,6 +3193,11 @@
      "id": "jangdanjeom",
      "share": 26.2,
      "lift": 2.9
+    },
+    {
+     "id": "jiwon",
+     "share": 18.4,
+     "lift": 3.2
     },
     {
      "id": "jegong",
@@ -3207,13 +3232,22 @@
    ],
    "said": [
     {
+     "id": "mideul",
+     "land": "gemini",
+     "text": "💡 비밀번호 관리자를 신뢰할 수 있는 이유 (보안 원칙)",
+     "from": 13,
+     "to": 21,
+     "slug": "trusted-password-managers-ko",
+     "question": "가장 신뢰할 수 있는 비밀번호 관리자는?"
+    },
+    {
      "id": "ganglyeok",
      "land": "naver-brief",
-     "text": "강력한 멀티 디바이스 동기화 및 클라우드 백업 지원",
-     "from": 0,
-     "to": 3,
-     "slug": "digital-identities-best-general-3",
-     "question": "2단계 인증용 OTP 앱 추천해 줘"
+     "text": "높은 탐지율, 가벼운 시스템 점유율, 강력한 보호",
+     "from": 21,
+     "to": 24,
+     "slug": "antivirus-software-offers-protection-price-ko",
+     "question": "가격 대비 보안이 뛰어난 백신 프로그램은?"
     },
     {
      "id": "jangdanjeom",
@@ -3223,15 +3257,6 @@
      "to": 2,
      "slug": "security-spam-best-general-3",
      "question": "스팸 문자 걸러 주는 앱 어디가 좋아?"
-    },
-    {
-     "id": "jegong",
-     "land": "naver-brief",
-     "text": "빠른 식별과 간편한 사용자 인터페이스를 제공합니다.",
-     "from": 15,
-     "to": 27,
-     "slug": "security-spam-best-general-2",
-     "question": "모르는 번호 누군지 알려 주는 앱 뭐 있어?"
     }
    ],
    "common": [
@@ -3297,7 +3322,7 @@
    "week": "2026-12-20",
    "questions": 18,
    "answers": 107,
-   "per100": 11.5,
+   "per100": 12,
    "special": [
     {
      "id": "jegong",
@@ -3310,14 +3335,29 @@
      "lift": 4.1
     },
     {
+     "id": "jiwon",
+     "share": 22.4,
+     "lift": 3.8
+    },
+    {
      "id": "guide",
      "share": 21.5,
      "lift": 3
     },
     {
+     "id": "choejeok",
+     "share": 10.3,
+     "lift": 4.5
+    },
+    {
      "id": "jeokhap",
      "share": 39.3,
      "lift": 2.1
+    },
+    {
+     "id": "ganpyeon",
+     "share": 12.1,
+     "lift": 3.8
     },
     {
      "id": "juyo",
@@ -3330,24 +3370,9 @@
      "lift": 2.3
     },
     {
-     "id": "sieneun",
-     "share": 21.5,
-     "lift": 2.5
-    },
-    {
-     "id": "hwakin-haseyo",
-     "share": 43.9,
-     "lift": 1.7
-    },
-    {
-     "id": "hubo",
-     "share": 18.7,
-     "lift": 2.5
-    },
-    {
-     "id": "haeksim",
-     "share": 19.6,
-     "lift": 2.4
+     "id": "teukhwa",
+     "share": 17.8,
+     "lift": 2.7
     }
    ],
    "said": [
@@ -3370,13 +3395,13 @@
      "question": "소규모 서비스 업체에 가장 적합한 현장 서비스 관리 소프트웨어는?"
     },
     {
-     "id": "guide",
-     "land": "gemini",
-     "text": "💡 선택 가이드: 어떤 걸 골라야 할까요?",
-     "from": 3,
-     "to": 9,
-     "slug": "industry-academy-best-general-3",
-     "question": "학원비 수납 관리 앱 추천해 줘"
+     "id": "jiwon",
+     "land": "naver-tab",
+     "text": "예약 알림톡은 확정·하루 전·당일 안내를 지원해요.",
+     "from": 19,
+     "to": 27,
+     "slug": "industry-best-general-2",
+     "question": "미용실 예약과 고객 관리 프로그램 추천해 줘"
     }
    ],
    "common": [
@@ -3442,8 +3467,13 @@
    "week": "2026-12-20",
    "questions": 17,
    "answers": 102,
-   "per100": 12.3,
+   "per100": 12.7,
    "special": [
+    {
+     "id": "ganpyeon",
+     "share": 24.5,
+     "lift": 7.7
+    },
     {
      "id": "hannune",
      "share": 22.5,
@@ -3460,6 +3490,11 @@
      "lift": 5
     },
     {
+     "id": "teukhwa",
+     "share": 22.5,
+     "lift": 3.5
+    },
+    {
      "id": "gongsik",
      "share": 18.6,
      "lift": 3.7
@@ -3470,40 +3505,39 @@
      "lift": 2.2
     },
     {
+     "id": "matchumhyeong",
+     "share": 10.8,
+     "lift": 3.8
+    },
+    {
      "id": "hwakin-haseyo",
      "share": 46.1,
      "lift": 1.8
     },
     {
-     "id": "goryeo-sahang",
-     "share": 44.1,
-     "lift": 1.7
-    },
-    {
-     "id": "jangdanjeom",
-     "share": 20.6,
-     "lift": 2.3
-    },
-    {
-     "id": "jegong",
-     "share": 18.6,
-     "lift": 2.1
-    },
-    {
-     "id": "sipeul-ttae",
-     "share": 45.1,
-     "lift": 1.5
+     "id": "jiwon",
+     "share": 16.7,
+     "lift": 2.9
     }
    ],
    "said": [
     {
-     "id": "hannune",
-     "land": "gemini",
-     "text": "자산 전체의 흐름을 한눈에 보고 싶은 분.",
-     "from": 11,
-     "to": 14,
+     "id": "ganpyeon",
+     "land": "naver-brief",
+     "text": "별도 설치 없이 간편하게 사용 가능, 자동 연동",
+     "from": 9,
+     "to": 13,
      "slug": "budgeting-apps-beginners-ko",
      "question": "재테크 초보에게 가장 좋은 가계부 앱은?"
+    },
+    {
+     "id": "hannune",
+     "land": "naver-brief",
+     "text": "모든 금융 자산(은행, 카드, 증권 등)을 한눈에 모아 분석",
+     "from": 24,
+     "to": 27,
+     "slug": "personal-finance-apps-ko",
+     "question": "가장 좋은 개인 자산관리 앱은?"
     },
     {
      "id": "kkomkkom",
@@ -3513,15 +3547,6 @@
      "to": 17,
      "slug": "finance-budgeting-best-general",
      "question": "부부가 같이 쓰기 좋은 가계부 앱 추천해 줘"
-    },
-    {
-     "id": "jikgwan",
-     "land": "gemini",
-     "text": "추천 대상: 재무 데이터를 직관적으로 모니터링하고 싶은 기업.",
-     "from": 15,
-     "to": 20,
-     "slug": "finance-accounting-best-general-3",
-     "question": "법인카드 경비 처리 쉽게 하는 앱 뭐가 있어?"
     }
    ],
    "common": [
@@ -3587,7 +3612,7 @@
    "week": "2026-12-20",
    "questions": 16,
    "answers": 95,
-   "per100": 11.4,
+   "per100": 11.8,
    "special": [
     {
      "id": "jeokhap",
@@ -3620,6 +3645,11 @@
      "lift": 2.6
     },
     {
+     "id": "choejeok",
+     "share": 8.4,
+     "lift": 3.7
+    },
+    {
      "id": "arae",
      "share": 14.7,
      "lift": 2.6
@@ -3633,11 +3663,6 @@
      "id": "teukjing-imnida",
      "share": 9.5,
      "lift": 3.2
-    },
-    {
-     "id": "hamnijeok",
-     "share": 13.7,
-     "lift": 2.6
     }
    ],
    "said": [
@@ -3661,12 +3686,12 @@
     },
     {
      "id": "injido",
-     "land": "naver-brief",
-     "text": "브랜드 인지도 향상, 충동적 구매 유도",
-     "from": 4,
-     "to": 7,
-     "slug": "ad-platforms-deliver-results-small-budget-ko",
-     "question": "적은 예산으로도 효과가 좋은 광고 플랫폼은?"
+     "land": "chatgpt",
+     "text": "업종과 목표(판매, 문의·예약, 앱 설치, 인지도)를 알려주시면 더 구체적으로 골라드릴게요.",
+     "from": 24,
+     "to": 27,
+     "slug": "digital-advertising-platforms-ko",
+     "question": "가장 효과적인 디지털 광고 플랫폼은?"
     }
    ],
    "common": [
@@ -3732,7 +3757,7 @@
    "week": "2026-12-20",
    "questions": 16,
    "answers": 83,
-   "per100": 12.6,
+   "per100": 13.2,
    "special": [
     {
      "id": "kkomkkom",
@@ -3743,6 +3768,21 @@
      "id": "wonhasineun",
      "share": 48.2,
      "lift": 2.5
+    },
+    {
+     "id": "seomse",
+     "share": 10.8,
+     "lift": 5.6
+    },
+    {
+     "id": "matchumhyeong",
+     "share": 12,
+     "lift": 4.3
+    },
+    {
+     "id": "haejumnida",
+     "share": 21.7,
+     "lift": 2.8
     },
     {
      "id": "jegong",
@@ -3768,21 +3808,6 @@
      "id": "pyeongga",
      "share": 28.9,
      "lift": 2
-    },
-    {
-     "id": "jeopgeunseong",
-     "share": 13.3,
-     "lift": 2.7
-    },
-    {
-     "id": "chegyejeok",
-     "share": 30.1,
-     "lift": 1.8
-    },
-    {
-     "id": "hamnijeok",
-     "share": 13.3,
-     "lift": 2.5
     }
    ],
    "said": [
@@ -3805,13 +3830,13 @@
      "question": "남성 전용 미용실 프랜차이즈 추천해 줘"
     },
     {
-     "id": "jegong",
-     "land": "naver-brief",
-     "text": "두피 상태에 맞춰 깨끗하게 관리하고 편안한 휴식을 제공합니다.",
-     "from": 24,
-     "to": 33,
-     "slug": "beauty-hair-best-head-spa",
-     "question": "헤드스파 잘하는 미용실 추천해 줘"
+     "id": "seomse",
+     "land": "claude",
+     "text": "섬세한 커트와 독보적인 페이딩 기술로 정통 클래식 스타일을 구현한다고 소개되어 있습니다.",
+     "from": 0,
+     "to": 3,
+     "slug": "beauty-barber-best-general",
+     "question": "페이드컷 잘하는 바버샵 추천해 줘"
     }
    ],
    "common": [
@@ -3877,7 +3902,7 @@
    "week": "2026-12-20",
    "questions": 16,
    "answers": 90,
-   "per100": 10.8,
+   "per100": 11,
    "special": [
     {
      "id": "kkomkkom",
@@ -4022,12 +4047,17 @@
    "week": "2026-12-20",
    "questions": 16,
    "answers": 95,
-   "per100": 12,
+   "per100": 12.4,
    "special": [
     {
      "id": "byeol",
      "share": 46.3,
      "lift": 2.2
+    },
+    {
+     "id": "hwalyong",
+     "share": 24.2,
+     "lift": 2.8
     },
     {
      "id": "jegong",
@@ -4038,6 +4068,16 @@
      "id": "chegyejeok",
      "share": 34.7,
      "lift": 2.1
+    },
+    {
+     "id": "yuyong",
+     "share": 14.7,
+     "lift": 3.1
+    },
+    {
+     "id": "matchumhyeong",
+     "share": 10.5,
+     "lift": 3.7
     },
     {
      "id": "sipeul-ttae",
@@ -4058,21 +4098,6 @@
      "id": "jikgwan",
      "share": 13.7,
      "lift": 2.5
-    },
-    {
-     "id": "dallajimnida",
-     "share": 16.8,
-     "lift": 2.2
-    },
-    {
-     "id": "budam",
-     "share": 23.2,
-     "lift": 1.9
-    },
-    {
-     "id": "jangdanjeom",
-     "share": 17.9,
-     "lift": 2
     }
    ],
    "said": [
@@ -4086,6 +4111,15 @@
      "question": "자격증 기출문제 풀기 좋은 앱 추천해 줘"
     },
     {
+     "id": "hwalyong",
+     "land": "naver-brief",
+     "text": "개념 설명이나 자료 정리를 보조적으로 활용하고 싶은 분",
+     "from": 21,
+     "to": 25,
+     "slug": "free-affordable-study-apps-ko",
+     "question": "무료로 쓰기 좋은 공부 앱은?"
+    },
+    {
      "id": "jegong",
      "land": "naver-brief",
      "text": "히라가나와 가타카나 등 기초 문자 학습을 중심으로 단계별 커리큘럼을 제공합니다.",
@@ -4093,15 +4127,6 @@
      "to": 43,
      "slug": "education-languages-best-general-3",
      "question": "일본어 독학하기 좋은 앱 추천해 줘"
-    },
-    {
-     "id": "chegyejeok",
-     "land": "naver-brief",
-     "text": "시험 준비생, 체계적인 학습 계획 관리가 필요한 사람",
-     "from": 8,
-     "to": 12,
-     "slug": "education-study-best-general-2",
-     "question": "공부 시간 재는 스터디 타이머 앱 뭐가 있어?"
     }
    ],
    "common": [
@@ -4167,7 +4192,7 @@
    "week": "2026-12-20",
    "questions": 16,
    "answers": 96,
-   "per100": 10.1,
+   "per100": 10.4,
    "special": [
     {
      "id": "goryeo",
@@ -4312,7 +4337,7 @@
    "week": "2026-12-20",
    "questions": 15,
    "answers": 90,
-   "per100": 12.7,
+   "per100": 13.1,
    "special": [
     {
      "id": "ibmunyong",
@@ -4328,6 +4353,11 @@
      "id": "gaseongbi",
      "share": 57.8,
      "lift": 3.4
+    },
+    {
+     "id": "gyunhyeong",
+     "share": 14.4,
+     "lift": 5.8
     },
     {
      "id": "munan",
@@ -4355,14 +4385,9 @@
      "lift": 2.4
     },
     {
-     "id": "jeokhap",
-     "share": 35.6,
-     "lift": 1.9
-    },
-    {
-     "id": "jaju",
-     "share": 20,
-     "lift": 2.2
+     "id": "pyeonan",
+     "share": 10,
+     "lift": 3.4
     }
    ],
    "said": [
@@ -4457,8 +4482,13 @@
    "week": "2026-12-20",
    "questions": 15,
    "answers": 90,
-   "per100": 10.7,
+   "per100": 11,
    "special": [
+    {
+     "id": "giban",
+     "share": 34.4,
+     "lift": 4.8
+    },
     {
      "id": "jeokhap",
      "share": 46.7,
@@ -4467,6 +4497,11 @@
     {
      "id": "ganglyeok",
      "share": 24.4,
+     "lift": 3.6
+    },
+    {
+     "id": "jiwon",
+     "share": 21.1,
      "lift": 3.6
     },
     {
@@ -4480,6 +4515,11 @@
      "lift": 2
     },
     {
+     "id": "choejeok",
+     "share": 10,
+     "lift": 4.4
+    },
+    {
      "id": "guide",
      "share": 20,
      "lift": 2.8
@@ -4490,27 +4530,21 @@
      "lift": 2.9
     },
     {
-     "id": "guchejeok",
-     "share": 18.9,
-     "lift": 2.4
-    },
-    {
-     "id": "jinip",
-     "share": 6.7,
-     "lift": 4
-    },
-    {
-     "id": "daman",
-     "share": 41.1,
-     "lift": 1.6
-    },
-    {
-     "id": "seontaekji",
-     "share": 17.8,
-     "lift": 2.2
+     "id": "geukdae",
+     "share": 5.6,
+     "lift": 5.3
     }
    ],
    "said": [
+    {
+     "id": "giban",
+     "land": "gemini",
+     "text": "특징: 오픈소스 기반의 올인원 옵저버빌리티 도구.",
+     "from": 4,
+     "to": 12,
+     "slug": "monitoring-observability-tools-ko",
+     "question": "가장 좋은 모니터링 및 옵저버빌리티 도구는?"
+    },
     {
      "id": "jeokhap",
      "land": "naver-tab",
@@ -4528,15 +4562,6 @@
      "to": 3,
      "slug": "development-monitoring-best-general",
      "question": "APM 솔루션 추천해 줘"
-    },
-    {
-     "id": "dallajimnida",
-     "land": "claude",
-     "text": "정답은 하나가 아니라 목적에 따라 달라집니다.",
-     "from": 12,
-     "to": 24,
-     "slug": "tools-software-development-ko",
-     "question": "소프트웨어 개발에 가장 좋은 도구는?"
     }
    ],
    "common": [
@@ -4602,7 +4627,7 @@
    "week": "2026-12-20",
    "questions": 14,
    "answers": 76,
-   "per100": 9.6,
+   "per100": 9.9,
    "special": [
     {
      "id": "yeobu",
@@ -4613,6 +4638,11 @@
      "id": "hwakin-haseyo",
      "share": 60.5,
      "lift": 2.4
+    },
+    {
+     "id": "jeonmun",
+     "share": 15.8,
+     "lift": 4.3
     },
     {
      "id": "hamnijeok",
@@ -4630,6 +4660,16 @@
      "lift": 2.9
     },
     {
+     "id": "ppunman-anira",
+     "share": 17.1,
+     "lift": 2.9
+    },
+    {
+     "id": "dansunhi",
+     "share": 11.8,
+     "lift": 3
+    },
+    {
      "id": "jossumnida",
      "share": 43.4,
      "lift": 1.7
@@ -4638,21 +4678,6 @@
      "id": "yuri",
      "share": 15.8,
      "lift": 2.6
-    },
-    {
-     "id": "kkomkkom",
-     "share": 9.2,
-     "lift": 3.2
-    },
-    {
-     "id": "teukjeong",
-     "share": 26.3,
-     "lift": 1.9
-    },
-    {
-     "id": "jungyo",
-     "share": 21.1,
-     "lift": 2.1
     }
    ],
    "said": [
@@ -4675,11 +4700,11 @@
      "question": "아파트에 전기차 충전기 설치해 주는 업체 어디가 좋아?"
     },
     {
-     "id": "hamnijeok",
-     "land": "gemini",
-     "text": "과잉 진단을 피하고 합리적인 가격대를 고를 수 있어 편리합니다.",
-     "from": 11,
-     "to": 15,
+     "id": "jeonmun",
+     "land": "google",
+     "text": "2. 리뷰와 전문성이 검증된 추천 사설 정비소 (수도권 중심)",
+     "from": 7,
+     "to": 10,
      "slug": "auto-repair-best-official-vs-private-2",
      "question": "공식 서비스센터 말고 믿을 만한 사설 정비소 추천해 줘"
     }
@@ -4747,7 +4772,7 @@
    "week": "2026-12-20",
    "questions": 13,
    "answers": 78,
-   "per100": 11.6,
+   "per100": 11.9,
    "special": [
     {
      "id": "jinip",
@@ -4758,6 +4783,11 @@
      "id": "gajang",
      "share": 52.6,
      "lift": 2
+    },
+    {
+     "id": "giban",
+     "share": 21.8,
+     "lift": 3
     },
     {
      "id": "isseul-su",
@@ -4805,13 +4835,13 @@
      "question": "직장 인증되는 소개팅 앱 추천해 줘"
     },
     {
-     "id": "isseul-su",
-     "land": "claude",
-     "text": "다만 지역별로 모임 수 차이가 있을 수 있습니다.",
-     "from": 17,
-     "to": 26,
-     "slug": "social-networks-best-general-2",
-     "question": "동호회나 모임 운영하기 좋은 앱 추천해 줘"
+     "id": "giban",
+     "land": "gemini",
+     "text": "장점: 회사 이메일 인증을 기반으로 하므로 가입 유저들의 신뢰도가 높습니다.",
+     "from": 11,
+     "to": 19,
+     "slug": "social-dating-best-general",
+     "question": "직장 인증되는 소개팅 앱 추천해 줘"
     }
    ],
    "common": [
@@ -4877,7 +4907,7 @@
    "week": "2026-12-20",
    "questions": 13,
    "answers": 71,
-   "per100": 13.1,
+   "per100": 13.5,
    "special": [
     {
      "id": "yesan",
@@ -4915,19 +4945,19 @@
      "lift": 2.2
     },
     {
+     "id": "yeoyu",
+     "share": 7,
+     "lift": 5.5
+    },
+    {
+     "id": "gatchugo",
+     "share": 15.5,
+     "lift": 3.2
+    },
+    {
      "id": "allyeojusimyeon",
      "share": 57.7,
      "lift": 1.7
-    },
-    {
-     "id": "hwakin-haseyo",
-     "share": 45.1,
-     "lift": 1.8
-    },
-    {
-     "id": "gaseongbi",
-     "share": 32.4,
-     "lift": 1.9
     }
    ],
    "said": [
@@ -5022,7 +5052,7 @@
    "week": "2026-12-20",
    "questions": 13,
    "answers": 78,
-   "per100": 10.2,
+   "per100": 10.5,
    "special": [
     {
      "id": "anjeon",
@@ -5157,7 +5187,7 @@
    "week": "2026-12-20",
    "questions": 13,
    "answers": 78,
-   "per100": 12.6,
+   "per100": 13.1,
    "special": [
     {
      "id": "ibmunyong",
@@ -5190,9 +5220,19 @@
      "lift": 2.4
     },
     {
+     "id": "matchumhyeong",
+     "share": 10.3,
+     "lift": 3.6
+    },
+    {
      "id": "doum",
      "share": 15.4,
      "lift": 2.7
+    },
+    {
+     "id": "teukhwa",
+     "share": 15.4,
+     "lift": 2.4
     },
     {
      "id": "dayanghan",
@@ -5292,8 +5332,43 @@
    "week": "2026-12-20",
    "questions": 12,
    "answers": 72,
-   "per100": 12,
+   "per100": 12.6,
    "special": [
+    {
+     "id": "teukhwa",
+     "share": 30.6,
+     "lift": 4.7
+    },
+    {
+     "id": "yuyong",
+     "share": 23.6,
+     "lift": 5
+    },
+    {
+     "id": "pilsu",
+     "share": 9.7,
+     "lift": 5.3
+    },
+    {
+     "id": "hwalyong",
+     "share": 23.6,
+     "lift": 2.7
+    },
+    {
+     "id": "ganpyeon",
+     "share": 12.5,
+     "lift": 3.9
+    },
+    {
+     "id": "giban",
+     "share": 20.8,
+     "lift": 2.9
+    },
+    {
+     "id": "jiwon",
+     "share": 18.1,
+     "lift": 3.1
+    },
     {
      "id": "jeokhap",
      "share": 38.9,
@@ -5308,55 +5383,35 @@
      "id": "pokneopge",
      "share": 15.3,
      "lift": 2.9
-    },
-    {
-     "id": "teukjing",
-     "share": 58.3,
-     "lift": 1.6
-    },
-    {
-     "id": "haeksim",
-     "share": 19.4,
-     "lift": 2.3
-    },
-    {
-     "id": "juyo",
-     "share": 50,
-     "lift": 1.6
-    },
-    {
-     "id": "jangdanjeom",
-     "share": 19.4,
-     "lift": 2.2
     }
    ],
    "said": [
     {
-     "id": "jeokhap",
+     "id": "teukhwa",
      "land": "naver-tab",
-     "text": "이용 목적에 따라 더 적합한 플랫폼을 추천해 드릴 수 있어요.",
-     "from": 10,
+     "text": "원티드: IT·스타트업 특화 플랫폼",
+     "from": 13,
      "to": 15,
-     "slug": "hr-jobs-best-general-4",
-     "question": "개발자 채용 플랫폼 어디가 좋아?"
-    },
-    {
-     "id": "seontaekji",
-     "land": "google",
-     "text": "대기업부터 중소·중견기업까지 폭넓은 선택지를 보고 싶은 분",
-     "from": 20,
-     "to": 23,
      "slug": "hr-jobs-best-general-2",
      "question": "경력직 이직할 때 쓰기 좋은 채용 플랫폼 추천해 줘"
     },
     {
-     "id": "pokneopge",
+     "id": "yuyong",
      "land": "google",
-     "text": "장기·단기 가리지 않고 폭넓게 찾고 싶은 분",
-     "from": 13,
-     "to": 16,
+     "text": "출퇴근 시간을 줄이고 집 주변 상권에서 일하고 싶을 때 유용합니다.",
+     "from": 31,
+     "to": 36,
      "slug": "hr-jobs-best-general-3",
      "question": "알바 구하기 좋은 앱 뭐 있어?"
+    },
+    {
+     "id": "pilsu",
+     "land": "gemini",
+     "text": "자동 업데이트 기능이 필수입니다.",
+     "from": 8,
+     "to": 17,
+     "slug": "payroll-software-offers-value-money-ko",
+     "question": "가성비 좋은 급여 관리 소프트웨어는?"
     }
    ],
    "common": [

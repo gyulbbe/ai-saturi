@@ -3,9 +3,10 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { HUMAN, WORDS } from "../engine/index.mjs";
-import { saramRows } from "./lib/saram.mjs";
+import { HUMAN, RUMORS, WORDS } from "../engine/index.mjs";
 import { LANDS } from "./lib/models.mjs";
+import { rumorRows } from "./lib/rumors.mjs";
+import { saramRows } from "./lib/saram.mjs";
 
 const OUT = join(dirname(dirname(fileURLToPath(import.meta.url))), "data", "stats");
 const load = async (name) => JSON.parse(await readFile(join(OUT, name), "utf8"));
@@ -26,6 +27,8 @@ await writeFile(join(OUT, "desk.json"), JSON.stringify({
   })),
   // 사람이 여섯 AI 어느 쪽보다 두 배 넘게 쓰는 말과, 가장 자주 쓰는 AI 가 답 100편에 몇 편에서 쓰는지
   saram: Object.fromEntries(saramRows(HUMAN, latest, human).filter((r) => r.times >= 2).map((r) => [r.id, r.share])),
+  // AI 말투로 소문났지만 사람이 더 쓰는 말과, 몇 배인지
+  free: Object.fromEntries(rumorRows(RUMORS, latest, human).filter((r) => r.side === "free").map((r) => [r.id, Number(r.ratio.toFixed(1))])),
   // 고칠 말 가운데 사람이 정말 더 쓰는 것. 1만 어절에 [AI, 사람]
   cures: cures.words,
   curve: human.curve,

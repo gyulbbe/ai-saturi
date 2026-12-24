@@ -36,6 +36,8 @@ test("말높임과 조사", () => {
   assert.equal(josa("서울", "으로"), "로");
   assert.equal(josa("길", "가"), "이");
   assert.equal(josa("4.5", "은"), "는");
+  assert.equal(josa("‘또한’", "는"), "은");
+  assert.equal(josa("‘그러나’", "을"), "를");
   assert.equal(josa("30", "을"), "을");
   assert.equal(josa("1", "으로"), "로");
   assert.deepEqual(repairJosa("값", "가 싸다"), ["이", 1]);

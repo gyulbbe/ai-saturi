@@ -52,13 +52,15 @@ const RISKY = /암호화폐|코인|투자|주식|대출|보험|증권|카드|약
 async function pairs(land, from, to, { up, down }) {
   const inPanel = new Set(panel);
   const quotes = (list) => list.map((r) => entry[r.id]).filter((e) => e.kind !== "짜임" && !e.form);
-  const collect = async (week, list) => {
+  const collect = async (week, list, others) => {
     const quotable = await quotableIn(week);
     const found = new Map();
     for (const doc of await readAnswers(week)) {
       if (doc.model !== land || !inPanel.has(doc.slug) || RISKY.test(doc.question)) continue;
       const lines = splitSentences(plain(doc.marked)).flatMap((text) => {
         if (text.length < 18 || !/[.!?]$/.test(text) || !quotable(text, doc.slug)) return [];
+        // 반대쪽 말이 함께 든 문장은 바뀐 것을 보여 주지 못한다.
+        if (others.some((e) => findAll(e, text).length)) return [];
         const hits = list.flatMap((e, rank) => findAll(e, text).map((m) => ({ id: e.id, rank, from: m.index + (m[0].length - m[0].trimStart().length), to: m.index + m[0].trimEnd().length }))).sort((p, q) => p.from - q.from);
         const ids = [...new Set(hits.map((h) => h.id))];
         const stems = new Set((text.match(/[가-힣]{2,}/g) ?? []).map((w) => w.slice(0, 2)));
@@ -68,7 +70,8 @@ async function pairs(land, from, to, { up, down }) {
     }
     return found;
   };
-  const [was, now] = [await collect(from, quotes(down)), await collect(to, quotes(up))];
+  const [gone, come] = [down, up].map(quotes);
+  const [was, now] = [await collect(from, gone, come), await collect(to, come, gone)];
   const rows = [...now].flatMap(([slug, { question, lines }]) => (was.get(slug)?.lines ?? []).flatMap((b) => lines.map((a) => ({ slug, question, b, a, score: a.score + b.score + 4 * [...a.stems].filter((w) => b.stems.has(w)).length }))));
   rows.sort((p, q) => q.score - p.score || (p.slug < q.slug ? -1 : 1));
   const out = [];

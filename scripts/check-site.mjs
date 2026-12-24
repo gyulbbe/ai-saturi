@@ -23,6 +23,8 @@ const files = function* (dir) {
   }
 };
 const unescape = (s) => s.replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+/** 속성값 안의 > 에 속지 않고 꼬리표를 걷어 낸다. Tailwind 의 [&>li] 나 사전 쪽의 정규식이 속성에 들어 있다. */
+const bare = (html, put = "") => html.replace(/<[a-z!/][^>"]*(?:"[^"]*"[^>"]*)*>/gi, put);
 const pages = [...files(DIST)].filter((f) => f.endsWith(".html")).map((file) => ({ file, path: "/" + relative(DIST, file).split(sep).join("/").replace(/index\.html$/, ""), html: readFileSync(file, "utf8") }));
 const problems = [];
 const say = (page, what) => problems.push(`${page.path}  ${what}`);
@@ -45,7 +47,7 @@ for (const page of pages) {
   if (!lost && pick(/<link rel="canonical" href="([^"]+)"/) !== `https://gyulbbe.github.io${BASE}${encodeURI(path)}`) say(page, "canonical 이 주소와 다르다");
   if ([...html.matchAll(/<h1[\s>]/g)].length !== 1) say(page, "h1 이 하나가 아니다");
   if (!lost && /name="robots"[^>]*noindex/.test(html)) say(page, "noindex 가 있다");
-  const text = unescape(html.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, "")).replace(/\s+/g, " ");
+  const text = unescape(bare(html.replace(/<(script|style)[\s\S]*?<\/\1>/g, " "))).replace(/\s+/g, " ");
   if (!/출처: ?GenRank\.com/.test(text)) say(page, "‘출처: GenRank.com’이 없다");
   if (!/href="https:\/\/www\.genrank\.com\//.test(html)) say(page, "GenRank.com 링크가 없다");
   if (!/\d{4}년 \d{1,2}월 \d{1,2}일/.test(text)) say(page, "측정한 주가 없다");
@@ -69,12 +71,11 @@ const own = pages
   .filter((p) => /^\/(?:|map\/|word\/|quiz\/|saram\/|field\/|method\/|q\/|innocent\/|prompt\/|news\/)$/.test(p.path))
   .map((p) => {
     const main = p.html.slice(p.html.indexOf("<main"), p.html.indexOf("</main>"));
-    const prose = main
+    const prose = bare(main
       .replace(/<(script|style|svg|textarea|pre|blockquote|button|table|dl)[\s>][\s\S]*?<\/\1>/g, "\n")
-      .replace(/<(p|div)[^>]*data-(?:quote|mirror|body|card)[^>]*>[\s\S]*?<\/\1>/g, "\n")
+      .replace(/<(p|div|li)[^>]*data-(?:quote|mirror|body|card|heads)[^>]*>[\s\S]*?<\/\1>/g, "\n")
       .replace(/<a [^>]*href="[^"]*\/(?:word|q|saram|field)\/[^"]*"[^>]*>[\s\S]*?<\/a>/g, "\n")
-      .replace(/<\/(?:p|li|h\d|div|section|figcaption)>/g, "\n")
-      .replace(/<[^>]+>/g, "")
+      .replace(/<\/(?:p|li|h\d|div|section|figcaption)>/g, "\n"))
       .replace(/[‘“][^’”]*[’”]/g, "");
     return { path: p.path, text: unescape(prose).replace(/[ \t]+/g, " ").replace(/\n\s*/g, "\n") };
   });

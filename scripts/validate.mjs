@@ -3,7 +3,7 @@
 // 섬을 짚고 뭍까지 재는 일은 교정기가 쓰는 locate() 와 reach() 에 그대로 맡긴다.
 //   npm run validate -- --week 2026-12-20
 
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
@@ -68,8 +68,10 @@ if (!isMainThread) {
   };
   const models = [0, 1, 2, 3, 4].map(train);
   const result = { week: values.week, sizes: {} };
-  // 글 한 편은 뭍에서 얼마나 먼 자리에 놓이나. 섬의 자리와 견주어 자가 맞는지 본다.
-  const far = (who) => rows.filter((r) => r.who === who && r.full.words >= 40).map((r) => reach(r.full.hits, r.full.words, models[r.fold])).sort((a, b) => a - b);
+  // 글 한 편은 뭍에서 얼마나 먼 자리에 놓이나. 섬의 자리와 견주어 자가 맞는지 본다. 화면처럼 빨간 줄이 없는 글은 뭍에 닿은 것으로 친다.
+  const { entries } = JSON.parse(await readFile(new URL("../data/stats/latest.json", import.meta.url), "utf8"));
+  const landed = (hits) => hits.every(({ id }) => entries[id].grade !== "red");
+  const far = (who) => rows.filter((r) => r.who === who && r.full.words >= 40).map((r) => (landed(r.full.hits) ? 0 : reach(r.full.hits, r.full.words, models[r.fold]))).sort((a, b) => a - b);
   result.reach = Object.fromEntries(LANDS.map((l) => { const v = far(l); return [l, [0.1, 0.5, 0.9].map((q) => v[Math.floor(q * (v.length - 1))])]; }));
   console.log("뭍까지(아래 10%, 가운데, 위 10%)", result.reach);
   const report = (label, pick, size) => {

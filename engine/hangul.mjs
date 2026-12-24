@@ -197,11 +197,11 @@ const JOSA = [
 ];
 /** 숫자는 읽는 소리로 끝소리를 안다. 영(ㅇ) 일(ㄹ) 이 삼(ㅁ) 사 오 육(ㄱ) 칠(ㄹ) 팔(ㄹ) 구 */
 const DIGIT = [21, 8, 0, 16, 0, 0, 1, 8, 8, 0];
-/** 낱말 끝소리에 맞는 조사를 고른다. josa("값", "는") → "은", josa("4.5", "은") → "는" */
+/** 낱말 끝소리에 맞는 조사를 고른다. 닫는 따옴표는 건너뛰고 본다. josa("값", "는") → "은", josa("4.5", "은") → "는", josa("‘또한’", "는") → "은" */
 export function josa(word, particle) {
   const pair = JOSA.find((p) => p.includes(particle));
   if (!pair) return particle;
-  const last = word.at(-1);
+  const last = word.replace(/["'”’)\]]+$/, "").at(-1) ?? "";
   const final = /\d/.test(last) ? DIGIT[last] : finalOf(last);
   if (pair[0] === "으로") return final === 0 || final === FINAL.ㄹ ? "로" : "으로";
   return final ? pair[0] : pair[1];

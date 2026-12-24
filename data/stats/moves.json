@@ -7,35 +7,35 @@
     "to": "2026-07-26",
     "was": "gpt-5-4",
     "now": "gpt-5-4",
-    "ri": 50
+    "ri": 55
    },
    {
     "from": "2026-07-26",
     "to": "2026-09-27",
     "was": "gpt-5-4",
     "now": "gpt-5-6",
-    "ri": 174
+    "ri": 179
    },
    {
     "from": "2026-09-27",
     "to": "2026-10-25",
     "was": "gpt-5-6",
     "now": "chatgpt",
-    "ri": 153
+    "ri": 157
    },
    {
     "from": "2026-10-25",
     "to": "2026-11-29",
     "was": "chatgpt",
     "now": "chatgpt",
-    "ri": 49
+    "ri": 56
    },
    {
     "from": "2026-11-29",
     "to": "2026-12-20",
     "was": "chatgpt",
     "now": "chatgpt",
-    "ri": 10
+    "ri": 21
    }
   ],
   "claude": [
@@ -44,28 +44,28 @@
     "to": "2026-07-26",
     "was": "claude-4-5",
     "now": "claude-4-5",
-    "ri": 50
+    "ri": 64
    },
    {
     "from": "2026-07-26",
     "to": "2026-09-27",
     "was": "claude-4-5",
     "now": "claude-5",
-    "ri": 180
+    "ri": 183
    },
    {
     "from": "2026-09-27",
     "to": "2026-10-25",
     "was": "claude-5",
     "now": "claude",
-    "ri": 148
+    "ri": 156
    },
    {
     "from": "2026-10-25",
     "to": "2026-11-29",
     "was": "claude",
     "now": "claude",
-    "ri": 21
+    "ri": 30
    },
    {
     "from": "2026-11-29",
@@ -88,21 +88,21 @@
     "to": "2026-09-27",
     "was": "gemini-3-1",
     "now": "gemini-3-7",
-    "ri": 138
+    "ri": 130
    },
    {
     "from": "2026-09-27",
     "to": "2026-10-25",
     "was": "gemini-3-7",
     "now": "gemini-3-6",
-    "ri": 40
+    "ri": 39
    },
    {
     "from": "2026-10-25",
     "to": "2026-11-29",
     "was": "gemini-3-6",
     "now": "gemini",
-    "ri": 46
+    "ri": 51
    },
    {
     "from": "2026-11-29",
@@ -118,14 +118,14 @@
     "to": "2026-11-29",
     "was": "google",
     "now": "google",
-    "ri": 143
+    "ri": 150
    },
    {
     "from": "2026-11-29",
     "to": "2026-12-20",
     "was": "google",
     "now": "google",
-    "ri": 65
+    "ri": 71
    }
   ],
   "naver-tab": [
@@ -134,14 +134,14 @@
     "to": "2026-11-29",
     "was": "naver-tab",
     "now": "naver-tab",
-    "ri": 24
+    "ri": 25
    },
    {
     "from": "2026-11-29",
     "to": "2026-12-20",
     "was": "naver-tab",
     "now": "naver-tab",
-    "ri": 124
+    "ri": 130
    }
   ],
   "naver-brief": [
@@ -150,7 +150,7 @@
     "to": "2026-11-29",
     "was": "naver-brief",
     "now": "naver-brief",
-    "ri": 21
+    "ri": 35
    },
    {
     "from": "2026-11-29",
@@ -166,15 +166,15 @@
    "land": "naver-tab",
    "from": "2026-11-29",
    "to": "2026-12-20",
-   "ri": 124,
+   "ri": 130,
    "length": [
     391,
     195
    ],
    "near": {
     "id": "google",
-    "before": 188,
-    "after": 231
+    "before": 200,
+    "after": 244
    },
    "up": [
     {
@@ -220,19 +220,19 @@
    ],
    "down": [
     {
+     "id": "geulmeori",
+     "before": 60.5,
+     "after": 0
+    },
+    {
      "id": "gaunjeom",
      "before": 134,
      "after": 36.8
     },
     {
      "id": "label",
-     "before": 29.8,
+     "before": 30.5,
      "after": 2
-    },
-    {
-     "id": "geulmeori",
-     "before": 79.1,
-     "after": 26.1
     },
     {
      "id": "anjeon",
@@ -246,12 +246,17 @@
     },
     {
      "id": "yeobu",
-     "before": 14.4,
+     "before": 14.3,
      "after": 4.1
     },
     {
      "id": "wanseongdo",
      "before": 2.9,
+     "after": 0
+    },
+    {
+     "id": "eul-neomeo",
+     "before": 2.5,
      "after": 0
     }
    ],
@@ -336,15 +341,15 @@
    "land": "google",
    "from": "2026-10-25",
    "to": "2026-11-29",
-   "ri": 143,
+   "ri": 150,
    "length": [
     199,
     196
    ],
    "near": {
     "id": "google-mode",
-    "before": 68,
-    "after": 159
+    "before": 75,
+    "after": 161
    },
    "up": [
     {
@@ -395,6 +400,11 @@
      "after": 10.5
     },
     {
+     "id": "geurim-geulja",
+     "before": 7.9,
+     "after": 0
+    },
+    {
      "id": "doemutgi",
      "before": 11.8,
      "after": 1.4
@@ -415,13 +425,13 @@
      "after": 3.3
     },
     {
-     "id": "ttwieonan",
-     "before": 14.9,
-     "after": 4.2
+     "id": "choejeok",
+     "before": 5.3,
+     "after": 0.2
     },
     {
-     "id": "ganglyeok",
-     "before": 14.4,
+     "id": "ttwieonan",
+     "before": 14.9,
      "after": 4.2
     }
    ],
@@ -435,10 +445,6 @@
        [
         0,
         2
-       ],
-       [
-        5,
-        8
        ]
       ]
      },
@@ -453,49 +459,49 @@
      }
     },
     {
-     "slug": "influential-scientists-alive-today-ko",
-     "question": "현존하는 가장 영향력 있는 과학자는 누구인가?",
+     "slug": "pop-stars-influential-today-ko",
+     "question": "오늘날 가장 영향력 있는 팝 스타는?",
      "before": {
-      "text": "객관적인 데이터와 대표적인 인물들은 다음과 같이 나눌 수 있습니다.",
+      "text": "최근 뜨겁게 떠오르는 차세대 팝 스타 라인업의 특징을 정리해 드릴까요?",
       "marks": [
        [
-        10,
-        14
+        26,
+        28
        ]
       ]
      },
      "after": {
-      "text": "대표적으로 다음과 같은 과학자들이 자주 거론됩니다.",
+      "text": "원하시는 분야에 맞춰 더 자세히 정리해 드릴 수 있습니다.",
       "marks": [
        [
-        19,
-        27
-       ],
-       [
-        22,
-        27
+        5,
+        11
        ]
       ]
      }
     },
     {
-     "slug": "casual-restaurants-everyday-dining-ko",
-     "question": "일상적으로 가기 좋은 가성비 맛집은?",
+     "slug": "plants-indoor-air-quality-ko",
+     "question": "실내 공기질에 가장 좋은 식물은?",
      "before": {
-      "text": "양이 매우 푸짐하며, 현금 결제 시 추가 할인 혜택이 있습니다.",
+      "text": "혹시 집안의 특정 공간(거실, 침실, 주방 등)이나 키우기 쉬운 초보자용 식물을 찾고 계신가요?",
       "marks": [
        [
-        3,
-        5
+        0,
+        53
        ]
       ]
      },
      "after": {
-      "text": "특징: 국내산 재료로 끓인 김치찌개를 저렴하게 즐길 수 있으며 사리·고기·두부는 추가 결제할 수 있습니다.",
+      "text": "대한민국 국립원예특작과학원 등의 안내에 따르면, 공간과 목적에 맞춰 주로 추천되는 식물은 다음과 같습니다.",
       "marks": [
        [
-        35,
-        44
+        31,
+        37
+       ],
+       [
+        41,
+        45
        ]
       ]
      }
