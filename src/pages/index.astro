@@ -3,6 +3,7 @@ import validate from "../../data/stats/validate.json";
 import SeaChart from "../components/SeaChart.astro";
 import Source from "../components/Source.astro";
 import Page from "../layouts/Page.astro";
+import { ledger, pageOf } from "../lib/ledger";
 import { SAMPLES } from "../lib/samples";
 import { card, evidence, paint, rareness, read, STEPS, tally, whereabouts } from "../lib/sheet";
 import { day, GENRANK, headline, human, humanShare, landOf, lands, latest, monthDay, moves, num, panelSize, per, questionUrl, quiz, to, wordOf } from "../lib/site";
@@ -11,6 +12,7 @@ const sample = SAMPLES[0];
 const r = read(sample.text);
 const active = r.marks.findIndex((m) => m.red);
 const answer = sample.answers.find((a) => r.marks[active].text.includes(a.ask));
+const examples = SAMPLES.map(pageOf);
 
 /** 같은 자리에서 AI 와 사람이 고르는 말. 숫자는 답 100편, 사람 글 100편 가운데 몇 편. */
 const share = (id: string, land?: string) => (land ? latest.entries[id].share[land as "claude"] : humanShare(id)!);
@@ -108,6 +110,12 @@ const habits: [string, string[]][] = [
     <button type="button" data-do="paste" data-bar-paste hidden class="bg-ink text-paper min-h-11 px-5 font-semibold whitespace-nowrap">내 글 붙이기</button>
     <button type="button" data-do="start" data-bar-start class="bg-pen text-paper min-h-11 px-4.5 font-semibold whitespace-nowrap">하나씩</button>
   </div>
+
+  <section id="ledger" class="mx-auto mt-24 max-w-[76rem] scroll-mt-6 px-5 md:px-8">
+    <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">자꾸 묻어 오는 말은 장부에 남는다</h2>
+    <p class="mt-3 max-w-[40rem]">내 글을 붙일 때마다 날짜와 길이, 그어진 말을 이 기기에 적어 둔다. 글은 적지 않는다. 몇 편이 쌓이면 AI에게 미리 빼 달라고 할 말이 보인다.</p>
+    <div data-ledger set:html={ledger(examples, false)} />
+  </section>
 
   <section class="mx-auto mt-24 max-w-[76rem] px-5 md:px-8">
     <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">같은 자리에서 AI와 사람은 다른 말을 고른다</h2>

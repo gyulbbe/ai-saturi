@@ -274,7 +274,8 @@ function blank(text: string, m: Mark): string {
 
 export const STEPS = `<button type="button" data-do="prev" aria-label="앞 자리" class="hover:text-pen grid size-10 place-items-center text-xl">←</button><button type="button" data-do="next" aria-label="다음 자리" class="hover:text-pen grid size-10 place-items-center text-xl">→</button>`;
 
-export function card(r: Reading, active: number, answer?: Answer): string {
+/** again 은 이 말이 그동안 붙인 내 글에 몇 번 나왔는지 장부에서 찾은 말이다. */
+export function card(r: Reading, active: number, answer?: Answer, again = ""): string {
   const m = r.marks[active];
   const red = r.marks.filter((x) => x.red);
   const order = m.red ? `<span class="tabular-nums">${red.indexOf(m) + 1} / ${red.length}</span>` : "연필 줄";
@@ -291,6 +292,7 @@ export function card(r: Reading, active: number, answer?: Answer): string {
   <span class="max-desk:hidden -mt-1 -mr-2 flex">${STEPS}</span>
 </header>
 <p class="mt-2 leading-7">${m.red ? "" : "사람도 곧잘 쓰는 말이라 연필로만 그었다. "}${esc(m.entry.mean)}</p>
+${again && `<p class="text-pen mt-1"><a class="underline-offset-4 hover:underline" href="#ledger">${again}</a></p>`}
 <div class="mt-4 flex flex-wrap gap-2">${slips(m, answer)}<button type="button" data-do="keep" class="${slip} border-hair">그대로 두기</button></div>
 <form data-write class="mt-4">
   <label class="text-[0.95rem]" for="own">${esc(m.entry.ask ?? "다른 말로 쓰면?")}</label>
@@ -312,8 +314,8 @@ export function tools(r: Reading, undo: boolean): string {
 /** AI 가 답 100편에 한 편도 안 쓰는 사람 말. 첫 화면의 귀띔에 쓴다. */
 const rarest = Object.entries(desk.saram).filter(([, share]) => share < 1).map(([id]) => id);
 
-/** 빨간 줄을 다 지운 뒤에 보이는 카드. start 는 글을 붙였을 때의 빨간 줄 수와 뭍까지의 거리다. */
-export function finished(r: Reading, start: { red: number; ri: number }): string {
+/** 빨간 줄을 다 지운 뒤에 보이는 카드. start 는 글을 붙였을 때의 빨간 줄 수와 뭍까지의 거리, noted 는 장부에 적은 글인지다. */
+export function finished(r: Reading, start: { red: number; ri: number }, noted = false): string {
   if (r.trouble) return `<p class="font-serif text-xl leading-8">${tally(r)}</p><p class="text-pencil mt-3">후기, 공지, 상세페이지, 메일처럼 내 이름으로 낼 글이면 된다.</p>`;
   const short = tooShort(r, start.red);
   const mended = Math.max(0, start.red - r.kept);
@@ -345,5 +347,6 @@ ${short || (start.red && !mended) ? "" : `<p class="text-pen border-pen animate-
   <button type="button" data-do="copy" class="bg-ink text-paper hover:bg-pen min-h-11 px-5 font-semibold transition-colors">고친 글 복사</button>
   ${start.ri > r.ri ? `<button type="button" data-do="picture" class="${slip}">뱃길 그림 저장</button>` : ""}
 </div>
+${noted ? `<p class="mt-4"><a class="hover:text-pen underline underline-offset-4" href="#ledger">장부에 적었다. 그동안 내 글에 묻어 온 말 보기</a></p>` : ""}
 <p class="text-pencil mt-4 text-sm">사전은 매주 새 답으로 다시 센다. 쓸 만했다면 <a class="text-ink hover:text-pen underline underline-offset-4" href="https://github.com/gyulbbe/ai-saturi" target="_blank" rel="noopener">GitHub에 별</a>을 달아 둔다.</p>`;
 }
