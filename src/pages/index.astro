@@ -48,7 +48,7 @@ const found: { page: string; href: string; line: string; note: string; how: stri
     href: "/news/#genrank",
     line: again.weeks[0][1] ? "네이버 AI 브리핑은 GenRank.com을 근거로 단다" : "네이버 AI 브리핑이 GenRank.com을 근거로 달기 시작했다",
     note: `GenRank.com 질문 ${again.asked}개에 ${again.weeks[0][1]}편에서 ${again.weeks.at(-1)![1]}편으로`,
-    how: `${monthDay(began[0])} 주에 처음 ${began[1]}편이 달았다. ${quote ? `${j(landOf(quote.land).name, "는")} 답에 “${quote.text}”라고 적기도 했다. 그 가운데에는 ${landOf(quote.land).name}도 들어 있다.` : `${monthDay(loop.week)} 주에 받은 답을 모두 세면 ${num(brief.answers)}편 가운데 ${num(brief.cited)}편이다.`}`,
+    how: `${monthDay(began[0])} 주에 처음 ${began[1]}편이 달았다. ${quote ? `${j(landOf(quote.land).name, "는")} 답에 “${quote.text}”라고 적기도 했다. 그 ${quote.text.match(/AI 서비스 (\S+곳)/)![1]}에는 ${landOf(quote.land).name}도 들어 있다.` : `${monthDay(loop.week)} 주에 받은 답을 모두 세면 ${num(brief.answers)}편 가운데 ${num(brief.cited)}편이다.`}`,
     at: quote ?? loop.last.examples[0],
   }] : []),
   ...(turn ? [{
@@ -56,7 +56,7 @@ const found: { page: string; href: string; line: string; note: string; how: stri
     href: `/news/#${turn.land}-${turn.to}`,
     line: is / was > 0.4 && is / was < 0.6 ? `${landOf(turn.land).name}의 답이 ${lapse(turn)} 만에 반으로 짧아졌다` : `${j(landOf(turn.land).name, "가")} ${lapse(turn)} 만에 말투를 바꿨다`,
     note: is / was < 0.7 ? `이름은 그대로, ${was}어절에서 ${is}어절로` : `이름은 그대로, 말투는 ${turn.ri}리`,
-    how: `${monthDay(turn.from)} 주와 ${monthDay(turn.to)} 주에 모두 답이 있는 질문 ${turn.asked}개로 쟀다.`,
+    how: `${monthDay(turn.from)} 주와 ${monthDay(turn.to)} 주에 모두 답이 있는 질문 ${turn.asked}개로 ${is / was < 0.7 ? "잰 평균이다" : "쟀다"}.`,
     at: turn.pairs[0],
   }] : []),
   {
@@ -72,7 +72,7 @@ const found: { page: string; href: string; line: string; note: string; how: stri
     href: `/word/${tic.w.id}/`,
     line: `${j(tic.l.name, "는")} ${oneIn(tic.share)}에 한 번 ${kin ? `‘${tic.w.head}’ 같은 말을` : j(`‘${tic.w.head}’`, "를")} 꺼낸다`,
     note: `답 100편에 ${per(tic.share)}편`,
-    how: `${kin ? `${kin}까지 함께 센 수다. ` : ""}다른 다섯 AI는 많아야 ${per(tic.next)}편이다.`,
+    how: `${kin ? `${kin} 같은 말까지 함께 센 수다. ` : ""}다른 다섯 AI는 많아야 ${per(tic.next)}편이다.`,
     at: seenAt(tic.w.id, tic.l.id),
   },
 ];

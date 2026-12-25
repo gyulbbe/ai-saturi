@@ -372,7 +372,7 @@ export function evidence(r: Reading, active: number, paired = false): string {
   const lead = w.human === null ? `${UNFAIR}.` : w.human < 0.05 ? "사람 글에서는 거의 찾지 못했다." : `1만 어절에 몇 번 쓰는지로 다시 세면 ${name}${josa(name, "가")} 가장 심해서 ${folds(times)}.`;
   // 글에 있는 말과 사전에 올린 꼴이 다르거나, 사전이 다른 말까지 묶어 세었으면 무엇을 세었는지 밝힌다.
   const title = titleOf(m);
-  const kin = title === m.entry.head ? (w.also ? `숫자는 ${w.also.map((s) => `‘${esc(s)}’`).join(", ")}까지 함께 센 것이다. ` : "") : `‘${esc(title)}’${josa(title, "는")} 사전의 ‘${esc(m.entry.head)}’에 든다. 숫자는 그 갈래를 모두 센 것이다. `;
+  const kin = title === m.entry.head ? (w.also ? `숫자는 ${w.also.map((s) => `‘${esc(s)}’`).join(", ")} 같은 말까지 함께 센 것이다. ` : "") : `‘${esc(title)}’${josa(title, "는")} 사전의 ‘${esc(m.entry.head)}’에 든다. 숫자는 그 갈래를 모두 센 것이다. `;
   const [land, text, from, to, slug, question] = w.quote ?? [];
   const quote = slug && !paired
     ? `<figure class="text-[0.95rem]"><blockquote class="font-serif leading-7">“${esc(text!.slice(0, from))}<mark class="pencil-line bg-transparent text-inherit">${esc(text!.slice(from, to))}</mark>${esc(text!.slice(to))}”</blockquote><figcaption class="text-pencil mt-1 text-sm">${landName(land!)}, ‘${esc(question!)}’에 한 답. <a class="text-ink hover:text-pen underline underline-offset-4" href="${questionUrl(slug)}" target="_blank" rel="noopener">GenRank.com에서 이 질문 보기</a></figcaption></figure>`

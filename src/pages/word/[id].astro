@@ -48,7 +48,7 @@ const said = `${top.name}의 답 100편 가운데 ${per(e.share[top.id])}편`;
           <Source class="mt-3" what="숫자는 100편 가운데 몇 편. 밑줄 그은 숫자를 누르면 그 말이 나온 답의 질문이 GenRank.com에서 열린다." from={(list[0] ?? seenAt(w.id, top.id))!} />
           {kin && (
             <>
-              <h3 class="text-pencil mt-6 text-sm">함께 센 꼴 {kin.kinds > kin.top.length ? `${num(kin.kinds)}가지 가운데 잦은 것` : `${kin.kinds}가지`}. 답 {num(latest.answers)}편 가운데 몇 편에 나왔나</h3>
+              <p class="text-pencil mt-6 text-sm leading-6">위의 숫자는 이런 말 {num(kin.kinds)}가지를 함께 센 것이다. {kin.kinds > kin.top.length && `잦은 ${["한", "두", "세", "네", "다섯"][kin.top.length - 1]} 가지가 `}답 {num(latest.answers)}편 가운데 몇 편에 나왔는지 적었다.</p>
               <p class="mt-1 leading-8">{kin.top.map(([form, n], i) => <><span class="inline-block"><b class="font-serif font-bold">{form}</b> <span class="whitespace-nowrap">{num(n)}편{i < kin.top.length - 1 && ","}</span></span>{" "}</>)}</p>
             </>
           )}

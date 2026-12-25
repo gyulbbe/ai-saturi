@@ -568,8 +568,9 @@ test("자바스크립트를 꺼도 줄 그은 글과 숫자를 읽는다", async
   // 맨 윗줄은 내 문장이라 물은 질문이 없다. 새 주에는 맞댄 문장이 셋보다 적을 수 있다.
   const [rows, links] = await Promise.all(["li", "a[href*='genrank.com/ko-kr/q/']"].map((what) => page.locator(`[data-scene] ol ${what}`).count()));
   assert.ok(rows > 1 && links === rows - 1, `맞댄 문장 ${rows - 1}개에 물은 질문으로 가는 링크 ${links}개`);
-  const doors = await page.locator("main a[href*='genrank.com/ko-kr/q/'], main a[href*='genrank.com/ko-kr/c/']").count();
-  assert.ok(doors >= 30, `숫자 옆에서 질문과 업종 쪽으로 가는 링크 ${doors}개`);
+  // 되풀이한 문장의 수는 주마다 달라서 따로 센다. 줄마다 링크가 있는지는 위의 ‘낱말만 바꿔 쓴 문장’ 시험이 본다.
+  const doors = await page.locator("main a[href*='genrank.com/ko-kr/q/'], main a[href*='genrank.com/ko-kr/c/']").evaluateAll((list) => list.filter((a) => !a.closest("[data-wall]")).length);
+  assert.ok(doors >= 12, `되풀이한 문장 말고도 숫자 옆에서 질문과 업종 쪽으로 가는 링크 ${doors}개`);
 });
 
 test("새 방식의 복사를 막은 브라우저에서도 복사가 된다", async (t) => {

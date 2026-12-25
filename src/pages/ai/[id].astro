@@ -49,15 +49,15 @@ const top3 = list.filter((r) => r.word.kind !== "짜임" && r.word.kind !== "기
           <tbody>
             {list.map((r) => (
               <tr class="border-hair border-t text-right tabular-nums">
-                <th scope="row" class="py-2.5 text-left"><a href={to(`/word/${r.word.id}/`)} class="font-serif hover:text-pen text-xl font-bold">{r.word.head}</a></th>
+                <th scope="row" class="py-2.5 text-left"><a href={to(`/word/${r.word.id}/`)} class="font-serif hover:text-pen text-xl font-bold">{r.word.head.split(" ").map((part) => <><span class="inline-block">{part}</span>{" "}</>)}</a></th>
                 <td class="py-2.5 pl-4 text-lg font-semibold"><Count id={r.word.id} land={id} named={false} /></td>
                 <td class="py-2.5 pl-4">{per(r.rest)}</td>
-                <td class="text-pen py-2.5 pl-4">{r.human === null ? <span class="text-pencil">안 잼</span> : per(r.human)}</td>
+                <td class="text-pen py-2.5 pl-4">{r.human === null ? <span class="text-pencil whitespace-nowrap">안 잼</span> : per(r.human)}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <Source class="mt-3" what={`${l.name} 숫자를 누르면 그 말이 나온 답의 질문이 GenRank.com에서 열린다. 말을 누르면 어떤 꼴을 함께 세었는지 나온다. 다른 다섯은 나머지 섬의 평균이다.${list.some((r) => r.human === null) ? ` ${UNFAIR}.` : ""}`} from={voices[id].open[0]} />
+        <Source class="mt-3" what={`${l.name} 숫자를 누르면 그 말이 나온 답의 질문이 GenRank.com에서 열린다. 비슷한 말까지 함께 센 것은 말을 누르면 그 꼴이 나온다. 다른 다섯은 나머지 섬의 평균이다.${list.some((r) => r.human === null) ? ` ${UNFAIR}.` : ""}`} from={voices[id].open[0]} />
       </section>
 
       <div class="space-y-10">

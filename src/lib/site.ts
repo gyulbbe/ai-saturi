@@ -46,6 +46,8 @@ export const words = WORDS;
 export const saram = HUMAN;
 export const rumors = RUMORS;
 export const wordOf = (id: string) => [...WORDS, ...HUMAN, ...RUMORS].find((w) => w.id === id)!;
+/** 그 말을 풀어 둔 자리. 사람 말에는 낱말 쪽이 없고 ‘사람 말’ 쪽의 한 자리가 있다. */
+export const pageOf = (id: string) => to(HUMAN.some((w) => w.id === id) ? `/saram/#${id}` : `/word/${id}/`);
 
 export const latest = latestFile as unknown as { week: string; questions: { asked: number | null; read: number }; answers: number; lands: Record<LandId, { answers: number; words: number; per100: number[] }>; entries: Record<string, Entry> };
 export const human = humanFile as unknown as { source: string; pieces: number; advicePieces: number; words: number; curve: [number, number][]; entries: Record<string, { share: number; adviceShare: number; per10k: number; advicePer10k: number }> };

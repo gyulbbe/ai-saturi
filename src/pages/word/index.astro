@@ -26,7 +26,7 @@ const strongest = [...rows].sort((a, b) => b.share - a.share)[0];
 >
   <div class="mx-auto max-w-[76rem] px-5 md:px-8">
     <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">AI가 입에 달고 사는 말 {rows.length}가지</h1>
-    <p class="mt-4 max-w-[42rem]">여섯 AI 가운데 하나라도 사람 글보다 세 배 넘게 자주 쓰는 말을 실었다. 굵게, 제목, 글머리표, 번호는 사람 글에서 셀 수 없어 AI 숫자만 적었다. 다섯 배가 넘으면 빨간 줄이고, 그 아래이거나 사람도 흔히 쓰는 말이면 연필 줄이다. 첫 숫자는 그 말을 가장 자주 하는 AI가 답 100편 가운데 몇 편에서 썼는지, 뒤 숫자는 사람 글에서 센 것이다. 밑줄 그은 숫자를 누르면 그 말이 나온 답의 질문이 GenRank.com에서 열린다. 비슷한 말은 한데 묶어 세었고, 말을 누르면 어떤 꼴을 묶었는지 나온다.</p>
+    <p class="mt-4 max-w-[42rem]">여섯 AI 가운데 하나라도 사람 글보다 세 배 넘게 자주 쓰는 말을 실었다. 굵게, 제목, 글머리표, 번호는 사람 글에서 셀 수 없어 AI 숫자만 적었다. 다섯 배가 넘으면 빨간 줄이고, 그 아래이거나 사람도 흔히 쓰는 말이면 연필 줄이다. 첫 숫자는 그 말을 가장 자주 하는 AI가 답 100편 가운데 몇 편에서 썼는지, 뒤 숫자는 사람 글에서 센 것이다. 밑줄 그은 숫자를 누르면 그 말이 나온 답의 질문이 GenRank.com에서 열린다. 비슷한 말까지 함께 센 것은 말을 누르면 그 꼴이 나온다.</p>
     <Source class="mt-2" what={`${num(latest.answers)}편을 세었다.`} from={seenAt(strongest.id, strongest.top.id)!} />
 
     <form class="border-ink mt-8 flex max-w-[30rem] items-end border-b-2" role="search" data-find>
