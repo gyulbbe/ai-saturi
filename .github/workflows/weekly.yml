@@ -42,9 +42,10 @@ jobs:
       - name: 다시 세기
         if: steps.key.outputs.ready
         run: npm run refresh && npm test
-      - name: 우리가 쓴 글에도 새 사전을 대 보고 몇 줄이나 그어지는지 적기
+      - name: 새 숫자로 누리집을 만들어 눌러 보고, 우리가 쓴 글에도 새 사전을 대 보기
         if: steps.key.outputs.ready
-        run: npx astro build && node scripts/check-site.mjs --save || true
+        # 여기서 걸리면 멈춘다. 누리집이 깨지는 숫자는 올리지 않고, 지난 주의 누리집을 그대로 둔다.
+        run: npm run site && (npm run test:screen || npm run test:screen) && node scripts/check-site.mjs --save
       - name: 바뀐 숫자를 커밋하고 배포
         if: steps.key.outputs.ready
         env:
