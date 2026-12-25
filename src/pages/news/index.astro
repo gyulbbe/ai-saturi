@@ -2,7 +2,7 @@
 import Moves from "../../components/Moves.astro";
 import Source from "../../components/Source.astro";
 import Page from "../../layouts/Page.astro";
-import { crosscheck, day, GENRANK, headline, j, JUMP, landOf, latest, monthDay, moves, panelSize, per, questionUrl, retired, to, weeks, wordOf, type LandId, type Turn } from "../../lib/site";
+import { crosscheck, day, headline, j, JUMP, landOf, latest, monthDay, moves, panelSize, per, questionUrl, retired, to, weeks, wordOf, type LandId, type Turn } from "../../lib/site";
 
 const { turns } = moves;
 const nameOf = (id: string) => (id === "google-mode" ? "구글의 대화형 검색 AI 모드" : retired.find((r) => r.id === id)?.name ?? landOf(id).name);
@@ -43,7 +43,7 @@ const marked = ({ text, marks }: Turn["pairs"][number]["before"]) => {
     <figure class="mt-10">
       <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">주와 주 사이에 몇 리를 옮겨 갔나</h2>
       <div class="mt-5"><Moves /></div>
-      <figcaption><Source class="mt-4" what={`${day(weeks[0])} 주부터 ${weeks.length}개 주를 골라, 정해 둔 질문 ${panelSize}개의 답을 받았다. 못 받은 답이 있어서 두 주에 다 있는 질문만 견주었고, 그 수는 ${Math.min(...asked)}~${Math.max(...asked)}개다. 구글과 네이버는 10월 25일 주부터 재었다. 마지막으로 잰 것은`} /></figcaption>
+      <figcaption><Source class="mt-4" what={`${day(weeks[0])} 주부터 ${weeks.length}개 주를 골라, 정해 둔 질문 ${panelSize}개의 답을 받았다. 못 받은 답이 있어서 두 주에 다 있는 질문만 견주었고, 그 수는 ${Math.min(...asked)}~${Math.max(...asked)}개다. 구글과 네이버는 10월 25일 주부터 재었다. 마지막으로 잰 것은`} from={turns.flatMap((t) => t.pairs)[0]} only /></figcaption>
     </figure>
 
     {turns.map((t) => (
@@ -94,7 +94,7 @@ const marked = ({ text, marks }: Turn["pairs"][number]["before"]) => {
                 </li>
               ))}
             </ul>
-            <p class="text-pencil mt-3 text-sm">질문을 누르면 GenRank.com의 그 질문 쪽이 열린다. <span class="whitespace-nowrap">출처: <a href={GENRANK} class="text-ink hover:text-pen underline underline-offset-4">GenRank.com</a></span></p>
+            <p class="text-pencil mt-3 text-sm">질문을 누르면 GenRank.com의 그 질문 쪽이 열린다.</p>
           </section>
         )}
       </article>

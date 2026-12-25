@@ -1,7 +1,8 @@
 ---
+import Count from "../../components/Count.astro";
 import Source from "../../components/Source.astro";
 import Page from "../../layouts/Page.astro";
-import { drawn, humanShare, landOf, lands, latest, missingUrl, num, per, questionUrl, quotes, to, words } from "../../lib/site";
+import { drawn, humanShare, landOf, lands, latest, missingUrl, num, per, seenAt, to, words } from "../../lib/site";
 
 const kinds = [
   ["맺음말", "문장을 닫는 말"], ["첫마디", "글을 여는 말"], ["끝인사", "글을 접는 말"], ["이음말", "문장을 잇는 말"],
@@ -10,7 +11,7 @@ const kinds = [
 const rows = drawn.map((w) => {
   const e = latest.entries[w.id];
   const top = lands.reduce((a, b) => (e.share[b.id] > e.share[a.id] ? b : a));
-  return { ...w, grade: e.grade, top, share: e.share[top.id], saram: humanShare(w.id), said: quotes[w.id]?.find((q) => q.land === top.id) };
+  return { ...w, grade: e.grade, top, share: e.share[top.id], saram: humanShare(w.id) };
 });
 const spared = words.filter((w) => latest.entries[w.id].grade === "none");
 const strongest = [...rows].sort((a, b) => b.share - a.share)[0];
@@ -25,7 +26,7 @@ const strongest = [...rows].sort((a, b) => b.share - a.share)[0];
   <div class="mx-auto max-w-[76rem] px-5 md:px-8">
     <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">AI가 입에 달고 사는 말 {rows.length}가지</h1>
     <p class="mt-4 max-w-[42rem]">여섯 AI의 답에서 사람 글보다 세 배 넘게 자주 나온 말만 실었다. 다섯 배가 넘으면 빨간 줄이고, 그 아래이거나 사람도 흔히 쓰는 말이면 연필 줄이다. 첫 숫자는 그 말을 가장 자주 하는 AI가 답 100편 가운데 몇 편에서 썼는지, 뒤 숫자는 사람 글에서 센 것이다. 숫자를 누르면 그렇게 답한 질문이 GenRank.com에서 열린다.</p>
-    <Source class="mt-2" what={`${num(latest.answers)}편을 세었다.`} />
+    <Source class="mt-2" what={`${num(latest.answers)}편을 세었다.`} from={seenAt(strongest.id, strongest.top.id)!} />
 
     <form class="border-ink mt-8 flex max-w-[30rem] items-end border-b-2" role="search" data-find>
       <label for="q" class="sr-only">사전에서 찾기</label>
@@ -44,7 +45,7 @@ const strongest = [...rows].sort((a, b) => b.share - a.share)[0];
                 <p class="flex flex-wrap items-baseline gap-x-2">
                   <a href={to(`/word/${w.id}/`)} class:list={["font-serif hover:text-pen py-3 text-xl font-bold whitespace-nowrap", w.grade === "pencil" && "text-pencil"]}>{w.head}</a>
                   <span class="leader" aria-hidden="true"></span>
-                  <span class="ml-auto text-[0.95rem] leading-10 whitespace-nowrap tabular-nums">{w.said ? <a href={questionUrl(w.said.slug)} title={`‘${w.said.question}’에 한 답`} class="decoration-hair hover:text-pen py-3 underline underline-offset-4">{w.top.name} <b class="font-semibold">{per(w.share)}</b></a> : <>{w.top.name} <b class="font-semibold">{per(w.share)}</b></>}{w.saram !== null && `, 사람 ${per(w.saram)}`}</span>
+                  <span class="ml-auto text-[0.95rem] leading-10 whitespace-nowrap tabular-nums"><Count id={w.id} land={w.top.id} />{w.saram !== null && `, 사람 ${per(w.saram)}`}</span>
                 </p>
               </li>
             ))}

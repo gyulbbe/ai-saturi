@@ -1,11 +1,12 @@
 ---
+import Count from "../components/Count.astro";
 import SeaChart from "../components/SeaChart.astro";
 import Source from "../components/Source.astro";
 import Page from "../layouts/Page.astro";
 import { ledger, pageOf } from "../lib/ledger";
 import { SAMPLES } from "../lib/samples";
 import { card, evidence, paint, rareness, read, spared, STEPS, tally, whereabouts } from "../lib/sheet";
-import { day, drawn, GENRANK, human, humanShare, j, landOf, lands, latest, monthDay, moves, mute, num, per, questionUrl, quiz, quotes, to, trials, wordOf } from "../lib/site";
+import { cards, drawn, GENRANK, human, humanShare, j, landOf, lands, latest, monthDay, moves, mute, num, per, questionUrl, quiz, quotes, seenAt, to, trials, wordOf } from "../lib/site";
 
 const sample = SAMPLES[0];
 const r = read(sample.text);
@@ -13,6 +14,8 @@ const active = r.marks.findIndex((m) => m.red);
 const answer = sample.answers.find((a) => r.marks[active].text.includes(a.ask));
 const examples = SAMPLES.map(pageOf);
 
+/** 지도에 놓인 여섯 섬이 모두 대답한 질문 */
+const heard = cards.find((c) => lands.every((l) => c.now[l.id]))!;
 /** 마지막으로 잰 주에서 소문과 다르거나 유난한 것. 새 주가 오면 그 주의 말로 바뀐다. */
 const wronged = trials.find((t) => t.id === "ttohan" && t.side === "free") ?? trials.find((t) => t.side === "free")!;
 const [turn] = moves.turns;
@@ -96,7 +99,7 @@ const habits: [string, string[]][] = [
 
       <div class="desk:pt-3 mt-6">
         <figure class="print:max-w-[24rem] print:break-inside-avoid">
-          <Source class="desk:text-right mb-2" what="말투 지도." />
+          <Source class="desk:text-right mb-2" what="말투 지도." from={{ slug: heard.slug, question: heard.text }} />
           <SeaChart boat={r.at} label={`말투 지도. ${lands.map((l) => l.name).join(", ")} 섬과 사람 말의 뭍이 있고, 빨간 배가 지금 이 글이 있는 자리다.`} />
           <figcaption class="mt-3 text-[0.95rem] leading-6">
             <p data-where set:html={whereabouts(r)} />
@@ -170,16 +173,16 @@ const habits: [string, string[]][] = [
           <h3 class="text-pencil max-md:mb-1">{s.when}</h3>
           <p class="flex items-baseline gap-3 max-md:justify-between">
             <a href={to(`/word/${s.ai}/`)} class="font-serif hover:text-pen text-2xl font-black">{wordOf(s.ai).head}</a>
-            <span class="text-[0.95rem]">{landOf(s.land).name} {per(share(s.ai, s.land))}, 사람 {per(share(s.ai))}</span>
+            <span class="text-[0.95rem]"><Count id={s.ai} land={s.land} />, 사람 {per(share(s.ai))}</span>
           </p>
           <p class="flex items-baseline gap-3 max-md:justify-between">
             <a href={to(`/saram/#${s.saram}`)} class="font-serif hover:text-pen text-2xl font-black">{wordOf(s.saram).head}</a>
-            <span class="text-[0.95rem]">{landOf(s.land).name} {per(share(s.saram, s.land))}, 사람 {per(share(s.saram))}</span>
+            <span class="text-[0.95rem]"><Count id={s.saram} land={s.land} />, 사람 {per(share(s.saram))}</span>
           </p>
         </li>
       ))}
     </ul>
-    <p class="text-pencil mt-3 text-sm">숫자는 100편 가운데 몇 편에 나오는지다. AI 답은 {day(latest.week)} 주, 사람 글은 2013~2020년에 쓴 누리집 글이다. <span class="whitespace-nowrap">출처: <a href={GENRANK} class="text-ink hover:text-pen underline underline-offset-4">GenRank.com</a></span></p>
+    <Source class="mt-3" what="숫자는 100편 가운데 몇 편에 나오는지다. AI 숫자를 누르면 그렇게 답한 질문이 GenRank.com에서 열린다. 사람 글은 2013~2020년에 쓴 누리집 글이고, AI 답은" from={quotes[seats[0].ai][0]} />
   </section>
 
   <section class="mx-auto mt-24 max-w-[76rem] px-5 md:px-8">
@@ -189,11 +192,12 @@ const habits: [string, string[]][] = [
         <li class="border-hair grid break-inside-avoid grid-cols-[7.5rem_1fr] items-baseline gap-x-3 border-b py-3.5 md:grid-cols-[9.5rem_1fr]">
           <h3><a href={to(`/ai/${id}/`)} class="hover:text-pen font-serif text-lg font-black md:text-xl">{landOf(id).name}</a></h3>
           <p class="flex flex-wrap gap-x-4">
-            {list.map((w) => <span class="whitespace-nowrap max-md:nth-3:hidden"><a href={to(`/word/${w}/`)} class="hover:text-pen underline-offset-4 hover:underline">{wordOf(w).head}</a> <span class="text-pencil tabular-nums">{per(share(w, id))}</span></span>)}
+            {list.map((w) => <span class="whitespace-nowrap max-md:nth-3:hidden"><a href={to(`/word/${w}/`)} class="hover:text-pen underline-offset-4 hover:underline">{wordOf(w).head}</a> <span class="text-pencil tabular-nums"><Count id={w} land={id} named={false} /></span></span>)}
           </p>
         </li>
       ))}
     </ol>
+    <Source class="mt-3" what="그 섬의 답 100편 가운데 몇 편." from={seenAt(...([habits[0][1][0], habits[0][0]] as const))!} />
   </section>
 
   <section class="mx-auto mt-24 max-w-[76rem] px-5 md:px-8">
@@ -206,7 +210,7 @@ const habits: [string, string[]][] = [
         <p class="mt-5"><a href={to("/quiz/")} class="bg-ink text-paper hover:bg-pen inline-flex min-h-11 items-center px-5 font-semibold transition-colors">여덟 문제 풀러 가기</a></p>
       </div>
     </div>
-    <Source class="mt-4" what="실제 답에서 딴 문장이다." href={questionUrl(ear.slug)} />
+    <Source class="mt-4" what="실제 답에서 딴 문장이다." from={ear} only />
   </section>
   </div>
 </Page>

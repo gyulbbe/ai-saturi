@@ -29,6 +29,8 @@ const pages = [...files(DIST)].filter((f) => f.endsWith(".html")).map((file) => 
 const problems = [];
 const say = (page, what) => problems.push(`${page.path}  ${what}`);
 const once = { title: new Map(), description: new Map() };
+/** 쪽마다 본문에서 GenRank.com 의 질문과 업종 쪽으로 가는 링크 수 */
+const doors = [];
 const ids = new Map(pages.map((p) => [p.path, new Set([...p.html.matchAll(/\sid="([^"]+)"/g)].map((m) => unescape(m[1])))]));
 
 for (const page of pages) {
@@ -50,6 +52,10 @@ for (const page of pages) {
   const text = unescape(bare(html.replace(/<(script|style)[\s\S]*?<\/\1>/g, " "))).replace(/\s+/g, " ");
   if (!/출처: ?GenRank\.com/.test(text)) say(page, "‘출처: GenRank.com’이 없다");
   if (!/href="https:\/\/www\.genrank\.com\//.test(html)) say(page, "GenRank.com 링크가 없다");
+  // 본문의 출처는 그 자료가 나온 질문이나 업종 쪽으로 가야 한다. 홈으로 가는 것은 꼬리말에만 둔다.
+  const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+  if (/href="https:\/\/www\.genrank\.com\/ko-kr\/?"/.test(main)) say(page, "본문의 출처가 GenRank.com 홈으로 간다");
+  if (!lost) doors.push([path, (main.match(/href="https:\/\/www\.genrank\.com\/ko-kr\/[qc]\//g) ?? []).length]);
   if (!/\d{4}년 \d{1,2}월 \d{1,2}일/.test(text)) say(page, "측정한 주가 없다");
   const junk = text.match(/undefined|NaN|\[object|Infinity|lorem/i);
   if (junk) say(page, `깨진 글자: ${text.slice(Math.max(0, junk.index - 20), junk.index + 20)}`);
@@ -100,6 +106,8 @@ for (const { path, text } of own) {
 }
 
 console.log(`쪽 ${pages.length}개, sitemap ${listed.length}개`);
+const none = doors.filter(([, n]) => !n).map(([path]) => path);
+console.log(`본문에서 GenRank.com 질문·업종 쪽으로 가는 링크 ${doors.reduce((s, [, n]) => s + n, 0)}개(첫 화면 ${doors.find(([path]) => path === "/")?.[1]}개). 하나도 없는 쪽: ${none.join(", ") || "없음"}`);
 console.log(`우리가 쓴 글 ${words}어절에 빨간 줄 ${marks.length}곳`);
 for (const m of marks) console.log("  " + m);
 if (process.argv.includes("--save")) writeFileSync(join(ROOT, "data", "stats", "self.json"), JSON.stringify({ words, marks: marks.length }, null, 1) + "\n");

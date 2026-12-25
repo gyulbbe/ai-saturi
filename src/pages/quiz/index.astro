@@ -37,7 +37,7 @@ const marks = ["①", "②", "③", "④"];
         {[first.land, ...first.others].map((l, i) => <li><a href={to(`/ai/${l}/`)} class="border-hair flex min-h-14 items-center gap-3 border-b text-lg">{marks[i]} {landOf(l).name}</a></li>)}
       </ol>
     </div>
-    <Source class="mt-10" what="새 주의 답으로 다시 셀 때마다 문제가 바뀐다." />
+    <Source class="mt-10" what="새 주의 답으로 다시 셀 때마다 문제가 바뀐다." from={first} />
   </div>
   <script type="application/json" data-items set:html={JSON.stringify(sheet).replace(/</g, "\\u003c")} />
 </Page>

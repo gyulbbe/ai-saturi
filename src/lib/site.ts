@@ -10,6 +10,7 @@ import movesFile from "../../data/stats/moves.json";
 import statusFile from "../../data/status.json";
 import quizFile from "../../data/stats/quiz.json";
 import quotesFile from "../../data/stats/quotes.json";
+import seenFile from "../../data/stats/seen.json";
 import weeksFile from "../../data/stats/weeks.json";
 import { HUMAN, josa, RUMORS, WORDS } from "../../engine/index.mjs";
 import { shared, sumOf } from "../../scripts/lib/drift.mjs";
@@ -45,6 +46,11 @@ export const wordOf = (id: string) => [...WORDS, ...HUMAN, ...RUMORS].find((w) =
 export const latest = latestFile as unknown as { week: string; questions: { asked: number; read: number }; answers: number; lands: Record<LandId, { answers: number; words: number; per100: number[] }>; entries: Record<string, Entry> };
 export const human = humanFile as unknown as { source: string; pieces: number; advicePieces: number; words: number; curve: [number, number][]; entries: Record<string, { share: number; adviceShare: number; per10k: number; advicePer10k: number }> };
 export const quotes = quotesFile.quotes as unknown as Record<string, Quote[]>;
+/** 그 섬이 그 말을 쓴 답의 질문. 숫자를 누르면 GenRank.com 의 그 질문 쪽이 열린다. */
+export function seenAt(id: string, land: string): { slug: string; question: string } | null {
+  const slug = (seenFile.seen as Record<string, Record<string, string>>)[id]?.[land];
+  return slug ? { slug, question: (seenFile.asked as Record<string, string>)[slug] } : null;
+}
 export const voices = landsFile.lands as unknown as Record<LandId, { open: Line[]; close: Line[] }>;
 export const fields = fieldsFile.fields as unknown as Field[];
 export const cards = cardsFile.cards as unknown as Card[];

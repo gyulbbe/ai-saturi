@@ -1,0 +1,17 @@
+---
+// 섬이 이 말을 답 100편에 몇 편에서 쓰는지. 누르면 그 섬이 정말 이 말을 쓴 답이 GenRank.com 의 그 질문 쪽에서 열린다.
+import { j, landOf, latest, per, questionUrl, seenAt } from "../lib/site";
+interface Props {
+  id: string;
+  land: string;
+  /** 섬 이름을 숫자 앞에 적는다. 표의 칸처럼 이름이 이미 있는 데서는 뺀다. */
+  named?: boolean;
+  /** 100편에 몇 편이 아닌 다른 숫자를 적을 때 */
+  value?: number;
+}
+const { id, land, named = true, value = latest.entries[id].share[land as "claude"] } = Astro.props;
+const at = seenAt(id, land);
+const said = `${named ? `${landOf(land).name} ` : ""}${per(value)}`;
+---
+
+{at ? <a href={questionUrl(at.slug)} title={`${j(landOf(land).name, "가")} ‘${at.question}’에 한 답`} class="decoration-hair hover:text-pen underline underline-offset-4">{said}</a> : said}

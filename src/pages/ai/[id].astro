@@ -1,4 +1,5 @@
 ---
+import Count from "../../components/Count.astro";
 import Quote from "../../components/Quote.astro";
 import SeaChart from "../../components/SeaChart.astro";
 import Source from "../../components/Source.astro";
@@ -46,14 +47,14 @@ const top3 = list.filter((r) => r.word.kind !== "짜임" && r.word.kind !== "기
             {list.map((r) => (
               <tr class="border-hair border-t text-right tabular-nums [&>td]:py-2.5 [&>td]:pl-4">
                 <th scope="row" class="py-2.5 text-left"><a href={to(`/word/${r.word.id}/`)} class="font-serif hover:text-pen text-xl font-bold">{r.word.head}</a></th>
-                <td class="text-lg font-semibold">{per(r.share)}</td>
+                <td class="text-lg font-semibold"><Count id={r.word.id} land={id} named={false} /></td>
                 <td>{per(r.rest)}</td>
                 <td class="text-pen">{r.human === null ? <span class="text-pencil">안 잼</span> : per(r.human)}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <Source class="mt-3" what={`다른 다섯은 나머지 섬의 평균이다.${list.some((r) => r.human === null) ? ` ${UNFAIR}.` : ""}`} from={voices[id].open[0]} />
+        <Source class="mt-3" what={`${l.name} 숫자를 누르면 그렇게 답한 질문이 GenRank.com에서 열린다. 다른 다섯은 나머지 섬의 평균이다.${list.some((r) => r.human === null) ? ` ${UNFAIR}.` : ""}`} from={voices[id].open[0]} />
       </section>
 
       <div class="space-y-10">

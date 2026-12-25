@@ -1,7 +1,8 @@
 ---
+import Count from "../../components/Count.astro";
 import Source from "../../components/Source.astro";
 import Page from "../../layouts/Page.astro";
-import { drawn, human, j, landOf, latest, num, per, questionUrl, quotes, to, trials } from "../../lib/site";
+import { drawn, human, j, latest, num, per, seenAt, to, trials } from "../../lib/site";
 
 const times = (n: number) => (n >= 10 ? Math.round(n) : n.toFixed(1).replace(/\.0$/, ""));
 const inBook = (id: string) => drawn.some((w) => w.id === id);
@@ -13,7 +14,6 @@ const rows = trials.map((r) => {
     span: even ? r.span : ([r.ratio, r.ratio] as [number, number]),
     said: even ? `사람이 ${times(r.span[0])}~${times(r.span[1])}배` : r.side === "guilty" ? `AI가 ${times(1 / r.ratio)}배` : r.ai < 0.05 ? "AI는 거의 안 쓴다" : `사람이 ${times(r.ratio)}배`,
     own: even && per(r.low) !== per(r.high) ? `${per(r.low)}~${per(r.high)}` : per(r.side === "free" ? r.low : r.high),
-    seen: quotes[r.id]?.find((q) => q.land === r.top),
   };
 });
 const of = (side: string) => rows.filter((r) => r.side === side);
@@ -40,7 +40,7 @@ const ticks: [number, string][] = [[1 / 4, "AI가 4배"], [1, "같다"], [4, "�
     <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">‘또한’은 지우지 않아도 된다</h1>
     <p class="mt-4 max-w-[42rem]">AI 말투라고들 하는 말 {trials.length}가지를 재 보았다. {free.length}가지는 거꾸로 사람이 더 자주 쓰는 말이었다. 소문만 믿고 지우면 멀쩡한 우리말을 잃는다.</p>
     <p class="mt-2 max-w-[42rem]">사람 글은 누리집 글 전체와 무엇을 권하는 글만 추린 것을 따로 쟀다. 둘 다 AI보다 1.5배 넘게 잦아야 누명을 벗겼다. AI 쪽은 추천을 묻는 질문에 한 답이라, 보고서나 과제를 맡긴 글에서는 다를 수 있다.</p>
-    <Source class="mt-2" what="숫자는 1만 어절에 몇 번 나오는지다. AI는 여섯 가운데 가장 자주 쓰는 쪽을 적었고, 누르면 그렇게 답한 질문이 GenRank.com에서 열린다." />
+    <Source class="mt-2" what="숫자는 1만 어절에 몇 번 나오는지다. AI는 여섯 가운데 가장 자주 쓰는 쪽을 적었고, 누르면 그렇게 답한 질문이 GenRank.com에서 열린다." from={free.map((r) => seenAt(r.id, r.top)).find((q) => q)!} />
 
     <div class="mt-10 grid gap-x-8 md:grid-cols-[13rem_1fr_15rem]" aria-hidden="true">
       <div class="text-pencil relative mr-32 h-6 text-xs whitespace-nowrap md:col-start-2">
@@ -64,7 +64,7 @@ const ticks: [number, string][] = [[1 / 4, "AI가 4배"], [1, "같다"], [4, "�
                 })}
                 <span class="bg-paper absolute top-1/2 ml-2 -translate-y-1/2 px-1 text-sm whitespace-nowrap" style={`left:${Math.max(middle, at(r.span[1])).toFixed(1)}%`}>{r.said}</span>
               </div>
-              <p class="text-right text-[0.95rem] tabular-nums md:text-left"><b class="font-semibold">사람 {r.own}</b>, {r.seen ? <a href={questionUrl(r.seen.slug)} class="hover:text-pen underline decoration-1 underline-offset-4" title={`‘${r.seen.question}’에 한 답`}>{landOf(r.top).name} {per(r.ai)}</a> : `${landOf(r.top).name} ${per(r.ai)}`}</p>
+              <p class="text-right text-[0.95rem] tabular-nums md:text-left"><b class="font-semibold">사람 {r.own}</b>, <Count id={r.id} land={r.top} value={r.ai} /></p>
             </li>
           ))}
         </ul>

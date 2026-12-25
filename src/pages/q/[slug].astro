@@ -40,7 +40,7 @@ const families = (["chatgpt", "claude", "gemini"] as LandId[])
         </li>
       ))}
     </ol>
-    <Source class="mt-3" href={questionUrl(c.slug)} week={c.week} what="60자가 넘는 문장은 줄였다. 답 전체는 GenRank.com의 이 질문 쪽에 있다." />
+    <Source class="mt-3" from={{ slug: c.slug, question: c.text }} only week={c.week} what="60자가 넘는 문장은 줄였다. 답 전체는 GenRank.com의 이 질문 쪽에 있다." />
 
     {families.length > 0 && (
       <section class="mt-16">

@@ -270,14 +270,16 @@ export function rareness(r: Reading): string {
 
 // ── 낱말 카드 ───────────────────────────────────────────────────────
 
-/** 여섯 AI 와 사람의 비율 막대. 숫자를 바로 옆에 적으므로 축과 범례가 없다. */
-export function bars(share: number[], human: number | null, { wide = false } = {}): string {
-  const rows = LANDS.map((l: { id: string; name: string }, i: number) => ({ name: l.name, value: share[i], me: false })).sort((a: { value: number }, b: { value: number }) => b.value - a.value);
+type Bar = { name: string; value: number; me: boolean; at?: { slug: string; question: string } | null };
+/** 여섯 AI 와 사람의 비율 막대. 숫자를 바로 옆에 적으므로 축과 범례가 없다. at 을 주면 숫자가 그 섬이 그렇게 답한 질문으로 이어진다. */
+export function bars(share: number[], human: number | null, { wide = false, at = [] as Bar["at"][] } = {}): string {
+  const rows: Bar[] = LANDS.map((l: { id: string; name: string }, i: number) => ({ name: l.name, value: share[i], me: false, at: at[i] })).sort((a: Bar, b: Bar) => b.value - a.value);
   if (human !== null) rows.push({ name: "사람 글", value: human, me: true });
-  const top = Math.max(...rows.map((r: { value: number }) => r.value), 1);
+  const top = Math.max(...rows.map((r) => r.value), 1);
+  const number = (r: Bar) => (r.at ? `<a href="${questionUrl(r.at.slug)}" title="${esc(`${r.name}: ‘${r.at.question}’에 한 답`)}" class="decoration-hair hover:text-pen underline underline-offset-4">${n1(r.value)}</a>` : n1(r.value));
   return `<dl class="grid ${wide ? "grid-cols-[8.5rem_1fr]" : "grid-cols-[7.25rem_1fr]"} gap-x-3 text-sm leading-6">${rows
     .map(
-      (r: { name: string; value: number; me: boolean }) => `<dt class="${r.me ? "border-hair mt-1.5 border-t pt-1.5 font-semibold" : ""} whitespace-nowrap">${r.name}</dt><dd class="flex items-center gap-2 ${r.me ? "border-hair mt-1.5 border-t pt-1.5" : ""}"><span class="h-2 rounded-r-xs ${r.me ? "bg-pen" : "bg-ink"}" style="width:calc((100% - 3.5rem)*${(r.value / top).toFixed(4)});min-width:${r.value ? 2 : 0}px"></span><span class="tabular-nums ${r.me ? "font-semibold" : ""}">${n1(r.value)}</span></dd>`,
+      (r) => `<dt class="${r.me ? "border-hair mt-1.5 border-t pt-1.5 font-semibold" : ""} whitespace-nowrap">${r.name}</dt><dd class="flex items-center gap-2 ${r.me ? "border-hair mt-1.5 border-t pt-1.5" : ""}"><span class="h-2 rounded-r-xs ${r.me ? "bg-pen" : "bg-ink"}" style="width:calc((100% - 3.5rem)*${(r.value / top).toFixed(4)});min-width:${r.value ? 2 : 0}px"></span><span class="tabular-nums ${r.me ? "font-semibold" : ""}">${number(r)}</span></dd>`,
     )
     .join("")}</dl>`;
 }
@@ -298,7 +300,7 @@ export function evidence(r: Reading, active: number): string {
   const quote = slug
     ? `<figure class="text-[0.95rem]"><blockquote class="font-serif leading-7">“${esc(text!.slice(0, from))}<mark class="pencil-line bg-transparent text-inherit">${esc(text!.slice(from, to))}</mark>${esc(text!.slice(to))}”</blockquote><figcaption class="text-pencil mt-1 text-sm">${landName(land!)}, ‘${esc(question!)}’에 한 답. <a class="text-ink hover:text-pen underline underline-offset-4" href="${questionUrl(slug)}" target="_blank" rel="noopener">GenRank.com에서 이 질문 보기</a></figcaption></figure>`
     : "";
-  return `<h2 class="font-semibold">‘${esc(m.entry.head)}’에 왜 줄을 그었나</h2><div class="mt-3 grid gap-x-12 gap-y-5 @xl:grid-cols-2"><div><h3 class="text-pencil mb-2 text-sm">답 100편 가운데 몇 편에 나오나</h3>${bars(w.share, w.human)}</div><div class="space-y-4">${quote}<p class="text-[0.95rem]">${lead} <a class="hover:text-pen underline underline-offset-4" href="${base}/word/${id}/">이 말의 낱말 쪽 보기</a></p><p class="text-[0.95rem]">멀쩡한 말인데 그었으면 <a class="hover:text-pen underline underline-offset-4" href="${esc(reportUrl(m.entry.head))}" target="_blank" rel="noopener">GitHub에 알린다</a>. 붙인 글은 딸려 가지 않는다.</p><p class="text-pencil text-sm">${day(desk.week)} 주, 여섯 AI의 답 ${desk.answers.toLocaleString("ko-KR")}편. <span class="whitespace-nowrap">출처: <a class="text-ink hover:text-pen underline underline-offset-4" href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a></span></p></div></div>`;
+  return `<h2 class="font-semibold">‘${esc(m.entry.head)}’에 왜 줄을 그었나</h2><div class="mt-3 grid gap-x-12 gap-y-5 @xl:grid-cols-2"><div><h3 class="text-pencil mb-2 text-sm">답 100편 가운데 몇 편에 나오나</h3>${bars(w.share, w.human)}</div><div class="space-y-4">${quote}<p class="text-[0.95rem]">${lead} <a class="hover:text-pen underline underline-offset-4" href="${base}/word/${id}/">이 말의 낱말 쪽 보기</a></p><p class="text-[0.95rem]">멀쩡한 말인데 그었으면 <a class="hover:text-pen underline underline-offset-4" href="${esc(reportUrl(m.entry.head))}" target="_blank" rel="noopener">GitHub에 알린다</a>. 붙인 글은 딸려 가지 않는다.</p><p class="text-pencil text-sm">${day(desk.week)} 주, 여섯 AI의 답 ${desk.answers.toLocaleString("ko-KR")}편. ${slug ? `출처: <a class="text-ink hover:text-pen underline underline-offset-4" href="${questionUrl(slug)}" target="_blank" rel="noopener">GenRank.com ‘${esc(question!)}’</a> 등` : ""}</p></div></div>`;
 }
 
 const slip = "border-ink hover:bg-blot flex min-h-11 items-center gap-x-2 border px-3.5 py-1 text-left transition-colors";

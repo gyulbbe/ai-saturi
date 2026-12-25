@@ -20,7 +20,7 @@ const loud = fields.flatMap((f) => f.special.map((s) => ({ f, ...s }))).filter((
   <div class="mx-auto max-w-[76rem] px-5 md:px-8">
     <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">업종마다 AI가 달고 사는 말이 다르다</h1>
     <p class="mt-4 max-w-[42rem]">{j(`‘${wordOf(loud.id).head}’`, "는")} {loud.f.name} 글에 전체 업종 평균의 {Math.round(loud.lift)}배로 나온다. 빨간 줄이 짙기로는 {densest.name} 글이 으뜸이라 100어절에 {per(densest.per100)}곳이다. 내 업종을 고르면 조심할 말이 나온다. 오른쪽은 그 업종에서 유난히 튀는 말과, 전체 업종 평균의 몇 배인지다. 배수를 누르면 GenRank.com의 그 업종이 열린다.</p>
-    <Source class="mt-2" what={`질문 ${num(questions)}개의 답을 나누어 세었다.${older ? ` 이번 주에 적게 읽은 업종 ${older}개는 전에 센 숫자다.` : ""}`} />
+    <Source class="mt-2" what={`질문 ${num(questions)}개의 답을 나누어 세었다.${older ? ` 이번 주에 적게 읽은 업종 ${older}개는 전에 센 숫자다.` : ""}`} from={densest} only />
 
     {roots.map(([root, name]) => {
       const list = fields.filter((f) => f.key.startsWith(root));

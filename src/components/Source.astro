@@ -1,19 +1,22 @@
 ---
-// 자료를 보인 자리마다 붙이는 출처 줄. 측정 주와 GenRank.com 의 해당 쪽을 함께 적는다.
-import { day, GENRANK, latest, num, questionUrl } from "../lib/site";
+// 자료를 보인 자리마다 붙이는 출처 줄. 측정 주를 적고, 그 숫자가 나온 GenRank.com 의 질문이나 업종 쪽으로 잇는다.
+// 홈으로는 잇지 않는다. 어디서 나온 숫자인지 적지 않으면 타입 검사와 누리집 훑기(scripts/check-site.mjs)에 걸린다.
+import { categoryUrl, day, latest, num, questionUrl } from "../lib/site";
+type From = { slug: string; question: string } | { key: string; name: string };
 interface Props {
-  /** 숫자가 한 질문이나 한 업종에서 나왔으면 그 쪽의 주소 */
-  href?: string;
+  /** 숫자가 나온 질문이나 업종. 여러 질문을 모아 센 숫자면 그 가운데 하나를 적는다. */
+  from: From;
+  /** 질문 하나나 업종 하나에서만 나온 숫자면 참 */
+  only?: boolean;
   what?: string;
-  /** 여러 질문을 모아 센 숫자면, 그 가운데 하나를 보기로 잇는다. */
-  from?: { slug: string; question: string };
   /** 이번 주 것이 아니면 센 주를 적는다. */
   week?: string;
   class?: string;
 }
-const { from, href = GENRANK, what, week = latest.week, class: name } = Astro.props;
+const { from, only = false, what, week = latest.week, class: name } = Astro.props;
+const [href, title] = "key" in from ? [categoryUrl(from.key), from.name] : [questionUrl(from.slug), from.question];
 ---
 
 <p class:list={["text-pencil text-sm leading-6", name]}>
-  {what && `${what} `}{day(week)} 주. <span class="whitespace-nowrap">출처: <a href={href} class="text-ink hover:text-pen underline underline-offset-4">GenRank.com</a></span>{from && <>, 질문 {num(latest.questions.read)}개. 보기: <a href={questionUrl(from.slug)} class="text-ink hover:text-pen underline underline-offset-4">{from.question}</a></>}
+  {what && `${what} `}{day(week)} 주. 출처: <a href={href} class="text-ink hover:text-pen underline underline-offset-4">GenRank.com ‘{title}’</a>{!only && ` 등 질문 ${num(latest.questions.read)}개`}
 </p>

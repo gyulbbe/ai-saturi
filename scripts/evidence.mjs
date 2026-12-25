@@ -1,4 +1,4 @@
-// 근거. 표제어마다 실제 답에서 한 문장씩 짧게 따오고(질문 링크와 함께), 섬마다 첫마디와 끝마디,
+// 근거. 표제어마다 실제 답에서 한 문장씩 짧게 따오고(질문 링크와 함께), 섬마다 그 말을 쓴 질문 하나, 첫마디와 끝마디,
 // 업종마다 유난히 자주 나오는 말을 뽑는다. 답 전체를 옮기지 않는다. 한 번에 따오는 말은 60자를 넘기지 않는다.
 //
 //   npm run evidence
@@ -17,6 +17,9 @@ const answers = (await readAnswers(week)).filter((d) => LIVE.includes(d.model));
 const hash = (s) => [...s].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381);
 
 const quotable = await quotableIn(week);
+/** 답마다 어떤 말이 몇 번 나오는지. 짜임과 기호는 글머리표와 굵은 글씨가 남아 있는 원문에서 센다. */
+const isForm = (entry) => entry.kind === "짜임" || entry.kind === "기호";
+const counts = new Map(answers.map((doc) => [doc, new Map([...WORDS, ...RUMORS, ...HUMAN].map((w) => [w.id, findAll(w, isForm(w) ? doc.marked : doc.text).length]).filter(([, n]) => n))]));
 
 const sentences = answers.map((doc) => ({ doc, list: splitSentences(plain(doc.marked)) }));
 const byLand = Object.fromEntries(LIVE.map((land) => [land, sentences.filter(({ doc }) => doc.model === land && !GRAVE.test(doc.question))]));
@@ -27,7 +30,7 @@ function pick(entry, docs) {
   const stem = /^[가-힣]{2}/.exec(entry.head)?.[0] ?? "";
   let best;
   for (const { doc, list } of docs) {
-    const pool = entry.kind === "짜임" || entry.kind === "기호" ? doc.marked.replace(entry.markup ? /$^/ : /\*\*|`/g, "").split("\n").map((l) => l.trim()) : list;
+    const pool = isForm(entry) ? doc.marked.replace(entry.markup ? /$^/ : /\*\*|`/g, "").split("\n").map((l) => l.trim()) : list;
     for (const s of pool) {
       if (!quotable(s, doc.slug)) continue;
       const [m] = findAll(entry, s);
@@ -60,6 +63,34 @@ for (const [list, by] of [[RUMORS, "per10k"], [HUMAN, "share"]]) {
 }
 await writeFile(join(OUT, "quotes.json"), JSON.stringify({ week, quotes }, null, 1) + "\n");
 
+// ── 숫자마다 이어 줄 질문 ─────────────────────────────────────────────
+// ‘클로드 58’ 같은 숫자를 누르면 클로드가 정말 그 말을 쓴 답이 GenRank.com 에서 열리게, 말과 섬의 짝마다 질문을 하나 골라 둔다.
+// 따온 문장이 있으면 그 질문을, 없으면 그 말이 가장 여러 번 나온 답의 질문을 쓴다. 같은 질문만 거듭 고르지 않는다.
+const seen = {};
+const asked = {};
+const led = new Map();
+for (const entry of [...WORDS, ...RUMORS, ...HUMAN]) {
+  seen[entry.id] = {};
+  for (const land of LIVE) {
+    if (!stats.entries[entry.id].share[land]) continue;
+    let best = quotes[entry.id].find((q) => q.land === land);
+    if (!best) {
+      let most = -Infinity;
+      for (const { doc } of byLand[land]) {
+        const n = counts.get(doc).get(entry.id);
+        if (!n) continue;
+        const worth = Math.min(n, 4) - (led.get(doc.slug) ?? 0) * 1.5 + (hash(entry.id + doc.slug) % 10) / 10;
+        if (worth > most) [most, best] = [worth, doc];
+      }
+    }
+    if (!best) continue;
+    led.set(best.slug, (led.get(best.slug) ?? 0) + 1);
+    seen[entry.id][land] = best.slug;
+    asked[best.slug] = best.question;
+  }
+}
+await writeFile(join(OUT, "seen.json"), JSON.stringify({ week, seen, asked }, null, 1) + "\n");
+
 // ── 섬마다 첫마디와 끝마디 ────────────────────────────────────────────
 const lands = {};
 for (const land of LIVE) {
@@ -90,13 +121,12 @@ for (const doc of answers) {
   fields.get(c.key).docs.push(doc);
   fields.get(c.key).slugs.set(doc.slug, doc.question);
 }
-const marked = WORDS.filter((w) => stats.entries[w.id].grade !== "none" && w.kind !== "짜임" && w.kind !== "기호");
-const has = new Map(answers.map((doc) => [doc, new Set(marked.filter((w) => findAll(w, doc.text).length).map((w) => w.id))]));
-const overall = Object.fromEntries(marked.map((w) => [w.id, answers.filter((d) => has.get(d).has(w.id)).length / answers.length]));
+const marked = WORDS.filter((w) => stats.entries[w.id].grade !== "none" && !isForm(w));
+const overall = Object.fromEntries(marked.map((w) => [w.id, answers.filter((d) => counts.get(d).has(w.id)).length / answers.length]));
 const out = [];
 for (const f of fields.values()) {
   if (f.slugs.size < 12) continue;
-  const rows = marked.map((w) => { const n = f.docs.filter((d) => has.get(d).has(w.id)).length; return { id: w.id, share: n / f.docs.length, n }; });
+  const rows = marked.map((w) => { const n = f.docs.filter((d) => counts.get(d).has(w.id)).length; return { id: w.id, share: n / f.docs.length, n }; });
   // 이 업종에서 유난한 말: 전체보다 얼마나 더 나오는지를 표본 크기까지 셈해 줄 세운다.
   const special = rows.filter((r) => r.n >= 5).map((r) => { const p = overall[r.id]; return { ...r, z: (r.share - p) / Math.sqrt((p * (1 - p)) / f.docs.length), lift: r.share / p }; }).filter((r) => r.lift >= 1.4 && r.z >= 3).sort((a, b) => b.z - a.z).slice(0, 10);
   const own = new Set(f.docs);
