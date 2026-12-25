@@ -11,15 +11,15 @@ export type Page = { name: string; at?: string; words: number; red: number; left
 
 /** 읽은 글을 장부의 한 쪽으로 줄인다. */
 export const leafOf = (name: string, r: Reading): Page => ({ name, words: r.words, red: r.red, left: r.red, ids: [...new Set(r.marks.filter((m) => m.red).map((m) => m.id))] });
-/** 내 글을 붙이기 전에 장부에 적어 보이는 글. 보기로 지은 네 편이다. */
-export const examples = () => SAMPLES.filter((s) => s.by === SAMPLES[0].by).map((s) => leafOf(s.name, read(s.text)));
+/** 내 글을 붙이기 전에 장부에 적어 보이는 글. 첫 화면의 예문을 모두 적는다. */
+export const examples = () => SAMPLES.map((s) => leafOf(s.name, read(s.text)));
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const wordOf = new Map((WORDS as Word[]).map((w) => [w.id, w]));
 const per100 = (p: Page) => (p.red / p.words) * 100;
 
 /** 몇 편에 묻어 왔는지 센다. 잦은 말부터, 같으면 요즘 글에 나온 말부터 적는다. */
-export function tallied(pages: Page[]): { word: Word; pages: number }[] {
+function tallied(pages: Page[]): { word: Word; pages: number }[] {
   const seen = new Map<string, { pages: number; last: number }>();
   pages.forEach((p, i) => p.ids.forEach((id) => seen.set(id, { pages: (seen.get(id)?.pages ?? 0) + 1, last: i })));
   return [...seen]
@@ -28,7 +28,7 @@ export function tallied(pages: Page[]): { word: Word; pages: number }[] {
     .map(([id, s]) => ({ word: wordOf.get(id)!, pages: s.pages }));
 }
 
-/** 장부로 만든 부탁말. 자주 묻어 온 말부터 막는다. */
+/** 장부로 만든 부탁 문구. 자주 묻어 온 말부터 막는다. */
 export function askFrom(pages: Page[], most = 16): string {
   const all = tallied(pages);
   const again = all.some((t) => t.pages > 1);
@@ -46,7 +46,7 @@ export function reminder(pages: Page[]): string {
   const [most] = tallied(pages);
   if (!most || most.pages < 2) return "";
   const link = "hover:text-pen underline underline-offset-4";
-  return `그동안 붙인 글 ${pages.length}편 가운데 ${most.pages}편에 <b class="text-pen font-semibold">‘${most.word.head}’</b>${josa(most.word.head, "이")} 묻어 왔다. <button type="button" data-do="ask" class="${link}">이 말을 빼 달라는 부탁말 복사</button> <a href="#ledger" class="${link} ml-3 whitespace-nowrap">내 장부</a>`;
+  return `그동안 붙인 글 ${pages.length}편 가운데 ${most.pages}편에 <b class="text-pen font-semibold">‘${most.word.head}’</b>${josa(most.word.head, "이")} 묻어 왔다. <button type="button" data-do="ask" class="${link}">AI에게 이 말을 빼 달라고 할 부탁 문구 복사</button> <a href="#ledger" class="${link} ml-3 whitespace-nowrap">내 장부</a>`;
 }
 
 /** 바를 정(正) 자를 쓰는 차례. 한 편에 한 획씩 긋는다. */
@@ -60,22 +60,24 @@ const button = "border-ink hover:bg-blot min-h-11 border px-4 transition-colors"
 export function ledger(pages: Page[], own: boolean): string {
   const all = tallied(pages);
   const again = all.filter((t) => t.pages > 1);
-  const top = (again.length ? again : all).slice(0, 5);
+  const list = again.length ? again : all;
+  const top = list.slice(0, 5);
   const latest = pages.at(-1)!;
   const before = pages.at(-2);
   const rows = pages.slice(-SHOWN).reverse().map((p) => {
     const heads = p.ids.flatMap((id) => wordOf.get(id)?.head ?? []);
-    const red = p.left < p.red ? `<s class="text-pencil decoration-pen">${p.red}곳</s> → ${p.left}곳` : `${p.red}곳`;
-    return `<tr class="border-hair border-b align-baseline"><th scope="row" class="py-3 pr-4 text-left font-normal whitespace-nowrap">${p.name}<span class="text-pencil block text-sm tabular-nums">${p.at ? `${p.at}, ` : ""}${p.words}어절</span></th><td class="py-3 pr-4 font-semibold whitespace-nowrap tabular-nums">${red}</td><td class="py-3 pr-4 text-[0.95rem] leading-6"><span class="line-clamp-2">${heads.join(", ") || "없음"}</span></td></tr>`;
+    const red = p.left < p.red ? `<s class="text-pencil decoration-pen">${p.red}곳</s> ${p.left}곳` : `${p.red}곳`;
+    return `<tr class="border-hair border-b align-baseline"><th scope="row" class="py-3 pr-4 text-left font-normal whitespace-nowrap">${p.name}<span class="text-pencil block text-sm tabular-nums">${p.at ? `${p.at}, ` : ""}${p.words}어절</span></th><td class="py-3 pr-4 font-semibold whitespace-nowrap tabular-nums">${red}</td><td class="py-3 pr-4 text-[0.95rem] leading-6"><span class="line-clamp-2">${heads.join(" / ") || "없음"}</span></td></tr>`;
   });
   const title = pages.length < 2 ? "두 편부터 되풀이되는 말이 보인다" : again.length ? `${pages.length}편 가운데 ${again[0].pages}편에 ‘${again[0].word.head}’` : `${pages.length}편에 되풀이된 말은 없다`;
   const change = own && before ? `<p class="mt-3">100어절에 빨간 줄이 앞 글은 ${Math.round(per100(before))}곳, 이번 글은 ${Math.round(per100(latest))}곳이다.</p>` : "";
   return `
+${own ? "" : `<p class="mt-1">아래는 첫 화면의 예문 ${pages.length}편으로 채워 본 것이다. 내 글을 붙이면 내 장부로 바뀐다.</p>`}
 <div class="desk:grid-cols-[minmax(0,1fr)_25.5rem] mt-8 grid gap-x-14 gap-y-10">
-  <div>
+  <div${own ? "" : ` class="max-desk:hidden"`}>
     <table class="border-ink w-full caption-bottom border-t-2">
-      <caption class="text-pencil pt-3 text-left text-sm">${own ? `내 장부. 모두 ${pages.length}편${pages.length > SHOWN ? `이고 요즘 ${SHOWN}편만 보인다` : "이다"}.` : `보기로 지은 글 ${pages.length}편을 적어 본 장부. 내 글을 붙이면 내 장부로 바뀐다.`} 말은 사전에 올린 꼴로 적는다.</caption>
-      <thead class="sr-only"><tr><th scope="col">글과 길이</th><th scope="col">빨간 줄</th><th scope="col">묻어 온 말</th></tr></thead>
+      <caption class="text-pencil pt-3 text-left text-sm">${own ? `내 장부. 모두 ${pages.length}편${pages.length > SHOWN ? `이고 요즘 ${SHOWN}편만 보인다` : "이다"}. ` : ""}말은 사전에 올린 꼴로, 한 글에 거듭 나와도 한 번만 적는다.</caption>
+      <thead class="sr-only"><tr><th scope="col">글과 어절 수</th><th scope="col">빨간 줄</th><th scope="col">묻어 온 말</th></tr></thead>
       <tbody>${rows.join("")}</tbody>
     </table>
   </div>
@@ -83,8 +85,9 @@ export function ledger(pages: Page[], own: boolean): string {
     <h3 class="border-ink border-t-2 pt-3 text-xl font-semibold">${title}</h3>
     ${change}
     <ol class="mt-3">${top.map((t) => `<li class="border-hair flex items-center gap-x-3 border-b py-2"><a class="hover:text-pen underline-offset-4 hover:underline" href="${base}/word/${t.word.id}/">${t.word.head}</a><span class="ml-auto flex gap-1" aria-hidden="true">${count(t.pages)}</span><span class="w-10 text-right tabular-nums">${t.pages}편</span></li>`).join("")}</ol>
+    ${list.length > top.length ? `<p class="text-pencil mt-2 text-sm">${again.length ? "두 편 이상 묻어 온" : "묻어 온"} 말 ${list.length}가지 가운데 잦은 ${top.length}가지다.</p>` : ""}
     <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-      ${all.length ? `<button type="button" data-do="ask" class="${button}">이 말을 빼 달라는 부탁말 복사</button>` : ""}
+      ${all.length ? `<button type="button" data-do="ask" class="${button}">AI에게 붙일 부탁 문구 복사</button>` : ""}
       ${own ? `<button type="button" data-do="burn" class="hover:text-pen min-h-11 underline underline-offset-4">장부 지우기</button>` : ""}
     </div>
   </div>

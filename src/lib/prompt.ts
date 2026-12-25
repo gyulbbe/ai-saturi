@@ -1,4 +1,4 @@
-// AI 에게 글을 맡기기 전에 붙이는 부탁말. 그 AI 가 실제로 자주 쓰는 말만 골라 막는다.
+// AI 에게 글을 맡기기 전에 붙이는 부탁 문구. 그 AI 가 실제로 자주 쓰는 말만 골라 막는다.
 import { ask, isSign, said } from "./ask";
 import { read } from "./sheet";
 import { habits, per, quotes, type LandId } from "./site";

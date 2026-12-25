@@ -1,7 +1,6 @@
-// 대 보기. 붙인 글을 엉뚱한 것을 물은 AI 답에 대 본다. 첫 화면은 서버에서, 그 뒤로는 브라우저에서 같은 함수로 그린다.
+// 대 보기. 붙인 글을 다른 것을 물은 AI 답에 대 본다. 첫 화면은 서버에서, 그 뒤로는 브라우저에서 같은 함수로 그린다.
 
 import { eojeol, lay } from "../../engine/against.mjs";
-import { josa } from "../../engine/index.mjs";
 import { categoryUrl, questionUrl } from "./links";
 import { apart } from "./notices.mjs";
 import { esc, landName, type Hit, type LandId, type Reading } from "./sheet";
@@ -39,33 +38,30 @@ export function hold(text: string, hits: Hit[], { things, words }: Things): Held
 
 const link = "hover:text-pen underline underline-offset-4";
 
-/** 종이 머리. 대 보는 동안에는 제목의 앞말을 긋고 그 위에 물건 이름을 손글씨로 적는다. by 는 보기 글이면 누가 쓴 글인지, trouble 은 대 보지 못한 까닭이다. */
-export function head(title: [string, string], held?: Held, { by = "", trouble = "" } = {}): string {
-  const [first, kind] = title;
-  const name = held && `<span class="relative inline-block"><del class="no-underline laid:pen-strike laid:animate-ink">${first}</del><ins class="font-pen text-pen laid:animate-jot whole:hidden absolute bottom-[74%] left-[0.05em] origin-bottom-left -rotate-2 text-[1.35em] leading-none font-normal whitespace-nowrap no-underline">${held.thing.name}</ins></span>`;
-  const buttons = held && held.same > 0 ? `<button type="button" data-do="turn" class="${link} whole:hidden min-h-11">다른 답<span class="max-sm:hidden">에 대 보기</span></button><button type="button" data-do="against" class="${link} min-h-11"><span class="whole:hidden">다 보기</span><span class="laid:hidden">겹친 말만 보기</span></button>` : "";
-  return `<div class="flex items-end gap-x-4 print:block"><h2 class="font-serif desk:text-[1.75rem] mr-auto text-2xl leading-11 font-black">${name ?? first} ${kind}</h2><span class="flex gap-x-4 text-[0.95rem] whitespace-nowrap print:hidden">${buttons}</span></div>${trouble ? `<p class="text-pen text-[0.95rem] leading-6">${trouble}</p>` : sum(title, held, by)}`;
+/**
+ * 종이 머리. 대 보는 동안에는 제목의 앞말을 긋고 그 위에 물건 이름을 손글씨로 적는다.
+ * by 는 보기 글이면 누가 쓴 글인지, trouble 은 대 보지 못한 까닭이다. held 가 없으면 제목만 적는다.
+ */
+export function head([first, kind]: [string, string], held?: Held, { by = "", trouble = "" } = {}): string {
+  const name = held ? `<span class="relative inline-block"><del class="no-underline laid:pen-strike laid:animate-ink">${first}</del><ins class="font-pen text-pen laid:animate-jot whole:hidden absolute bottom-[74%] left-[0.05em] origin-bottom-left -rotate-2 text-[1.35em] leading-none font-normal whitespace-nowrap no-underline">${held.thing.name}</ins></span>` : first;
+  const who = by && `<span class="text-pencil laid:hidden text-[0.95rem]">${by}</span>`;
+  // 겹치는 말이 없는 답에 대 보았어도 되돌아올 단추는 있어야 한다.
+  const buttons = held && !trouble ? `<span class="whole:hidden flex gap-x-4 text-[0.95rem] whitespace-nowrap print:hidden">${held.same ? `<button type="button" data-do="turn" class="${link} min-h-11">다른 답에 대 보기</button>` : ""}<button type="button" data-do="against" class="${link} min-h-11">원래대로</button></span>` : "";
+  return `<div class="flex flex-wrap items-baseline gap-x-4 print:block"><h2 class="font-serif desk:text-[1.75rem] mr-auto text-2xl leading-11 font-black">${name} ${kind}</h2>${who}${buttons}</div>${trouble ? `<p class="text-pen text-[0.95rem] leading-6">${trouble}</p>` : held ? `<p class="whole:hidden text-[0.95rem] leading-6">${sum(held, `<span class="whitespace-nowrap">검은 글자가 그 말이다.</span>`)}</p>` : ""}`;
 }
-/** 무슨 글의 몇 어절이 딴것을 추천한 답에도 나오는지 한 줄로. 물건 이름은 GenRank.com 의 업종 쪽으로 이어진다. */
-function sum([first, kind]: [string, string], held: Held | undefined, by: string): string {
-  // 넓은 화면에서는 종이 위의 단추 줄에 누가 쓴 글인지 적혀 있다.
-  const what = by ? `<span class="desk:hidden">${by} </span>${first} ${kind}` : `${first} ${kind}`;
-  if (!held) return by && `<p class="desk:hidden text-[0.95rem] leading-6">${what}</p>`;
-  const { thing, words, same } = held;
-  const line = same
-    ? `${what}${by && "인데"} ${words}어절 가운데 <b class="text-pen font-semibold">${same}어절</b>이 <a class="${link}" href="${categoryUrl(thing.of)}" target="_blank" rel="noopener">${thing.name}${josa(thing.name, "을")} 추천한 AI 답 ${thing.answers}편</a>에도 나온다. <span class="whole:invisible whitespace-nowrap">검은 글자가 그 말이다.</span>`
-    : apart(thing.name);
-  return `<p class="text-[0.95rem] leading-6">${line}</p>`;
-}
+/** 이 글의 몇 어절이 그 물건을 물은 답에도 나오는지. 물건 이름은 GenRank.com 의 업종 쪽으로 이어진다. */
+const sum = ({ thing, words, same }: Held, rest: string) => same
+  ? `이 글 ${words}어절 가운데 <b class="text-pen font-semibold">${same}어절</b>이 <a class="${link}" href="${categoryUrl(thing.of)}" target="_blank" rel="noopener">${thing.name} 질문에 AI가 한 답 ${thing.answers}편</a> 어딘가에도 나온다. ${rest}`
+  : apart(thing.name);
 
-/** 대 볼 답을 고르는 줄. 숫자는 그 답에도 나온 어절 수다. which 는 지금 대 보는 물건이다. */
-export const shelf = (held: Held[], which: string) => held.map(({ thing: { key, name }, same }) => `<button type="button" data-do="lay" data-thing="${key}" aria-pressed="${key === which}" class="aria-pressed:border-pen hover:border-ink min-h-11 border-b-2 border-transparent whitespace-nowrap">${name} <span class="text-pencil tabular-nums">${same}</span></button>`).join("");
+/** 대 볼 답을 고르는 줄. 숫자는 그 답에도 나온 어절 수다. which 는 아래에 근거를 적은 물건이다. */
+export const shelf = (held: Held[], which: string) => `<span class="text-pencil">겹친 어절 수</span>` + held.map(({ thing: { key, name }, same }) => `<button type="button" data-do="lay" data-thing="${key}" aria-pressed="${key === which}" class="aria-pressed:border-pen hover:border-ink min-h-11 border-b-2 border-transparent whitespace-nowrap">${name} <span class="text-pencil tabular-nums">${same}</span></button>`).join("");
 
 /** 겹치는 말이 많은지 견주어 보는 자. 사람 글과 AI 답이 보통 어디쯤인지 눈금으로 적고, 이 글의 자리는 빨간 펜으로 짚는다. */
 function ruler(mine: number, { name, ai, saram }: Thing): string {
   // 두 눈금이 가까워도 이름이 겹치지 않게 사람 글은 왼쪽으로, AI 답은 오른쪽으로 적는다.
   const tick = (at: number, whose: string, side: string) => `<span class="absolute top-0 ${side}" style="left:${at}%"><span class="bg-ink absolute h-5 w-px"></span><span class="absolute top-5.5 whitespace-nowrap">${whose} ${at}</span></span>`;
-  return `<div class="relative mt-9 h-12 text-sm leading-5" role="img" aria-label="100어절 가운데 ${name} 답과 겹치는 어절. 사람 글 ${saram}, 딴것을 물은 AI 답 ${ai}, 이 글 ${mine}">
+  return `<div class="relative mt-9 h-12 text-sm leading-5" role="img" aria-label="100어절 가운데 ${name} 답과 겹치는 어절. 사람 글 ${saram}, 다른 질문에 한 AI 답 ${ai}, 이 글 ${mine}">
   <span class="border-ink absolute inset-x-0 top-0 h-2.5 border-t bg-[repeating-linear-gradient(90deg,var(--color-ink)_0_1px,transparent_1px_10%)]"></span><span class="bg-ink absolute top-0 right-0 h-2.5 w-px"></span>
   ${tick(saram, "사람 글", "*:last:-right-2")}${tick(ai, "AI 답", "*:last:-left-2")}
   <span class="text-pen absolute bottom-full flex -translate-x-1/2 flex-col items-center" style="left:${mine}%"><b class="font-semibold whitespace-nowrap">이 글 ${mine}</b><span class="bg-pen h-2.5 w-0.5"></span></span>
@@ -82,6 +78,9 @@ function echoes({ thing }: Held, { marks }: Reading) {
   return [...fresh, ...list.filter((q) => !fresh.includes(q))].slice(0, 3);
 }
 
+/** 대 본 결과 한 줄. 누르면 종이에서 겹치는 말만 검게 남긴다. */
+export const verdict = (held: Held) => sum(held, `<button type="button" data-do="against" class="laid:hidden ${link} whitespace-nowrap">종이에서 보기</button>`);
+
 /** 이보다 짧은 글은 사람 글, AI 답과 견주지 않는다. */
 const TINY = 20;
 /** 대 본 결과의 근거. 겹치는 말이 많은지를 자로 보이고, 그 답에서 같은 말을 쓴 문장을 옮긴다. */
@@ -90,6 +89,6 @@ export function proof(held: Held, r: Reading): string {
   const mine = Math.round((same / words) * 100);
   const question = (slug: string) => thing.questions.find((q) => q.slug === slug)!.text;
   const quotes = echoes(held, r).map((q) => `<li class="border-hair border-b py-2.5"><blockquote class="font-serif leading-7">“${esc(q.text.slice(0, q.from))}<mark class="pencil-line bg-transparent font-semibold text-inherit">${esc(q.text.slice(q.from, q.to))}</mark>${esc(q.text.slice(q.to))}”</blockquote><p class="text-pencil text-sm">${landName(q.land)}, <a class="text-ink ${link}" href="${questionUrl(q.slug)}" target="_blank" rel="noopener">‘${esc(question(q.slug))}’</a></p></li>`).join("");
-  const much = words < TINY ? "" : `<div><h3 class="text-pencil text-sm">100어절 가운데 몇 어절이 ${thing.name} 답과 겹치나</h3>${ruler(mine, thing)}<p class="mt-3 text-[0.95rem]">딴것을 물은 AI 답을 여기에 대 보면 ${thing.ai}어절이 겹치고, 사람이 쓴 글은 ${thing.saram}어절이 겹친다. 이 글은 ${mine}어절이다.</p></div>`;
-  return much || quotes ? `<div class="grid gap-x-12 gap-y-6 @xl:grid-cols-2">${much}${quotes ? `<div><h3 class="text-pencil text-sm">${thing.name} 답에 나온 같은 말</h3><ul>${quotes}</ul></div>` : ""}</div>` : "";
+  const much = words < TINY ? "" : `<div><h3 class="text-pencil text-sm">100어절로 치면 몇 어절이 겹치나</h3>${ruler(mine, thing)}<p class="mt-3 text-[0.95rem]">AI가 다른 질문에 한 답은 보통 ${thing.ai}어절, 사람이 쓴 글은 ${thing.saram}어절이 겹친다.</p></div>`;
+  return much || quotes ? `<div class="grid gap-x-12 gap-y-6 @xl:grid-cols-2">${much}${quotes ? `<div><h3 class="text-pencil text-sm">${thing.name} 답은 이렇게 썼다</h3><ul>${quotes}</ul></div>` : ""}</div>` : "";
 }

@@ -29,8 +29,8 @@ test("연습 글은 저마다 그때를 만든다", () => {
   assert.ok(papers.clean.length > 100);
 });
 
-test("쪽 맨 위에 뜨는 것은 연습 주소 다섯이다", () => {
-  assert.deepEqual(list.filter((c) => c.where === "쪽 맨 위").map((c) => c.id), ["api", "timeout", "quota", "none", "stale"]);
+test("수집이 남기는 까닭마다 쪽 맨 위에 뜨는 연습 주소가 있다", () => {
+  assert.deepEqual(list.filter((c) => c.where === "쪽 맨 위").map((c) => c.id), ["api", "timeout", "network", "key", "quota", "none", "model", "stale"]);
 });
 
 test("까닭마다 다른 말을 주고, 모르는 이름은 그대로 보인다", () => {

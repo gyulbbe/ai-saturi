@@ -1,11 +1,11 @@
-// 부탁말의 뼈대. AI 마다 쓴 부탁말과 내 장부로 만든 부탁말이 함께 쓴다.
+// 부탁 문구의 뼈대. AI 마다 쓴 부탁 문구와 내 장부로 만든 부탁 문구가 함께 쓴다.
 
 type Word = { head: string; kind: string };
 const SIGNS = new Set(["짜임", "기호"]);
-/** 글자가 아니라 모양인 표제어. 부탁말에서 따로 적는다. */
+/** 글자가 아니라 모양인 표제어. 부탁 문구에서 따로 적는다. */
 export const isSign = (w: Word) => SIGNS.has(w.kind);
 
-/** 부탁말에 적는 이름. 사전의 줄표(-)는 물결표로 바꿔 글머리표와 헷갈리지 않게 한다. */
+/** 부탁 문구에 적는 이름. 사전의 줄표(-)는 물결표로 바꿔 글머리표와 헷갈리지 않게 한다. */
 export const said = (w: Word) => (isSign(w) ? w.head.replace(/^- /, "") : `"${w.head.replace(/\*\*/g, "").replace(/-(?=[가-힣ㄱ-ㅎ])/g, "~").trim()}"`);
 
 /** why 는 왜 그 말을 빼라고 하는지, words 와 signs 는 한 줄에 하나씩 적을 말과 모양, shape 는 모양을 어떻게 덜어 낼지다. */

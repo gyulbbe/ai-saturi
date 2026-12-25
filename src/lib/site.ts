@@ -46,7 +46,7 @@ export const saram = HUMAN;
 export const rumors = RUMORS;
 export const wordOf = (id: string) => [...WORDS, ...HUMAN, ...RUMORS].find((w) => w.id === id)!;
 
-export const latest = latestFile as unknown as { week: string; questions: { asked: number; read: number }; answers: number; lands: Record<LandId, { answers: number; words: number; per100: number[] }>; entries: Record<string, Entry> };
+export const latest = latestFile as unknown as { week: string; questions: { asked: number | null; read: number }; answers: number; lands: Record<LandId, { answers: number; words: number; per100: number[] }>; entries: Record<string, Entry> };
 export const human = humanFile as unknown as { source: string; pieces: number; advicePieces: number; words: number; curve: [number, number][]; entries: Record<string, { share: number; adviceShare: number; per10k: number; advicePer10k: number }> };
 export const quotes = quotesFile.quotes as unknown as Record<string, Quote[]>;
 /** 그 섬이 그 말을 쓴 답의 질문. 숫자를 누르면 GenRank.com 의 그 질문 쪽이 열린다. */
@@ -161,7 +161,8 @@ export function tics(land: LandId, count = 3) {
   const out: ReturnType<typeof habits> = [];
   for (const h of habits(land, Infinity)) {
     const { head, kind } = h.word;
-    if (kind === "짜임" || kind === "기호" || out.some((x) => x.word.head.includes(head) || head.includes(x.word.head))) continue;
+    // 다른 섬이 더 자주 하는 말은 이 섬만의 버릇이 아니다.
+    if (kind === "짜임" || kind === "기호" || lands.some((l) => latest.entries[h.word.id].share[l.id] > h.share) || out.some((x) => x.word.head.includes(head) || head.includes(x.word.head))) continue;
     if (out.push(h) === count) break;
   }
   return out;

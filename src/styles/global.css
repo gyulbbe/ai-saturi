@@ -107,6 +107,15 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
+/* 곧은 밑줄. 손으로 그은 것처럼 조금 기운다. */
+@utility pen-under {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M.6 3.9C20 2.6 44 4.4 64 3.2 80 2.3 92 3 99.4 2.2' fill='none' stroke='%23cf2418' stroke-width='1.8' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  background-position: 0 100%;
+  background-size: var(--ink, 100%) 6px;
+  background-repeat: no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
 @utility pencil-line {
   background-image: linear-gradient(var(--color-pencil), var(--color-pencil));
   background-position: 0 calc(100% - 0.1em);
@@ -122,14 +131,13 @@
     display: var(--note, block);
     position: absolute;
     left: var(--slide, 0.1em);
-    top: -0.84em;
-    font: 400 1.2em / 1 var(--font-pen);
+    top: -0.8em;
+    font: 400 1.4em / 1 var(--font-pen);
     letter-spacing: -0.01em;
     color: var(--color-pen);
     white-space: nowrap;
     transform: rotate(-2.2deg);
     transform-origin: 0 100%;
-    pointer-events: none;
   }
 }
 /* 빼라는 표시, 돼지꼬리. 두 줄로 꺾인 말이면 스크립트가 --tail 에 마지막 줄 끝을 적는다. */

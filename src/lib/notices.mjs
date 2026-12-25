@@ -1,5 +1,5 @@
 // 잘 안 될 때 화면에 뜨는 말을 한곳에 모았다. 첫 화면, 쪽 머리의 알림, ‘재는 법’의 표가 모두 여기서 가져다 쓴다.
-// 빈 결과, 느린 응답, 못 받음, GenRank API 오류를 저마다 다른 말로 알린다. 무엇이 안 되고 무엇은 되는지까지 적는다.
+// 빈 결과, 못 읽는 글, 느린 응답, 못 받음, GenRank API 오류, 묵은 숫자를 저마다 다른 말로 알린다. 무엇이 안 되고 무엇은 되는지까지 적는다.
 
 /** 이만큼 지나도 오지 않으면 느리다고 알린다(밀리초). */
 export const SLOW = 3000;
@@ -24,10 +24,10 @@ export const LATE = "연결이 느리다. 교정기를 3초 넘게 받고 있다
 export const LOST = "교정기를 받지 못했다. 빨간 줄은 보이지만 눌러도 카드가 펴지지 않는다.";
 export const AGAIN = "다시 받기";
 
-// ── 대 볼 답들에 나온 말을 받는 동안. 종이 머리에 뜬다.
-export const WORDS_EARLY = "대 볼 답의 낱말을 받는 중이다.";
-export const WORDS_LATE = "연결이 느리다. 대 볼 답의 낱말을 3초 넘게 받고 있다.";
-export const WORDS_LOST = "대 볼 답의 낱말을 받지 못했다. 붙인 글과 빨간 줄은 그대로 있다.";
+// ── AI 답에서 고른 문장과 낱말을 받는 동안. 맨 앞의 맞댄 문장 자리에 뜬다.
+export const WORDS_EARLY = "AI 답에서 고른 문장을 받는 중이다.";
+export const WORDS_LATE = "연결이 느리다. AI 답에서 고른 문장을 3초 넘게 받고 있다.";
+export const WORDS_LOST = "AI 답에서 고른 문장을 받지 못했다. 새로 붙인 글에도 줄과 고칠 말은 나오지만, 그 말을 또 어디에 썼는지는 찾지 못한다.";
 export const PICTURE = "그림 그리는 코드를 받지 못했다. 인터넷이 이어지면 새로 고친 뒤에 다시 누른다.";
 
 // ── 새 주의 답을 GenRank API 에서 받지 못했을 때. 까닭은 수집 스크립트가 data/status.json 에 남기고, 쪽마다 맨 위에 뜬다.
@@ -40,7 +40,7 @@ export function why(trouble) {
   if (name === "NETWORK") return "GenRank API에 닿지 못했다";
   if (name === "QUOTA") return "API로 받을 수 있는 양을 다 썼다";
   if (name === "EMPTY") return "GenRank API가 빈 답을 돌려주었다";
-  if (name === "MODEL") return "GenRank.com이 재는 AI가 바뀌었는데 어느 섬인지 아직 정하지 못했다";
+  if (name === "MODEL") return "GenRank.com이 재는 모델이 바뀌었는데 여섯 AI 가운데 어느 것에 이을지 아직 정하지 못했다";
   if (name === "HTTP") return `GenRank API가 ${["401", "403"].includes(code) ? "키를 받아 주지 않았다" : "오류를 돌려주었다"}(${code})`;
   return trouble;
 }
@@ -59,17 +59,20 @@ export const PRACTICE = "연습으로 연 화면이다. 주소 끝의 try를 떼
  */
 export const cases = (status, shown, name = "모바일 게임") => [
   { id: "empty", kind: "빈 결과", when: "붙인 글이 없다", where: "교정지 아래", said: EMPTY },
-  { id: "foreign", kind: "빈 결과", when: "한글이 없는 글을 붙였다", where: "교정지 아래", said: FOREIGN },
-  { id: "long", kind: "빈 결과", when: "글이 너무 길다", where: "종이 머리", said: long(24000) },
+  { id: "foreign", kind: "못 읽는 글", when: "한글이 없는 글을 붙였다", where: "교정지 아래", said: FOREIGN },
+  { id: "long", kind: "못 읽는 글", when: "글이 너무 길다", where: "종이 머리", said: long(24000) },
   { id: "clean", kind: "빈 결과", when: "그을 말이 없다", where: "교정지 아래", said: `${clean(44)}.` },
   { id: "apart", kind: "빈 결과", when: "대 본 답과 겹치는 말이 없다", where: "종이 머리", said: apart(name) },
   { id: "slow", kind: "느린 응답", when: "교정기가 3초 넘게 안 온다", where: "단추 아래", said: LATE },
   { id: "fail", kind: "못 받음", when: "교정기를 못 받았다", where: "단추 아래", said: LOST },
-  { id: "words-slow", kind: "느린 응답", when: "대 볼 낱말이 3초 넘게 안 온다", where: "종이 머리", said: WORDS_LATE },
-  { id: "words-fail", kind: "못 받음", when: "대 볼 낱말을 못 받았다", where: "종이 머리", said: WORDS_LOST },
+  { id: "words-slow", kind: "느린 응답", when: "AI의 문장이 3초 넘게 안 온다", where: "맞댄 문장 자리", said: WORDS_LATE },
+  { id: "words-fail", kind: "못 받음", when: "AI의 문장을 못 받았다", where: "맞댄 문장 자리", said: WORDS_LOST },
   { id: "api", kind: "API 오류", when: "GenRank API가 오류를 냈다", where: "쪽 맨 위", said: failed({ ...status, trouble: "HTTP 503" }, shown) },
   { id: "timeout", kind: "API 오류", when: "GenRank API가 답하지 않는다", where: "쪽 맨 위", said: failed({ ...status, trouble: "TIMEOUT" }, shown) },
+  { id: "network", kind: "API 오류", when: "GenRank API에 닿지 못했다", where: "쪽 맨 위", said: failed({ ...status, trouble: "NETWORK" }, shown) },
+  { id: "key", kind: "API 오류", when: "GenRank API가 키를 받아 주지 않는다", where: "쪽 맨 위", said: failed({ ...status, trouble: "HTTP 401" }, shown) },
   { id: "quota", kind: "API 오류", when: "API 한도를 다 썼다", where: "쪽 맨 위", said: failed({ ...status, trouble: "QUOTA" }, shown) },
   { id: "none", kind: "빈 결과", when: "GenRank API가 빈 답을 주었다", where: "쪽 맨 위", said: failed({ ...status, trouble: "EMPTY" }, shown) },
-  { id: "stale", kind: "느린 응답", when: "두 주 넘게 새 주를 못 받았다", where: "쪽 맨 위", said: stale(shown) },
+  { id: "model", kind: "API 오류", when: "GenRank.com이 재는 AI가 이 사전에 없는 모델로 바뀌었다", where: "쪽 맨 위", said: failed({ ...status, trouble: "MODEL" }, shown) },
+  { id: "stale", kind: "묵은 숫자", when: "두 주 넘게 새 주를 못 받았다", where: "쪽 맨 위", said: stale(shown) },
 ];

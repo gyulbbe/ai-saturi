@@ -110,14 +110,14 @@ const own = pages
   .map((p) => {
     const main = p.html.slice(p.html.indexOf("<main"), p.html.indexOf("</main>"));
     const prose = bare(main
-      .replace(/<(script|style|svg|textarea|pre|blockquote|button|table|dl)[\s>][\s\S]*?<\/\1>/g, "\n")
+      .replace(/<(script|style|svg|textarea|pre|blockquote|q|button|table|dl)[\s>][\s\S]*?<\/\1>/g, "\n")
       .replace(/<(p|div|li)[^>]*data-(?:quote|mirror|body|card|heads)[^>]*>[\s\S]*?<\/\1>/g, "\n")
       .replace(/<a [^>]*href="[^"]*\/(?:word|q|saram|field)\/[^"]*"[^>]*>[\s\S]*?<\/a>/g, "\n")
       .replace(/<\/(?:p|li|h\d|div|section|figcaption)>/g, "\n"))
       .replace(/[‘“][^’”]*[’”]/g, "");
     return { path: p.path, text: unescape(prose).replace(/[ \t]+/g, " ").replace(/\n\s*/g, "\n") };
   });
-// README 도 우리가 쓴 글이다. 코드와 표의 첫 칸(심사 항목 이름)은 빼고 본다.
+// README 도 우리가 쓴 글이다. 코드와 표의 첫 칸(이름표)은 빼고 본다.
 own.push({
   path: "README.md",
   text: readFileSync(join(ROOT, "README.md"), "utf8")

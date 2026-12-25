@@ -40,7 +40,7 @@ const ticks: [number, string][] = [[1 / 4, "AI가 4배"], [1, "같다"], [4, "�
     <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">‘또한’은 지우지 않아도 된다</h1>
     <p class="mt-4 max-w-[42rem]">AI 말투라고들 하는 말 {trials.length}가지를 재 보았다. {free.length}가지는 거꾸로 사람이 더 자주 쓰는 말이었다. 소문만 믿고 지우면 멀쩡한 우리말을 잃는다.</p>
     <p class="mt-2 max-w-[42rem]">사람 글은 누리집 글 전체와 무엇을 권하는 글만 추린 것을 따로 쟀다. 둘 다 AI보다 1.5배 넘게 잦아야 누명을 벗겼다. AI 쪽은 추천을 묻는 질문에 한 답이라, 보고서나 과제를 맡긴 글에서는 다를 수 있다.</p>
-    <Source class="mt-2" what="숫자는 1만 어절에 몇 번 나오는지다. AI는 여섯 가운데 가장 자주 쓰는 쪽을 적었고, 누르면 그렇게 답한 질문이 GenRank.com에서 열린다." from={free.map((r) => seenAt(r.id, r.top)).find((q) => q)!} />
+    <Source class="mt-2" what="숫자는 1만 어절에 몇 번 나오는지다. AI는 여섯 가운데 가장 자주 쓰는 쪽을 적었고, 누르면 그 말이 나온 답의 질문이 GenRank.com에서 열린다." from={free.map((r) => seenAt(r.id, r.top)).find((q) => q)!} />
 
     <div class="mt-10 grid gap-x-8 md:grid-cols-[13rem_1fr_15rem]" aria-hidden="true">
       <div class="text-pencil relative mr-32 h-6 text-xs whitespace-nowrap md:col-start-2">

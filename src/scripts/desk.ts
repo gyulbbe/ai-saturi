@@ -1,16 +1,18 @@
 // 교정 책상. 글을 고치는 일은 모두 이 기기 안에서 일어난다. 글을 보내는 곳은 없다.
 
+import { pairUp } from "../../engine/elsewhere.mjs";
 import { applyFix, between, mend, sentenceAt, track as follow } from "../../engine/index.mjs";
-import { head, hold, proof, shelf, unpack, type Held, type Things } from "../lib/against";
-import { AGAIN, LAST, PICTURE, SLOW, WORDS_EARLY, WORDS_LATE, WORDS_LOST } from "../lib/notices.mjs";
-import { SAMPLES, type Answer, type Sample } from "../lib/samples";
+import { head, hold, proof, shelf, unpack, verdict, type Held, type Things } from "../lib/against";
+import { align, bare, facing, NARROW, noteOf, origin as source, others, single, stacked, stageOf, stages, type Kit, type Pair, type Pairs, type Stage } from "../lib/elsewhere";
+import { AGAIN, apart, LAST, PICTURE, SLOW, WORDS_EARLY, WORDS_LATE, WORDS_LOST } from "../lib/notices.mjs";
+import { asked, SAMPLES, type Answer, type Sample } from "../lib/samples";
 import { clip } from "./clip";
 import * as ledger from "./ledger";
 import { spread } from "./notes";
 import { afloat, barTally, card, compared, evidence, finished, isRed, landName, limits, paint, rareness, read, spared, tally, tools, trail, whereabouts, type Hit, type Mark, type Reading, type Spot, type Step } from "../lib/sheet";
 import type { Voyage } from "./picture";
 
-type Moment = { text: string; origin: string; spots: Spot[]; kept: Set<string>; sample: Sample | null; start: Voyage; active: number; page: number };
+type Moment = { text: string; origin: string; spots: Spot[]; kept: Set<string>; sample: Sample | null; start: Voyage; active: number; page: number; made: Pairs; front: string };
 const DRAFT = "ai-saturi:draft";
 /** 잘 안 될 때를 일부러 만들어 보는 주소(/?try=slow). ‘재는 법’ 쪽의 표가 여기로 잇는다. */
 const trial = new URLSearchParams(location.search).get("try") ?? "";
@@ -24,7 +26,6 @@ const panel = el("card");
 const body = el("body");
 const bar = el("bar");
 const why = el("why");
-const home = why.parentElement!;
 const voyage = el<SVGElement>("voyage");
 const boat = document.querySelector<SVGGElement>("[data-boat]")!;
 const track = document.querySelector<SVGPathElement>("[data-track]")!;
@@ -41,7 +42,29 @@ let spots: Spot[] = [];
 let look = -1;
 let kept = new Set<string>();
 let now: Reading = read(text, kept);
-let active = nextRed(0);
+/** AI 가 딴 물건 이야기에 쓴 문장들. 쪽을 다 연 뒤에 받아 온다. */
+let kit: Kit | null = null;
+/** 서버에서 첫 예문에 지어 둔 짝과, 맨 앞의 장면에 세운 줄과 문장들 */
+const first = JSON.parse(el("pairs").textContent!) as { pairs: [string, Pair][]; front: string; them: Pair[] };
+/** 빨간 줄마다 짝지은 문장. 받아 오기 전에는 첫 예문의 짝만 안다. */
+let pairs: Pairs = new Map(first.pairs);
+/** 문장을 못 받았는지. 이때는 딴 물건 이름 대신 고칠 말과 되묻는 말을 손글씨로 적는다. */
+let missing = false;
+/** 이 글에서 한 번 지은 짝. 고치고 되돌려도 줄 위의 손글씨가 바뀌지 않는다. */
+let made: Pairs = new Map(pairs);
+/** 맨 앞의 장면으로 세울 수 있는 줄들. 볼 만한 것이 앞이다. 문장을 받아 오기 전에는 서버에서 세운 줄 하나만 안다. */
+const rank = (): Stage[] => {
+  if (now.trouble) return [];
+  if (kit) return stages(text, now.marks, pairs, kit);
+  return sample === SAMPLES[0] ? now.marks.flatMap((m, i) => (m.word === first.front ? [stageOf(text, m, i, first.them)] : [])) : [];
+};
+let ranked = rank();
+/** 장면에 세운 줄의 이름. 그 줄을 고칠 때까지 바꾸지 않는다. */
+let front = first.front;
+const stage = (): Stage | undefined => ranked.find(({ m }) => m.word === front) ?? ranked[0];
+/** 글을 붙이면 먼저 펼 줄. 장면에 세운 줄이고, 없으면 첫 빨간 줄 */
+const lead = () => stage()?.i ?? nextRed(0);
+let active = lead();
 /** 이 글이 처음 떠 있던 자리 */
 const setOut = (r: Reading): Voyage => ({ land: r.sure && r.best !== "saram" ? landName(r.best) : "", red: r.red, words: r.words, ri: r.ri, at: r.at });
 let start = setOut(now);
@@ -49,15 +72,18 @@ let start = setOut(now);
 let page = 0;
 const past: Moment[] = [];
 let typedAt = 0;
-/** 엉뚱한 것을 물은 답들에 나온 말. 쪽을 다 연 뒤에 받아 온다. */
+/** 다른 것을 물은 답들에 나온 말. 쪽을 다 연 뒤에 받아 온다. */
 let things: Things | null = null;
 /** 지금 글을 그 답들에 대 본 결과와, 지금 대 보는 답 */
 let held: Held[] = [];
 let which = "";
 const against = () => held.find((h) => h.thing.key === which) ?? held[0];
-/** 글을 새로 읽고 대 볼 답들에도 대 본다. */
+/** 글을 새로 읽고, 줄마다 짝을 짓고, 대 볼 답들에도 대 본다. */
 function reread() {
   now = read(text, kept);
+  pairs = kit ? pairUp(text, now.marks, kit, made) : made;
+  for (const [key, pair] of pairs) made.set(key, pair);
+  ranked = rank();
   held = things && !now.trouble ? hold(text, now.hits, things) : [];
 }
 
@@ -75,6 +101,8 @@ function step(by: 1 | -1) {
 }
 const markAt = (i: number) => mirror.querySelector<HTMLElement>(`[data-i="${i}"]`);
 const spotAt = (i: number) => mirror.querySelector<HTMLElement>(`[data-s="${i}"]`);
+/** 종이와 카드에서 글을 부르는 이름 */
+const mine = () => sample?.title.join(" ") ?? "내 글";
 /** 가져갈 만한 글인지. 붙인 그대로이거나 읽지 못한 글은 복사할 까닭이 없다. */
 const changed = () => !now.trouble && text !== origin;
 function answerFor(m: Mark | undefined): Answer | undefined {
@@ -85,18 +113,25 @@ function answerFor(m: Mark | undefined): Answer | undefined {
 }
 
 // ── 그리기 ──────────────────────────────────────────────────────────
-function draw({ typing = false, fresh = false, still = false } = {}) {
+let resting = 0;
+/** typing 은 카드에 쓰던 문장이 있어 카드를 두는지, byHand 는 종이에 손으로 쓰는 중인지다. */
+function draw({ typing = false, fresh = false, still = false, byHand = false } = {}) {
   if (!still) {
     mirror.classList.toggle("drawing", fresh);
     // 줄이 많아도 다 긋는 데 1.5초를 넘기지 않는다.
     mirror.style.setProperty("--step", `${Math.min(90, 1500 / Math.max(1, now.marks.length)).toFixed(1)}ms`);
-    mirror.innerHTML = paint(text, now.marks, active, { spots, look, gone: against()?.gone });
+    mirror.innerHTML = paint(text, now.marks, active, { spots, look, gone: against()?.gone, note: (m) => noteOf(m, missing && !pairs.size ? undefined : pairs) });
     drawAgainst();
+    // 손으로 쓰는 동안에는 장면을 바꾸지 않고, 손을 멈추면 바꾼다.
+    clearTimeout(resting);
+    if (byHand) resting = window.setTimeout(drawScene, 700);
+    else drawScene(fresh);
   }
   if (input.value !== text) input.value = text;
   settle();
   const blank = now.trouble === "empty";
   el("tally").innerHTML = tally(now);
+  el("asked").textContent = asked(sample);
   el("trail").innerHTML = trail(spots);
   el("spared").innerHTML = [changed() ? "" : limits(now), spared(now)].filter(Boolean).join(" ");
   el("bar-tally").innerHTML = barTally(now);
@@ -116,16 +151,33 @@ function draw({ typing = false, fresh = false, still = false } = {}) {
   el("bar-paste").hidden = !now.trouble;
   const go = el("bar-start");
   go.hidden = Boolean(now.trouble);
-  go.textContent = !now.red ? (changed() ? "마치기" : "결과 보기") : now.ready >= 2 ? "하나씩" : "고치기";
+  go.textContent = !now.red ? (changed() ? "마치기" : "결과 보기") : now.ready >= 2 ? "하나씩 보기" : "고치기";
   document.querySelectorAll<HTMLElement>("[data-sample]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sample === sample?.id)));
+  perch();
   if (page) ledger.keep(page, now);
-  if (!typing) drawCard();
+  // 카드에 쌓은 문장은 자료를 받은 뒤에야 다시 그릴 수 있다. 그때까지는 서버에서 그린 그대로 둔다.
+  if (!typing && !still) drawCard();
   sail();
   // 연습 주소에서 연 글은 쓰던 글을 밀어내지 않는다.
   if (!trial) try {
     if (sample) sessionStorage.removeItem(DRAFT);
     else sessionStorage.setItem(DRAFT, JSON.stringify({ text, origin, spots, kept: [...kept] }));
   } catch { /* 저장을 막아 둔 브라우저에서는 새로 고치면 글이 사라진다. */ }
+}
+/** 보내기 창을 열 수 있는 기기인지. 휴대폰이면 그림을 바로 보낸다. */
+const SENDS = matchMedia("(pointer: coarse)").matches && "canShare" in navigator;
+/** 장면 자리에 그려 둔 것. 서버에서 그린 그대로면 null 이다. */
+let drawn: string | null = null;
+/** 맨 앞의 장면. 새 글이 아니면 높이를 지켜 밑의 종이가 튀지 않게 한다. */
+function drawScene(fresh = false) {
+  const [place, one] = [el("scene"), stage()];
+  // 문장을 받기 전에는 딴 데 쓴 말이 없는지, 아직 모르는지 가릴 수 없다.
+  const html = now.trouble ? "" : one ? facing(text, one, mine(), { by: sample?.by, more: ranked.length > 1, send: SENDS }) : kit ? bare(now, changed()) : "";
+  if (!html && !now.trouble && !missing) el("words").textContent ||= WORDS_EARLY;
+  if (html === drawn) return;
+  drawn = html;
+  place.style.minHeight = fresh === true ? "" : `${place.offsetHeight}px`;
+  put(place, html);
 }
 /** 종이 머리와 대 볼 답들, 그 근거. 낱말을 받기 전에는 제목만 적는다. */
 function drawAgainst() {
@@ -134,21 +186,40 @@ function drawAgainst() {
   put(el("title"), head(sample?.title ?? ["내", "글"], one, { by: sample?.by, trouble: now.trouble === "long" ? tally(now) : "" }));
   // 빈 종이거나 글감이 여섯 가지와 다 겹치면 대 볼 답이 없다.
   el("shelf").closest("section")!.hidden = !one;
+  put(el("overlap"), one ? verdict(one) : "");
   put(el("shelf"), shelf(held, one?.thing.key ?? ""));
   el("keep-sheet").hidden = !one?.same;
   el("held").innerHTML = one ? proof(one, now) : "";
 }
 /** 글을 답에 대 보거나 떼어 낸다. 대 보는 동안에는 그 답에도 나온 말만 검게 남는다. */
 const lay = (yes: boolean) => { desk.dataset.against = yes ? "on" : "off"; };
+/** 대 본 결과를 알린다. */
+function announce() {
+  const one = against();
+  if (one) say(one.same ? `${one.thing.name} 답에도 나온 ${one.same}어절만 검게 남겼다.` : apart(one.thing.name));
+}
 /** key 의 답에 대 본다. 종이가 화면 위로 나가 있으면 내려온다. */
 function layOn(key: string) {
   which = key;
   lay(true);
-  if (!things) el("words").textContent ||= WORDS_EARLY;
-  else draw();
+  if (!things) say(WORDS_EARLY);
+  else {
+    draw();
+    announce();
+  }
   if (phone.matches) open(false);
   const { top } = el("sheet").getBoundingClientRect();
   if (top < 0) scrollBy({ top: top - 16, behavior: calm.matches ? "auto" : "smooth" });
+}
+/** ‘종이에서 보기’와 ‘원래대로’. 누른 단추는 숨으므로 자판으로 눌렀으면 짝이 되는 단추로 옮겨 준다. */
+function flip(focus: boolean) {
+  const on = desk.dataset.against !== "on";
+  if (on) layOn(which);
+  else {
+    lay(false);
+    say("");
+  }
+  if (focus) [...document.querySelectorAll<HTMLElement>("[data-title] [data-do=against],[data-overlap] [data-do=against]")].find((b) => b.offsetParent)?.focus({ preventScroll: true });
 }
 /** 다시 그려도 자판은 있던 단추에 그대로 둔다. */
 function put(place: HTMLElement, html: string) {
@@ -159,9 +230,14 @@ function put(place: HTMLElement, html: string) {
 function drawCard() {
   el("heard").textContent = "";
   const m = look < 0 ? now.marks[active] : undefined;
-  const main = look >= 0 ? compared(text, spots, look) : m ? card(now, active, answerFor(m), page ? ledger.again(m.id) : "") : done();
+  const pair = m && pairs.get(m.word);
+  // 장면에 세운 줄이면 문장을 되풀이하지 않는다. 휴대폰에서는 장면이 화면 위로 나가 있으니 카드에도 하나를 적는다.
+  const twin = !pair ? "" : phone.matches
+    ? single(align(text, m, [pair], mine(), NARROW)[1], m.red)
+    : m.word !== stage()?.m.word ? `${stacked(align(text, m, others(text, m, pair, kit), mine()), m.red)}<p class="text-pencil mt-1.5 text-sm">${source(pair)}</p>` : "";
+  const main = look >= 0 ? compared(text, spots, look) : m ? card(now, active, answerFor(m), { again: page ? ledger.again(m.id) : "", paired: Boolean(pair), twin }) : done();
   body.innerHTML = main + tools(now, past.length > 0, changed());
-  why.innerHTML = m ? evidence(now, active) : "";
+  why.innerHTML = m ? evidence(now, active, Boolean(pair)) : "";
   why.hidden = !m;
   panel.dataset.done = String(!now.red);
   panel.scrollTop = 0;
@@ -173,12 +249,8 @@ function done(): string {
   const before = one && changed() && origin ? hold(origin, read(origin).hits, things!).find((h) => h.thing.key === one.thing.key) : undefined;
   return finished({ ...now, saram }, start, { changed: changed(), noted: page > 0, less: before && before.same > one!.same ? [one!.thing.name, before.same, one!.same] : undefined });
 }
-/** 근거는 교정지 바로 아래에 놓는다. 휴대폰이거나 글이 길어 멀어질 때는 카드 안으로 옮긴다. */
-const seat = () => {
-  const place = phone.matches || el("sheet").offsetHeight > innerHeight * 0.75 ? panel : home;
-  if (why.parentElement !== place) place.append(why);
-};
 function sail() {
+  document.querySelector("[data-boat-name]")!.textContent = sample ? "이 글" : "내 글";
   boat.style.transform = `translate(${now.at[0].toFixed(1)}px,${now.at[1].toFixed(1)}px)`;
   const sails = afloat(now, start);
   boat.style.opacity = voyage.parentElement!.style.opacity = sails ? "1" : "0";
@@ -191,10 +263,11 @@ function sail() {
   track.setAttribute("d", far < 12 ? "" : `M${ax.toFixed(1)} ${ay.toFixed(1)}Q${((ax + bx) / 2).toFixed(1)} ${(Math.min(ay, by) - far * 0.15).toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`);
 }
 
-const settle = () => {
-  spread(mirror);
-  seat();
-};
+const settle = () => spread(mirror);
+/** 화면 가운데까지 올라온 자리들 */
+const inView = new Set<Element>();
+/** 휴대폰 아래 막대는 교정지가 올라와 있는 동안에만 둔다. 내 글을 붙였으면 맨 앞의 장면에서도 두어, 고치러 가는 길을 잇는다. */
+const perch = () => (bar.hidden = !(inView.has(el("sheet")) || (!sample && inView.has(el("front")))));
 
 /** 고치는 자리와 카드가 함께 보이게 화면을 옮긴다. */
 function reveal(node: HTMLElement | null) {
@@ -216,15 +289,19 @@ function open(yes: boolean) {
   bar.dataset.open = String(!yes);
 }
 /** 카드에서 가장 먼저 누를 만한 단추로 자판을 옮긴다. */
-const enter = () => panel.querySelector<HTMLElement>("[data-do=answer],[data-do=fix],[data-do=revert],[data-do=keep]")?.focus({ preventScroll: true });
-/** 줄 그은 자리(i)나 고친 자리(at)를 카드에 편다. */
-function select(i: number, { focus = false, at = -1 } = {}) {
-  input.blur();
-  lay(false);
+const enter = () => (panel.querySelector<HTMLElement>("[data-do=answer],[data-do=fix],[data-do=revert],[data-do=keep]") ?? body.querySelector("button"))?.focus({ preventScroll: true });
+/** 종이에서 그 자리를 짚고 카드의 말을 바꾼다. */
+function shine(i: number, at = -1) {
   [active, look] = [i, at];
   mirror.querySelectorAll<HTMLElement>("[data-i]").forEach((n) => n.classList.toggle("bg-blot", look < 0 && Number(n.dataset.i) === i));
   mirror.querySelectorAll<HTMLElement>("[data-s]").forEach((n) => n.classList.toggle("bg-blot", Number(n.dataset.s) === look));
   drawCard();
+}
+/** 줄 그은 자리(i)나 고친 자리(at)를 카드에 편다. */
+function select(i: number, { focus = false, at = -1 } = {}) {
+  input.blur();
+  lay(false);
+  shine(i, at);
   open(true);
   reveal(look < 0 ? markAt(i) : spotAt(look));
   if (focus) enter();
@@ -256,7 +333,7 @@ function reply(button: HTMLElement | null, message: string, stay = 2200) {
 
 // ── 고치기 ──────────────────────────────────────────────────────────
 const remember = () => {
-  past.push({ text, origin, spots, kept: new Set(kept), sample, start, active, page });
+  past.push({ text, origin, spots, kept: new Set(kept), sample, start, active, page, made, front });
   if (past.length > 200) past.shift();
 };
 /** 고침을 차례로 넣고 다음 빨간 줄로 간다. 고친 자리를 따라가며 적어 둔다. own 은 글쓴이가 직접 쓴 말인지다. */
@@ -268,17 +345,18 @@ function change(steps: Step[], from: number, { focus = false, keep = "", own = f
     text = applyFix(text, one);
   }
   look = -1;
+  // 앞서 한 일의 알림은 숫자가 이제 맞지 않는다.
+  say("");
   reread();
   active = nextRed(from);
   lay(false);
   draw();
-  if (active >= 0) {
-    reveal(markAt(active));
-    if (focus) enter();
-  } else {
+  if (active >= 0) reveal(markAt(active));
+  else {
     open(true);
     say(now.kept ? "빨간 줄을 다 살폈다." : `빨간 줄을 다 지웠다.${afloat(now, start) ? " 배가 뭍에 닿았다." : ""}`);
   }
+  if (focus) enter();
 }
 function load(next: string, from: Sample | null, { again = false } = {}) {
   remember();
@@ -286,32 +364,36 @@ function load(next: string, from: Sample | null, { again = false } = {}) {
   text = origin = next;
   [spots, look] = [[], -1];
   kept = new Set();
+  made = new Map();
+  front = "";
   reread();
-  active = nextRed(0);
-  // 내 글은 빨간 줄부터 보인다.
-  if (!from) lay(false);
+  active = lead();
+  lay(false);
   start = setOut(now);
   page = from ? 0 : again ? ledger.find(text) : ledger.turn(now);
   open(false);
   draw({ fresh: true });
+  // 앞 글에서 몇 곳을 고쳤다는 알림이 새 글 밑에 남지 않게 한다.
+  say("");
 }
 function undo() {
   const back = past.pop();
   if (!back) return;
-  ({ text, origin, spots, kept, sample, start, active, page } = back);
+  ({ text, origin, spots, kept, sample, start, active, page, made, front } = back);
   look = -1;
   reread();
   if (!now.marks[active]) active = nextRed(0);
   lay(false);
   draw();
   reveal(markAt(active));
+  say(`되돌렸다.${now.red ? ` 빨간 줄이 ${now.red}곳이다.` : ""}`);
 }
-function bulk() {
+function bulk(focus: boolean) {
   const before = now.red;
   // 카드를 먼저 올려야 다음 줄이 카드에 가리지 않는 자리로 온다.
   open(true);
-  change(mend(text, (hit: Hit) => isRed(hit, kept)).steps, 0);
-  if (now.red) say(`${before - now.red}곳을 고쳤다. 남은 ${now.red}곳은 내가 정할 자리다.`);
+  change(mend(text, (hit: Hit) => isRed(hit, kept)).steps, 0, { focus });
+  if (now.red) say(`${before - now.red}곳을 고쳤다. 남은 ${now.red}곳은 물음에 답해야 고칠 수 있다.`);
 }
 
 async function copy(button: HTMLElement) {
@@ -329,29 +411,43 @@ async function copy(button: HTMLElement) {
 const writing = () => [...panel.querySelectorAll<HTMLTextAreaElement>("#own,#more")].some((box) => box === document.activeElement || box.value !== box.defaultValue);
 /**
  * 대 볼 답들에 나온 말을 받는다. 무엇을 붙였든 늘 같은 파일이라 글에 무엇이 있는지는 새어 나가지 않는다.
- * 늦거나 못 받으면 종이 머리에 알린다.
+ * 늦거나 못 받으면 맨 앞의 장면 자리에 알린다.
  */
 async function fetchWords() {
   const place = el("words");
   place.textContent = "";
-  const late = setTimeout(() => (place.textContent = WORDS_LATE), SLOW);
+  const tell = (html: string) => {
+    place.innerHTML = html;
+    if (trial) place.scrollIntoView({ block: "center" });
+  };
+  const late = setTimeout(() => tell(WORDS_LATE), SLOW);
   try {
     if (trial === "words-slow") await nap(8000);
     if (trial === "words-fail" && !("tried" in place.dataset)) throw new Error(trial);
-    const got = await fetch(`${import.meta.env.BASE_URL.replace(/\/$/, "")}/against.json`, { signal: AbortSignal.timeout(LAST) });
-    if (!got.ok) throw new Error(`HTTP ${got.status}`);
-    things = unpack(await got.json());
+    const bring = async (name: string) => {
+      const got = await fetch(`${import.meta.env.BASE_URL.replace(/\/$/, "")}/${name}.json`, { signal: AbortSignal.timeout(LAST) });
+      if (!got.ok) throw new Error(`HTTP ${got.status}`);
+      return got.json();
+    };
+    const [said, words] = await Promise.all([bring("elsewhere"), bring("against")]);
+    [kit, things, missing] = [said, unpack(words), false];
   } catch {
     clearTimeout(late);
+    missing = true;
+    if (!pairs.size) draw({ typing: writing() });
+    else place.textContent = "";
     place.dataset.tried = "";
-    place.innerHTML = `${WORDS_LOST} <button type="button" data-do="words" class="hover:text-pen min-h-11 underline underline-offset-4">${AGAIN}</button>`;
+    tell(`${WORDS_LOST} <button type="button" data-do="words" class="hover:text-pen min-h-11 underline underline-offset-4">${AGAIN}</button>`);
     return;
   }
   clearTimeout(late);
   place.textContent = "";
   reread();
-  // 처음 연 그대로면 서버에서 그린 것과 같아서 다시 그리지 않는다.
-  if (past.length || sample !== SAMPLES[0] || text !== origin || which) draw({ typing: writing() });
+  // 처음 연 그대로면 서버에서 그린 것과 같아서 다시 그리지 않는다. 낱말이 오기 전에 대 보기를 눌러 두었으면 이제 대 본다.
+  const waiting = desk.dataset.against === "on";
+  if (waiting || past.length || sample !== SAMPLES[0] || text !== origin || which) draw({ typing: writing() });
+  else drawCard();
+  if (waiting) announce();
   if (trial === "apart" && held.length) {
     load(held[0].gone.map(([from, to]) => text.slice(from, to)).join(" "), null, { again: true });
     layOn("");
@@ -361,12 +457,14 @@ async function fetchWords() {
 const painter = () => import("./picture").catch(() => null);
 const idle = () => void Promise.all([fetchWords(), painter()]);
 addEventListener("load", () => (globalThis.requestIdleCallback ? requestIdleCallback(idle, { timeout: 1500 }) : setTimeout(idle, 200)));
-/** 지도를, 또는 대 본 종이를 그림으로 만든다. */
+/** 지도나 맞댄 문장, 대 본 종이를 그림으로 만든다. */
 async function picture(button: HTMLElement) {
   const got = await painter();
-  const drawn = button.dataset.do === "sheet"
-    ? got?.saveSheet({ title: sample?.title ?? ["내", "글"], held: against()!, text, marks: now.marks })
-    : got?.save(start, { red: now.red + now.kept, ri: now.ri });
+  const drawn = button.dataset.do === "scene"
+    ? got?.saveScene(mine(), stage()!, align(text, stage()!.m, stage()!.them, mine(), got.SCENE), sample?.by)
+    : button.dataset.do === "sheet"
+      ? got?.saveSheet({ title: sample?.title ?? ["내", "글"], held: against()!, text, marks: now.marks })
+      : got?.save(start, { red: now.red + now.kept, ri: now.ri });
   const told = drawn ? await drawn.catch(() => "이 브라우저에서는 그림을 만들지 못했다.") : PICTURE;
   if (told) reply(button, told.split(".")[0], got ? 2200 : 6000);
   say(told);
@@ -381,6 +479,8 @@ function burn(button: HTMLElement) {
   page = 0;
   if (active < 0) drawCard();
 }
+/** 맨 앞의 장면을 화면 위에 보인다. 글을 붙이면 무엇이 나왔는지가 거기 적힌다. */
+const crown = () => scrollBy({ top: el("front").getBoundingClientRect().top - 10, behavior: calm.matches ? "auto" : "smooth" });
 /** 글을 막 붙였을 때 다음에 할 일을 알린다. */
 const greet = () => say(now.trouble ? "" : now.red ? "붙여 넣었다. 빨간 줄을 누르면 고칠 말이 나온다." : "붙여 넣었다. 빨간 줄을 그을 데가 없다.");
 async function paste() {
@@ -392,14 +492,9 @@ async function paste() {
     barred = true;
   }
   load(clip, null);
-  if (clip) {
-    greet();
-    // 종이 머리부터 보인다. 첫 빨간 줄이 그 아래로 멀면 줄부터 보인다.
-    const by = el("sheet").getBoundingClientRect().top - 80;
-    const first = markAt(active);
-    if (first && first.getBoundingClientRect().bottom - by > innerHeight - 90) reveal(first);
-    else scrollBy({ top: by, behavior: calm.matches ? "auto" : "smooth" });
-  } else {
+  crown();
+  if (clip) greet();
+  else {
     // 클립보드를 못 읽으면 빈 종이를 내주고 손으로 붙이게 한다.
     edit(0);
     const how = phone.matches ? "빈 종이를 길게 눌러 붙인다." : "빈 종이에 Ctrl+V로 붙인다.";
@@ -454,25 +549,25 @@ input.addEventListener("input", (e) => {
   const cut = between(before, input.value);
   const pasted = (e as InputEvent).inputType === "insertFromPaste" && input.value.length > 30;
   // 종이를 모두 골라 갈아 치웠거나 붙인 것이 글의 반을 넘으면 ‘내 글 붙이기’로 붙인 것처럼 새 글로 본다.
-  const fresh = cut.insert !== "" && ((before.length > 30 && cut.to - cut.from >= before.length * 0.8) || (pasted && cut.insert.length > input.value.length / 2));
+  const fresh = cut.insert !== "" && ((before.length > 30 && cut.to - cut.from >= before.length * 0.8) || ((pasted || !before) && cut.insert.length > input.value.length / 2));
   if (fresh || Date.now() - typedAt > 1200) remember();
   typedAt = Date.now();
   text = input.value;
   spots = follow(spots, before, { ...cut, quiet: true });
   look = -1;
   // 앞 글에서 그대로 두기로 한 말은 새 글로 이어지지 않는다.
-  if (fresh || !text) [sample, page, origin, spots, kept] = [null, 0, fresh && pasted ? text : "", [], new Set()];
+  if (fresh || !text) [sample, page, origin, spots, kept, made, front] = [null, 0, fresh && pasted ? text : "", [], new Set(), new Map(), ""];
   reread();
-  active = nextRed(input.selectionStart);
+  active = fresh ? lead() : nextRed(input.selectionStart);
   lay(false);
   if (fresh || now.red > start.red) start = setOut(now);
   if (fresh && pasted) page = ledger.turn(now);
   if (pasted) {
     input.blur();
     greet();
-  } else if (!before) say("");
-  draw({ typing: !pasted && phone.matches, fresh: pasted });
-  if (pasted) reveal(markAt(active));
+  } else say("");
+  draw({ typing: !pasted && phone.matches, fresh: pasted, byHand: !pasted });
+  if (pasted) crown();
 });
 
 document.addEventListener("click", (e) => {
@@ -503,23 +598,34 @@ document.addEventListener("click", (e) => {
     }
     case "lay": return layOn(button.dataset.thing!);
     case "turn": return layOn(held[(held.indexOf(against()!) + 1) % held.length]?.thing.key ?? "");
-    case "against": return desk.dataset.against === "on" ? lay(false) : layOn(which);
+    case "against": return flip(focus);
     case "words": return void fetchWords();
+    case "other": {
+      front = ranked[(ranked.indexOf(stage()!) + 1) % ranked.length].m.word;
+      drawScene();
+      return shine(stage()!.i);
+    }
     case "prev": return step(-1);
     case "next": return step(1);
-    case "close": return open(false);
+    case "close": {
+      open(false);
+      return focus ? markAt(active)?.focus({ preventScroll: true }) : undefined;
+    }
     case "start": return select(active >= 0 ? active : nextRed(0));
-    case "bulk": return bulk();
+    case "bulk": return bulk(focus);
     case "undo": return undo();
     case "copy": return void copy(button);
     case "paste": return void paste();
     case "ask": return void copyAsk(button);
     case "burn": return burn(button);
     case "picture":
+    case "scene":
     case "sheet": return void picture(button);
     case "sample": {
       const next = SAMPLES.find((s) => s.id === button.dataset.sample)!;
-      return load(next.text, next);
+      load(next.text, next);
+      // 휴대폰에서는 예문 단추가 장면 밑에 있다. 바뀐 장면이 보이게 올라간다.
+      return void (el("front").getBoundingClientRect().top < 0 && crown());
     }
   }
 });
@@ -592,17 +698,18 @@ async function boot() {
   draw({ still: sample === SAMPLES[0] && !restore() });
   if (paper !== undefined && trial) el(trial === "long" || trial === "apart" ? "title" : "tally").scrollIntoView({ block: "center" });
   document.documentElement.dataset.deskReady = "";
+  if (SENDS && drawn === null) el("scene").querySelector("[data-do=scene]")!.textContent = "그림으로 보내기";
   el("wait").textContent = "";
   document.fonts.ready.then(settle);
   new ResizeObserver(settle).observe(mirror);
   // 교정지 밑의 단추와 알림이 화면 밖에 있으면 카드가 대신 보인다.
   new IntersectionObserver(([row]) => (panel.dataset.far = String(!row.isIntersecting))).observe(el("row"));
-  // 휴대폰 아래 막대는 교정지와 지도를 보는 동안에만 둔다.
-  new IntersectionObserver(([desk]) => (bar.hidden = !desk.isIntersecting)).observe(desk);
-  phone.addEventListener("change", () => {
-    seat();
-    open(false);
-  });
+  const near = new IntersectionObserver((all) => {
+    for (const { target, isIntersecting } of all) (isIntersecting ? inView.add(target) : inView.delete(target));
+    perch();
+  }, { rootMargin: "0px 0px -45% 0px" });
+  for (const place of [el("sheet"), el("front")]) near.observe(place);
+  phone.addEventListener("change", () => open(false));
 }
 // 못 받은 때를 연습하는 주소에서는 교정기를 켜지 않고, 정말 못 받았을 때와 같은 알림을 부른다.
 if (trial === "fail") document.querySelector("script[type=module]")!.dispatchEvent(new Event("error"));

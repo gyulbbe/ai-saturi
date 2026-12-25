@@ -17,10 +17,14 @@ const entry = (w) => ({
   share: lands.map((l) => latest.entries[w.id].share[l]),
   // 서식은 사람 글과 견줄 수 없다.
   human: w.form ? null : Math.max(human.entries[w.id].share, human.entries[w.id].adviceShare),
+  // 글 길이를 맞추었을 때 가장 자주 쓰는 AI 와, 사람의 몇 배인지
+  top: [lands.indexOf(latest.entries[w.id].top), latest.entries[w.id].times[latest.entries[w.id].top]],
 });
 await writeFile(join(OUT, "desk.json"), JSON.stringify({
   week: latest.week,
   answers: latest.answers,
+  // 견준 사람 글이 몇 토막인지와, 그 가운데 AI 답처럼 추천·비교·구매를 다룬 토막
+  human: [human.pieces, human.advicePieces],
   words: Object.fromEntries(WORDS.map((w) => {
     const [q] = quotes[w.id] ?? [];
     return [w.id, { ...entry(w), grade: latest.entries[w.id].grade, ...(q && { quote: [q.land, q.text, q.from, q.to, q.slug, q.question] }) }];

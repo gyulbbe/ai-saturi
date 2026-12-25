@@ -2,7 +2,8 @@
 import Count from "../../components/Count.astro";
 import Source from "../../components/Source.astro";
 import Page from "../../layouts/Page.astro";
-import { day, human, j, latest, mute, num, per, saramRows, seenAt, to } from "../../lib/site";
+import { josa } from "../../../engine/index.mjs";
+import { categoryUrl, day, fields, human, humanShare, j, lands, latest, mute, num, per, quotes, saramRows, seenAt, to, wordOf } from "../../lib/site";
 
 const rest = saramRows.filter((r) => r.times < 2);
 /** 사람 말인 줄 알았는데 되레 AI 가 더 쓰는 말 */
@@ -12,6 +13,14 @@ const never = mute.filter((r) => r.share < 1);
 const lived = saramRows.find((r) => r.id === "deorago")!;
 /** ‘저희’는 사전에 없어 새 주에 저절로 세지 않는다. 이 주의 답만 따로 세었으니 주가 바뀌면 숨긴다. */
 const counted = "2026-12-20";
+/** 같은 자리에서 AI 와 사람이 고르는 말. loud 는 그 AI 말이 가장 잦은 업종이다. */
+const loudest = (id: string) => fields.filter((f) => f.week === latest.week).flatMap((f) => [...f.special, ...f.common].filter((x) => x.id === id).map((x) => ({ ...f, share: x.share }))).sort((a, b) => b.share - a.share)[0];
+const seats = [
+  { when: "단서를 달 때", ai: "daman", land: "claude", saram: "hajiman" },
+  { when: "좋았다고 할 때", ai: "gi-joeun", land: "gemini", saram: "neyo" },
+  { when: "들은 말을 옮길 때", ai: "kkophimnida", land: "claude", saram: "deorago" },
+  { when: "자신이 없을 때", ai: "hwakin-haseyo", land: "claude", saram: "geot-gatda" },
+].map((s) => ({ ...s, loud: loudest(s.ai) }));
 const [rarely] = mute.map((w) => seenAt(w.id, w.top.id)).filter((q) => q !== null);
 ---
 
@@ -25,10 +34,10 @@ const [rarely] = mute.map((w) => seenAt(w.id, w.top.id)).filter((q) => q !== nul
     <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">AI가 좀처럼 안 하는 말 {mute.length}가지</h1>
     <p class="mt-4 max-w-[42rem]">빨간 줄을 지운 자리에 넣어 볼 만한 말이다. 겪은 일, 망설임, 딴소리가 담겼다. 이 가운데 {never.length}가지는 여섯 AI 어느 쪽에서도 답 100편에 한 편이 안 나왔다. 무엇을 추천해 달라고 물었을 때의 답이라서 그렇기도 하다. 글을 다듬어 달라고 하면 더러 쓴다.</p>
     <ul class="mt-4 max-w-[42rem] space-y-2 text-[0.95rem] leading-7">
-      <li>무엇을 추천해 달라고 물은 {day(latest.week)} 주의 답 {num(latest.answers)}편에서 ‘{lived.head}’나 ‘-더라’가 든 것은 <Count id={lived.id} land={lived.top.id} named={false} value={lived.e.answers} />편이다. 100편에 {per((lived.e.answers / latest.answers) * 100)}편꼴인데, 사람 글은 100편에 {per(lived.human)}편이다. 겪은 일은 AI가 대신 못 써서 교정지는 그 자리를 묻는다.</li>
-      {latest.week === counted && <li>{day(counted)} 주의 답 본문에 ‘저희’는 한 번도 없다. 그렇다고 넣으면 사람 글이 되는 말은 아니다. 클로드에게 글을 다듬어 달라고 맡겼을 때는 썼다.</li>}
+      <li>무엇을 추천해 달라고 물은 {day(latest.week)} 주의 답 {num(latest.answers)}편에서 ‘{lived.head}’나 ‘-더라’로 말을 맺은 것은 <Count id={lived.id} land={lived.top.id} named={false} value={lived.e.answers} />편이다. 100편에 {per((lived.e.answers / latest.answers) * 100)}편꼴인데, 사람 글은 100편에 {per(lived.human)}편이다. 겪은 일은 AI가 대신 못 써서 교정지는 그 자리를 묻는다.</li>
+      {latest.week === counted && <li>{day(counted)} 주의 답 본문에 ‘저희’는 한 번도 없다. 그렇다고 ‘저희’를 넣으면 사람 글이 되는 것은 아니다. 글을 다듬어 달라고 맡겼더니 클로드도 썼다.</li>}
     </ul>
-    <Source class="mt-2 max-w-[42rem]" what="아래 숫자는 글 100편 가운데 몇 편에 나오는지다. AI는 여섯 가운데 가장 자주 쓰는 쪽을 적었고, 누르면 그렇게 답한 질문이 GenRank.com에서 열린다. 사람 글은 2013~2020년에 모은 것이고, AI 답은" from={rarely} />
+    <Source class="mt-2 max-w-[42rem]" what="아래 숫자는 글 100편 가운데 몇 편에 나오는지다. AI는 여섯 가운데 가장 자주 쓰는 쪽을 적었고, 누르면 그 말이 나온 답의 질문이 GenRank.com에서 열린다. 사람 글: 2013~2020년 누리집 글. AI 답:" from={rarely} />
 
     <ol class="mt-10 md:columns-2 md:gap-x-16">
       {mute.map((w) => (
@@ -46,7 +55,7 @@ const [rarely] = mute.map((w) => seenAt(w.id, w.top.id)).filter((q) => q !== nul
     {rest.length > 0 && (
       <section class="mt-10">
         <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">AI도 곧잘 쓰는 말</h2>
-        <p class="mt-2 max-w-[42rem]">사람 말인 줄 알고 재 보았는데 사람이 AI의 두 배를 넘겨 쓰지는 않았다.{fooled.length > 0 && ` ${j(fooled.join(", "), "는")} 되레 AI가 더 쓴다.`} 넣는다고 뭍에 가까워지지는 않는다.</p>
+        <p class="mt-2 max-w-[42rem]">사람 말인 줄 알고 재 보았는데, 글 길이를 맞추어 세면 사람이 AI의 두 배를 넘겨 쓰지는 않았다.{fooled.length > 0 && ` ${j(fooled.join(", "), "는")} 되레 AI가 더 쓴다.`} 넣는다고 뭍에 가까워지지는 않는다. 옆의 숫자는 길이를 맞추기 전에 100편 가운데 몇 편인지 센 것이다.</p>
         <ul class="mt-4 grid gap-x-16 md:grid-cols-2">
           {rest.map((w) => (
             <li id={w.id} class="border-hair target:bg-blot flex scroll-mt-6 items-baseline gap-2 border-b py-3"><span class="font-serif text-lg font-bold">{w.head}</span><span class="leader" aria-hidden="true"></span><span class="whitespace-nowrap">사람 {per(w.human)}, <Count id={w.id} land={w.top.id} /></span></li>
@@ -55,6 +64,29 @@ const [rarely] = mute.map((w) => seenAt(w.id, w.top.id)).filter((q) => q !== nul
       </section>
     )}
     <p class="text-pencil mt-8 text-sm">빨간 손글씨는 이 말을 어떻게 쓰는지 보이려고 지은 문장이다.</p>
+
+    <section class="mt-16">
+      <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">같은 자리에서 AI와 사람은 다른 말을 고른다</h2>
+      <p class="mt-3 max-w-[42rem]">방언 조사는 여러 고장에 같은 것을 묻고 대답을 받아 적는 일이다. GenRank.com은 매주 여섯 AI에게 같은 질문을 하고 답을 그대로 남긴다. 그 답을 물건 순위가 아니라 말씨로 읽었다.</p>
+      <ul class="border-ink mt-6 border-t-2">
+        {seats.map((s) => (
+          <li class="border-hair grid items-baseline gap-x-6 border-b py-5 md:grid-cols-[10rem_1fr_1fr]">
+            <h3 class="text-pencil max-md:mb-1">{s.when}</h3>
+            <p class="flex items-baseline gap-3 max-md:justify-between">
+              <a href={to(`/word/${s.ai}/`)} class="font-serif hover:text-pen text-2xl font-black">{wordOf(s.ai).head}</a>
+              <span class="text-[0.95rem]"><Count id={s.ai} land={s.land} />, 사람 {per(humanShare(s.ai)!)}</span>
+            </p>
+            <p class="flex items-baseline gap-3 max-md:justify-between">
+              <span class="font-serif text-2xl font-black">{wordOf(s.saram).head}</span>
+              <span class="text-[0.95rem]"><Count id={s.saram} land={s.land} />, 사람 {per(humanShare(s.saram)!)}</span>
+            </p>
+            {s.loud && <p class="text-pencil text-sm md:col-span-2 md:col-start-2">‘{wordOf(s.ai).head}’{josa(wordOf(s.ai).head, "는")} <a href={categoryUrl(s.loud.key)} class="text-ink hover:text-pen underline underline-offset-4">{s.loud.name}</a> 업종에서 가장 잦다. 답 100편에 {per(s.loud.share)}편이다.</p>}
+          </li>
+        ))}
+      </ul>
+      <p class="mt-5">AI마다 입버릇도 따로 있다: {lands.map((l, i) => <>{i > 0 && ", "}<a href={to(`/ai/${l.id}/`)} class="hover:text-pen whitespace-nowrap underline underline-offset-4">{l.name}</a></>)}.</p>
+      <Source class="mt-3" what="밑줄 그은 숫자를 누르면 그 말이 나온 답의 질문이 GenRank.com에서 열린다. AI 답:" from={quotes[seats[0].ai][0]} />
+    </section>
     <p class="mt-6"><a href={to("/")} class="bg-ink text-paper hover:bg-pen inline-flex min-h-11 items-center px-5 font-semibold transition-colors">내 글 고치러 가기</a></p>
   </div>
 </Page>

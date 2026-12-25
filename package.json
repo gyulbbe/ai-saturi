@@ -43,6 +43,8 @@
     "moves": "node scripts/moves.mjs",
     "loop": "node scripts/loop.mjs",
     "against": "node scripts/against.mjs",
+    "elsewhere": "node scripts/elsewhere.mjs",
+    "blanks": "node scripts/blanks.mjs",
     "refresh": "node scripts/refresh.mjs",
     "validate": "node scripts/validate.mjs",
     "crosscheck": "node scripts/crosscheck.mjs",

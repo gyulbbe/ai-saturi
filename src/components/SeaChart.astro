@@ -5,6 +5,8 @@ import { chart, lands, per } from "../lib/site";
 interface Props {
   label: string;
   boat?: [number, number];
+  /** 배 곁에 적는 이름 */
+  name?: string;
   /** 빨간 테두리로 짚어 보일 섬 */
   here?: string;
   /** 섬마다 답 100편에 몇 편. 주면 빗금으로 짙기를 그린다. */
@@ -13,7 +15,7 @@ interface Props {
   human?: number | null;
   class?: string;
 }
-const { label, boat, here, share, human = 0, class: name } = Astro.props;
+const { label, boat, name = "내 글", here, share, human = 0, class: more } = Astro.props;
 const { width: w, height: h, coast, unit } = chart;
 const names: Record<string, string[]> = { chatgpt: ["챗GPT"], claude: ["클로드"], gemini: ["제미나이"], google: ["구글", "AI 개요"], "naver-tab": ["네이버", "AI탭"], "naver-brief": ["네이버", "AI 브리핑"] };
 const shade = (v: number) => (v >= 50 ? 5 : v >= 30 ? 4 : v >= 15 ? 3 : v >= 5 ? 2 : v >= 1 ? 1 : 0);
@@ -27,7 +29,7 @@ const hundreds = Array.from({ length: Math.floor(coast / unit) }, (_, i) => ({ r
 const tick = unit / 2;
 ---
 
-<svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} class:list={["block h-auto w-full select-none", name]}>
+<svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} class:list={["block h-auto w-full select-none", more]}>
   <defs>
     <clipPath id={`f${uid}`}><rect x="9" y="9" width={w - 18} height={h - 18} /></clipPath>
     {share && gaps.map((gap, i) => (
@@ -82,7 +84,7 @@ const tick = unit / 2;
         <path d="M3-27C12-20 17-11 18-1H3Z" />
         <path d="M-3-20C-9-14-13-7-14-1H-3Z" />
       </g>
-      <text x="25" y="8" font-family="var(--font-pen)" font-size="36" fill="var(--color-pen)" stroke="var(--color-paper)" stroke-width="6" stroke-linejoin="round" paint-order="stroke">내 글</text>
+      <text data-boat-name x="25" y="8" font-family="var(--font-pen)" font-size="36" fill="var(--color-pen)" stroke="var(--color-paper)" stroke-width="6" stroke-linejoin="round" paint-order="stroke">{name}</text>
     </g>
   )}
 

@@ -11,6 +11,7 @@ const makers: Record<string, string> = { chatgpt: "OpenAI", claude: "Anthropic",
 const short = (name: string) => name.replace(/^(GPT-|Gemini |Claude )/, "").split(/ (?=\S+$)/);
 ---
 
+<p class="mb-5 max-w-[42rem]">한 회사의 모델이 모두 답한 질문 {Math.min(...lines.map((l) => l.asked))}~{Math.max(...lines.map((l) => l.asked))}개만 견주었다. 묻는 것이 달라 질문 {num(latest.questions.read)}개를 다 센 위의 숫자와는 어긋난다. 모델 사이의 오르내림만 본다. 숫자는 답 100편 가운데 몇 편이고, 모델마다 마지막으로 잰 주의 답이다.</p>
 <div class="grid gap-x-10 gap-y-8 md:grid-cols-3 print:grid-cols-3">
   {lines.map((line) => {
     const x = (i: number) => side + (i * (W - side * 2)) / Math.max(1, line.models.length - 1);
@@ -19,7 +20,7 @@ const short = (name: string) => name.replace(/^(GPT-|Gemini |Claude )/, "").spli
     return (
       <figure>
         <figcaption class="mb-1 font-semibold">{makers[line.land]}</figcaption>
-        <svg viewBox={`0 0 ${W} ${H + 56}`} class="block w-full max-w-[26rem]" role="img" aria-label={`${makers[line.land]}: ${points.map((p) => `${p.name}(${shortDay(p.week!)} 주) ${per(p.v)}`).join(", ")}`}>
+        <svg viewBox={`0 0 ${W} ${H + 56}`} class="block w-full max-w-[26rem] overflow-visible" role="img" aria-label={`${makers[line.land]}: ${points.map((p) => `${p.name}(${shortDay(p.week!)} 주) ${per(p.v)}`).join(", ")}`}>
           <path d={`M0 ${H - 8}H${W}`} stroke="var(--color-hair)" />
           <path d={"M" + points.map((p) => `${p.x} ${p.y}`).join("L")} fill="none" stroke="var(--color-ink)" stroke-width="2" stroke-linejoin="round" />
           {points.map((p, i) => (
@@ -35,4 +36,3 @@ const short = (name: string) => name.replace(/^(GPT-|Gemini |Claude )/, "").spli
     );
   })}
 </div>
-<p class="text-pencil mt-4 text-sm leading-6">숫자는 답 100편 가운데 몇 편. 모델마다 마지막으로 잰 주의 답이다. 옛 모델이 답한 적 없는 질문은 견줄 수 없어서 한 회사의 모델이 모두 답한 질문만 세었다. 그래서 질문 {num(latest.questions.read)}개를 다 센 위의 숫자와는 조금 다르다.</p>

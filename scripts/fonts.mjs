@@ -22,6 +22,7 @@ import { BASE, DIST, serve } from "./lib/serve.mjs";
 
 const assets = join(DIST, "_astro");
 const { words: cures } = JSON.parse(await readFile(new URL("../data/stats/cures.json", import.meta.url), "utf8"));
+const { topics } = JSON.parse(await readFile(new URL("../data/stats/elsewhere.json", import.meta.url), "utf8"));
 
 // ── 일꾼: 글꼴 파일에서 글자를 골라 담아 저장한다 ────────────────────────────
 if (!isMainThread) {
@@ -43,12 +44,16 @@ if (!isMainThread) {
 function gather() {
   const seen = {};
   const add = (style, text) => {
-    const key = `${style.fontFamily.split(",")[0].replace(/["']/g, "")}|${style.fontWeight >= 600 ? 600 : 400}`;
+    // 굵기마다 파일이 다른 것은 IBM Plex 뿐이다. 명조를 굵기로 나누면 같은 글자를 두 번 받는다.
+    const family = style.fontFamily.split(",")[0].replace(/["']/g, "");
+    const key = `${family}|${family === "IBM Plex Sans KR" && style.fontWeight >= 600 ? 600 : 400}`;
     seen[key] ??= new Set();
     for (const c of text) seen[key].add(c);
   };
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.data.trim() && !n.parentElement.closest("script,style,noscript")) add(getComputedStyle(n.parentElement), n.data);
+  // 자바스크립트를 끈 사람에게만 보이는 글
+  for (const n of document.querySelectorAll("body noscript")) add(getComputedStyle(n), n.textContent.replace(/<[^>]+>/g, " "));
   for (const e of document.querySelectorAll("body *")) {
     if (e.placeholder) add(getComputedStyle(e), e.placeholder);
     for (const side of ["::before", "::after"]) {
@@ -56,15 +61,15 @@ function gather() {
       if (/^["']/.test(style.content)) add(style, style.content.slice(1, -1));
     }
   }
-  // 듣기평가처럼 문제를 품고 있다가 하나씩 꺼내는 쪽은 품은 글자도 담는다.
+  // 퀴즈처럼 문제를 품고 있다가 하나씩 꺼내는 쪽은 품은 글자도 담는다.
   const kept = document.querySelector("[data-items]")?.textContent ?? "";
   for (const key in seen) for (const c of kept) seen[key].add(c);
   return Object.fromEntries(Object.entries(seen).map(([k, v]) => [k, [...v].join("")]));
 }
 
-/** 열려 있는 낱말 카드에서 첫 번째 고치기 단추를 누른다. 더 고칠 것이 없으면 false 를 돌려준다. */
-function press() {
-  const button = document.querySelector("[data-body] [data-do=answer], [data-body] [data-do=fix]");
+/** 단추를 누른다. 그런 단추가 없으면 false 를 돌려준다. */
+function press(where) {
+  const button = document.querySelector(where);
   button?.click();
   return Boolean(button);
 }
@@ -112,9 +117,17 @@ async function main() {
       const soon = {};
       const later = (key, chars) => (soon[key] = [...new Set((soon[key] ?? "") + chars)].filter((c) => !now[key]?.includes(c)).join(""));
       if (!path) {
-        while (await page.evaluate(press)) for (const [key, chars] of Object.entries(await page.evaluate(gather))) later(key, chars);
+        const more = async (where) => {
+          if (!(await page.evaluate(press, where))) return false;
+          for (const [key, chars] of Object.entries(await page.evaluate(gather))) later(key, chars);
+          return true;
+        };
+        // 맨 앞의 장면을 다른 말로도 넘겨 본다. 줄은 여섯 곳이다.
+        for (let i = 0; i < 6 && (await more("[data-scene] [data-do=other]")); i++);
+        while (await more("[data-body] [data-do=answer], [data-body] [data-do=fix]"));
         // 붙인 글에 빨간 펜으로 적을 물음과 고칠 말은 사전에 있으니 미리 담아 둔다.
-        later("Nanum Pen Script|400", WORDS.map((w) => `${w.ask ?? ""}${w.pen ?? ""}${w.or ?? ""}`).join("") + Object.keys(cures).join(""));
+        // 줄 위에 적을 물건 이름(“앵무새에도”)도 그렇다.
+        later("Nanum Pen Script|400", WORDS.map((w) => `${w.ask ?? ""}${w.pen ?? ""}${w.or ?? ""}`).join("") + Object.keys(cures).join("") + topics.map(([name]) => name).join(""));
       }
       used.set(path, { now, soon });
     }

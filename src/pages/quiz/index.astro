@@ -16,14 +16,14 @@ const marks = ["①", "②", "③", "④"];
 <Page
   path="/quiz/"
   og="quiz"
-  title="AI 사투리 듣기평가: 이 문장은 어느 AI가 한 말일까"
-  description={`한 문장만 듣고 챗GPT, 클로드, 제미나이, 구글, 네이버 가운데 누구 말인지 맞힌다. 이를테면 “${first.text}” 실제 답에서 딴 ${quiz.length}문장에서 ${NUMBER}문제가 나온다.`}
+  title="AI 사투리 퀴즈: 이 문장은 어느 AI가 한 말일까"
+  description={`한 문장만 읽고 챗GPT, 클로드, 제미나이, 구글, 네이버 가운데 누구 말인지 맞힌다. 이를테면 “${first.text}” 실제 답에서 딴 ${quiz.length}문장에서 ${NUMBER}문제가 나온다.`}
 >
   <div class="mx-auto max-w-[46rem] px-5 md:px-8" data-quiz>
     <header class="border-ink mt-7 border-y-2 py-4 text-center md:mt-12">
       <p class="text-sm">{day(latest.week)} 주 문제지</p>
-      <h1 class="font-serif mt-1 text-[2rem] leading-tight font-black tracking-[-0.02em] md:text-[2.75rem]">AI 사투리 듣기평가</h1>
-      <p class="mt-1 text-[0.95rem]">다음 말을 듣고 어느 AI가 한 말인지 고르시오. 모두 {NUMBER}문제이고, 문장은 전부 실제 답에서 땄다.</p>
+      <h1 class="font-serif mt-1 text-[2rem] leading-tight font-black tracking-[-0.02em] md:text-[2.75rem]">어느 AI가 한 말일까</h1>
+      <p class="mt-1 text-[0.95rem]">다음 말을 읽고 어느 AI가 한 말인지 고르시오. 모두 {NUMBER}문제이고, 문장은 전부 실제 답에서 땄다.</p>
     </header>
     <div data-stage class="mt-4 scroll-mt-4 pt-2">
       <p class="text-pencil pt-3 text-sm">‘<a class="hover:text-pen underline underline-offset-4" href={questionUrl(first.slug)} target="_blank" rel="noopener">{first.question}</a>’에 한 답</p>
@@ -90,7 +90,7 @@ const marks = ["①", "②", "③", "④"];
     if (now.picked) return;
     now.picked = picked;
     stage.querySelector("[data-note]")!.innerHTML = `
-      ${mark(now.item, names, picked, stage.querySelectorAll<HTMLElement>("[data-pick]"), stage.querySelector<HTMLElement>("[data-line]")!)}
+      ${mark(now.item, names, picked, stage.querySelectorAll<HTMLButtonElement>("[data-pick]"), stage.querySelector<HTMLElement>("[data-line]")!)}
       <button type="button" data-next class="${solid} mt-4 mb-4 scroll-mb-5 max-md:w-full">${at === paper.length - 1 ? "채점하기" : "다음 문제"}</button>`;
     const next = stage.querySelector<HTMLElement>("[data-next]")!;
     next.focus({ preventScroll: true });
@@ -113,7 +113,7 @@ const marks = ["①", "②", "③", "④"];
       <p data-told role="status" class="text-pen mt-3 min-h-7 text-center"></p>
       <p class="text-pencil text-center text-sm">문제는 매주 새 답에서 다시 낸다. 재미있었다면 <a class="${link}" href="https://github.com/gyulbbe/ai-saturi" target="_blank" rel="noopener">GitHub에 별</a>을 달아 둔다.</p>
       <ol class="border-ink mt-4 border-t-2">${paper.map((p) => `<li class="border-hair grid grid-cols-[2rem_1fr] gap-x-3 border-b py-3.5 md:grid-cols-[2rem_1fr_9rem]"><span class="font-pen text-pen text-3xl leading-7">${p.picked === p.item.land ? "○" : "✕"}</span><span class="font-serif">${p.item.text}</span><a class="${link} max-md:col-start-2 md:text-right" href="${base}/ai/${p.item.land}/">${names[p.item.land]}</a></li>`).join("")}</ol>`;
-    stage.dataset.score = `AI 사투리 듣기평가 ${right}/${paper.length} ${row}\n${grade(right)}\n${location.origin}${base}/quiz/`;
+    stage.dataset.score = `AI 사투리 퀴즈 ${right}/${paper.length} ${row}\n${grade(right)}\n${location.origin}${base}/quiz/`;
     document.querySelector("[data-quiz]")!.scrollIntoView();
   }
   stage.addEventListener("click", async (e) => {

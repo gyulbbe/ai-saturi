@@ -20,9 +20,9 @@ const image = new URL(to(`/og/${og}.png`), Astro.site).href;
 const menu: { name: string; href: string; on?: "wide" | "more" }[] = [
   { name: "교정지", href: "/" },
   { name: "사전", href: "/word/" },
-  { name: "억울한 말", href: "/innocent/", on: "wide" },
   { name: "말투 소식", href: "/news/", on: "wide" },
-  { name: "듣기평가", href: "/quiz/" },
+  { name: "퀴즈", href: "/quiz/" },
+  { name: "억울한 말", href: "/innocent/", on: "more" },
   { name: "사람 말", href: "/saram/", on: "more" },
   { name: "AI에게 미리 시키기", href: "/prompt/", on: "more" },
   { name: "업종별 말투", href: "/field/", on: "more" },
@@ -48,7 +48,7 @@ const about = JSON.stringify({ "@context": "https://schema.org", name: title, de
 ---
 
 <!doctype html>
-<html lang="ko">
+<html lang="ko" class="max-desk:has-[[data-bar][data-open=true]:not([hidden])]:scroll-pb-20">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -80,6 +80,7 @@ const about = JSON.stringify({ "@context": "https://schema.org", name: title, de
     <header class="border-ink relative border-b">
       <div class="mx-auto flex max-w-[76rem] items-baseline gap-x-6 px-5 pt-4 pb-3 max-[22rem]:gap-x-3 md:px-8">
         <a href={to("/")} class="font-serif shrink-0 text-xl font-black tracking-tight">AI 사투리</a>
+        <span class="text-pencil max-desk:hidden text-[0.95rem] print:hidden">{here("/") ? "사람보다 AI가 유난히 자주 쓰는 말" : "AI 말투에 빨간 줄을 긋는 교정지"}</span>
         <nav aria-label="주 차림" class="print:hidden ml-auto flex gap-x-4 text-[0.95rem] whitespace-nowrap max-[22rem]:gap-x-2.5 max-[22rem]:text-sm md:gap-x-6">
           {menu.filter((m) => m.on !== "more").map(({ name, href, on }) => (
             <a href={to(href)} aria-current={here(href) ? "page" : undefined} class:list={["aria-[current]:border-pen", tab, on && "max-md:hidden"]}>{name}</a>

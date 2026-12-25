@@ -1,8 +1,10 @@
-// 그림 두 가지. 뱃길 그림에는 글을 한 글자도 싣지 않고 말투 지도와 숫자만 그린다. 대 본 종이에는 화면에 보이는 대로 글을 싣는다.
+// 그림 세 가지. 뱃길 그림에는 글을 한 글자도 싣지 않고 말투 지도와 숫자만 그린다. 장면 그림에는 글에서 딴 한 토막만 싣고,
+// 대 본 종이에는 화면에 보이는 대로 글을 싣는다.
 // 모두 이 기기 안에서 그린다.
 import { josa } from "../../engine/index.mjs";
 import type { Held } from "../lib/against";
-import { day, WEEK, type Mark, type Outset } from "../lib/sheet";
+import { claim, type Row, type Stage } from "../lib/elsewhere";
+import { day, landAt, WEEK, type Mark, type Outset } from "../lib/sheet";
 
 /** 떠난 자리. land 는 곁에 있던 섬, at 은 지도에서의 자리다. */
 export type Voyage = Outset & { land: string; at: [number, number] };
@@ -10,7 +12,7 @@ export type Voyage = Outset & { land: string; at: [number, number] };
 type Port = Pick<Outset, "red" | "ri">;
 
 const [W, H, EDGE] = [1080, 1440, 80];
-const [INK, PEN, PENCIL, FAINT] = ["#171614", "#cf2418", "#6f6e69", "#8c8b85"];
+const [INK, PEN, PENCIL, FAINT, HAIR] = ["#171614", "#cf2418", "#6f6e69", "#8c8b85", "#d8d7d1"];
 const SERIF = '"Noto Serif KR Variable", serif';
 const SANS = '"IBM Plex Sans KR", sans-serif';
 const HAND = '"Nanum Pen Script", cursive';
@@ -216,7 +218,7 @@ const [TOP, BOTTOM] = [540, 1282];
 /** 대 본 종이를 화면에 보이는 대로 그린다. 글이 길면 글자를 줄이고, 그래도 넘치면 앞부분만 싣는다. */
 async function drawSheet({ title: [first, kind], held: { thing, words, same, gone }, text, marks }: Sheet): Promise<HTMLCanvasElement> {
   const foot = `출처: GenRank.com ‘${thing.name}’ 업종의 질문 ${thing.questions.length}개, ${day(thing.week)} 주`;
-  const [canvas, ctx] = await blank(first + kind + thing.name + foot + "어절 가운데 추천한 답 편에도 나온다. 글은 앞부분만 실었다. ‘’", text);
+  const [canvas, ctx] = await blank(first + kind + thing.name + foot + "어절 가운데 질문에 AI가 한 답 편 어딘가에도 나온다. 글은 앞부분만 실었다. ‘’", text);
   ctx.font = `900 92px ${SERIF}`;
   ctx.fillText(`${first} ${kind}`, EDGE - 3, 340);
   rule(ctx, false, EDGE, EDGE + ctx.measureText(first).width, 340, 92);
@@ -229,7 +231,7 @@ async function drawSheet({ title: [first, kind], held: { thing, words, same, gon
   ctx.restore();
   ctx.font = `600 38px ${SANS}`;
   write(ctx, [[`${words}어절 가운데 `, INK], [`${same}어절`, PEN], ["이", INK]], EDGE, 416);
-  write(ctx, [[`${thing.name}${josa(thing.name, "을")} 추천한 AI 답 ${thing.answers}편에도 나온다.`, INK]], EDGE, 470);
+  write(ctx, [[`${thing.name} 질문에 AI가 한 답 ${thing.answers}편 어딘가에도 나온다.`, INK]], EDGE, 470);
 
   let rows: Row[] = [];
   let [size, line] = [0, 0];
@@ -269,14 +271,82 @@ async function drawSheet({ title: [first, kind], held: { thing, words, same, gon
   return canvas;
 }
 
+/** 따옴표로 열어 둔 글을 닫는다. room 보다 길면 줄여서 닫는다. */
+function within(ctx: CanvasRenderingContext2D, said: string, room: number): string {
+  if (ctx.measureText(`${said}’`).width <= room) return `${said}’`;
+  while (ctx.measureText(`${said}…’`).width > room) said = said.slice(0, -1);
+  return `${said.trimEnd()}…’`;
+}
+/** 장면 그림에서 한 줄에 앉힐 한글 글자 수. 양 끝에 줄임표가 붙을 자리는 빼 두었다. */
+export const SCENE = 17.2;
+/** 첫 화면 맨 앞의 장면을 그린다. rows 는 내 문장과 AI 의 문장들을 같은 말끼리 맞춘 줄이고, by 는 내 글을 누가 썼는지다. */
+async function drawScene(mine: string, stage: Stage, rows: Row[], by: string): Promise<HTMLCanvasElement> {
+  const foot = `AI 문장 출처: GenRank.com, ${day(WEEK)} 주`;
+  const [canvas, ctx] = await blank(`${claim(stage, mine)}. …${by}${foot}${stage.them.map(({ land, question }) => landAt(land) + question).join("")}`, rows.map(({ before, said, after }) => before + said + after).join(""));
+  const WIDE = W - EDGE * 2;
+  type Bit = [text: string, color: string, font: string];
+  const pour = (bits: Bit[], from: number, y: number) => bits.reduce((x, [text, color, font]) => {
+    [ctx.font, ctx.fillStyle] = [font, color];
+    ctx.fillText(text, x, y);
+    return x + ctx.measureText(text).width;
+  }, from);
+  const wide = (bits: Bit[]) => bits.reduce((sum, [text, , font]) => {
+    ctx.font = font;
+    return sum + ctx.measureText(text).width;
+  }, 0);
+  // 제목. 똑같이 든 말은 빨간 글씨로, 물건 이름은 손글씨로 적는다. 똑같이 든 말이 두 줄로 갈리지 않는 크기를 고른다.
+  const big = [72, 66, 60].find((size) => wide([[`${mine}에 쓴 ‘${stage.same}’${josa(stage.same, "를")}`, INK, `900 ${size}px ${SERIF}`]]) <= WIDE) ?? 66;
+  const [serif, pen] = [`900 ${big}px ${SERIF}`, `400 ${big * 1.55}px ${HAND}`];
+  const quoted = `‘${stage.same}’`.split(" ").map((word): Bit[] => [[word, PEN, serif]]);
+  quoted.at(-1)!.push([josa(stage.same, "를"), INK, serif]);
+  const names = stage.them.map(({ name }, i): Bit[] => [[`${name}에도`, PEN, pen], [i < stage.them.length - 1 ? "," : "", INK, serif]]);
+  let [x, y] = [EDGE - 3, 246];
+  for (const bits of [...`${mine}에 쓴`.split(" ").map((word): Bit[] => [[word, INK, serif]]), ...quoted, [["AI는", INK, serif]] as Bit[], ...names, [["썼다.", INK, serif]] as Bit[]]) {
+    if (x > EDGE && x + wide(bits) > EDGE + WIDE) [x, y] = [EDGE - 3, y + big * 1.6];
+    x = pour(bits, x, y) + big * 0.29;
+  }
+
+  // 줄마다 이름과 출처를 위에, 문장을 밑에 적는다. 같은 말의 머리가 모든 줄에서 같은 자리에 온다.
+  const size = Math.floor(WIDE / (SCENE + 2));
+  const [faint, bold] = [`450 ${size}px ${SERIF}`, `800 ${size}px ${SERIF}`];
+  const front = ({ before, cut }: Row): Bit => [`${cut[0] ? "…" : ""}${before}`, INK, faint];
+  const lead = EDGE + Math.max(...rows.map((row) => wide([front(row)])));
+  const foothold = H - 190;
+  const STEP = Math.min(164, (foothold - y - 50) / rows.length);
+  y += Math.max(50, (foothold - y - rows.length * STEP) / 2);
+  for (const row of rows) {
+    const { name, pair, said, after, cut } = row;
+    ctx.fillStyle = HAIR;
+    ctx.fillRect(EDGE, y, WIDE, 2);
+    const from = pour([pair ? [`${name}에도`, PEN, `400 60px ${HAND}`] : [name, INK, `600 32px ${SANS}`]], EDGE, y + STEP * 0.38) + 30;
+    [ctx.font, ctx.fillStyle, ctx.textAlign] = [`400 26px ${SANS}`, PENCIL, "right"];
+    ctx.fillText(pair ? within(ctx, `${landAt(pair.land)}, ‘${pair.question}`, EDGE + WIDE - from) : by, EDGE + WIDE, y + STEP * 0.355);
+    ctx.textAlign = "left";
+    pour([front(row), [said, PEN, bold], [after + (cut[1] ? "…" : ""), INK, faint]], lead - wide([front(row)]), y + STEP * 0.78);
+    y += STEP;
+  }
+  ctx.fillStyle = HAIR;
+  ctx.fillRect(EDGE, y, WIDE, 2);
+  ctx.font = `400 27px ${SANS}`;
+  ctx.fillStyle = PENCIL;
+  ctx.fillText(foot, EDGE, H - 80);
+  ctx.textAlign = "right";
+  ctx.fillStyle = INK;
+  ctx.fillText(location.host + HERE, W - EDGE, H - 118);
+  return canvas;
+}
+
 const HOME = () => `${location.origin}${import.meta.env.BASE_URL}`;
 /** 뱃길 그림을 만들어 준다. */
 export const save = async (start: Voyage, end: Port) =>
   hand(await draw(start, end), `${start.red > end.red ? `내 글에서 AI 말투 ${start.red - end.red}곳을 지웠다.` : `내 글에 AI 말투가 ${end.red}곳 있다.`} ${HOME()}`, "글은 싣지 않고 지도와 숫자만 그렸다.");
+/** 장면을 그림으로 만들어 준다. */
+export const saveScene = async (mine: string, stage: Stage, rows: Row[], by = "") =>
+  hand(await drawScene(mine, stage, rows, by), `${claim(stage, mine)}. ${HOME()}`, "글에서는 그림에 보이는 한 토막만 담겼다.");
 /** 대 본 종이를 그림으로 만들어 준다. */
 export const saveSheet = async (sheet: Sheet) => {
   const { thing, words, same } = sheet.held;
-  return hand(await drawSheet(sheet), `${sheet.title.join(" ")} ${words}어절 가운데 ${same}어절이 ${thing.name}${josa(thing.name, "을")} 추천한 AI 답에도 나온다. ${HOME()}`, "종이에 적힌 글이 함께 담겼다.");
+  return hand(await drawSheet(sheet), `${sheet.title.join(" ")} ${words}어절 가운데 ${same}어절이 ${thing.name} 질문에 AI가 한 답에도 나온다. ${HOME()}`, "종이에 적힌 글이 함께 담겼다.");
 };
 
 /** 휴대폰에서는 보내기 창을 열고, 컴퓨터에서는 파일로 내려 준다. note 는 그림에 무엇이 담겼는지다. */
