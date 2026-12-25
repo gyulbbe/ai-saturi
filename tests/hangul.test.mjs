@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { endFromNi, eo, eu, josa, pastEnd, plainEnd, repairJosa, stemFromL, stemFromN, stemFromNeun, toneOf } from "../engine/hangul.mjs";
+import { endFromLink, endFromNi, eo, eu, josa, pastEnd, plainEnd, repairJosa, stemFromL, stemFromN, stemFromNeun, toneOf } from "../engine/hangul.mjs";
 
 const table = (name, fn, rows) => test(name, () => { for (const [input, want] of rows) assert.equal(fn(input), want, `${input} → ${want}`); });
 
@@ -32,6 +32,12 @@ table("까닭을 대는 -니 를 문장 끝으로", (w) => [0, 1].map((tone) => 
   ["있으니", "있습니다 있어요"], ["했으니", "했습니다 했어요"], ["많으니", "많습니다 많아요"], ["나오니", "나옵니다 나와요"], ["다르니", "다릅니다 달라요"], ["파니", "팝니다 파요"], ["들으니", "듣습니다 들어요"],
   ["어려우니", "어렵습니다 어려워요"], ["싸우니", "싸웁니다 싸워요"], ["청구되오니", "청구됩니다 청구돼요"], ["있사오니", "있습니다 있어요"], ["매장이니", "매장입니다 매장이에요"], ["보이니", "보입니다 보여요"], ["아니니", "아닙니다 아니에요"],
   ["그러니", " "], ["어머니", " "], ["좋다니", " "],
+]);
+table("앞 토막을 문장으로 맺기", (w) => endFromLink(w, 0), [
+  ["걸리니", "걸립니다"], ["판매하니", "판매합니다"], ["있으니까", "있습니다"], ["달라지니", "달라집니다"], ["마감되오니", "마감됩니다"], ["나오니", "나옵니다"],
+  ["원이며", "원입니다"], ["**이며", "**입니다"], ["240mm이고", "240mm입니다"], ["것이며", "것입니다"],
+  // 홀로 설 수 없거나 이름씨다
+  ["테니", null], ["드리니", null], ["보니", null], ["비키니", null], ["애니", null], ["디즈니", null], ["맥미니", null], ["줄이고", null], ["높이며", null], ["즐기며", null], ["확인하고", null], ["로고", null],
 ]);
 test("말높임과 조사", () => {
   assert.equal(toneOf("중요합니다."), 0);

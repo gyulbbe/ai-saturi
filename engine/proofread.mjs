@@ -2,7 +2,7 @@
 // 브라우저와 Node 에서 똑같이 돌며, 글을 어디로도 보내지 않는다.
 
 import { repairJosa, repairLead } from "./hangul.mjs";
-import { CUT, DROP, HUMAN, WORDS } from "./lexicon.mjs";
+import { CUT, DEGREE, DROP, HUMAN, WORDS } from "./lexicon.mjs";
 import { countWords, flatten } from "./normalize.mjs";
 
 const globals = new WeakMap();
@@ -80,6 +80,9 @@ export function sentenceAt(text, from, to) {
   return [start, end];
 }
 
+/** 문장 앞쪽에 알릴 것이 적혀 있는지. 숫자가 있거나 말이 한 번 매듭지어져 있으면 그렇다고 본다. */
+const FACT = /\d|[가-힣](?:며|(?<!드릴 테|드리)니까?|지만|는데)[,\s]|[가-힣][고서](?:,|\s+\S)|(?:않|없|있|많|적|좋)[아어][,\s]/;
+
 const PAIRS = [["**", "**"], ["__", "__"], ['"', '"'], ["'", "'"], ["“", "”"], ["‘", "’"], ["(", ")"], ["[", "]"]];
 
 /**
@@ -144,9 +147,10 @@ export function fixes(text, hit) {
     if (to && typeof to === "object") ({ to, only, label, back = 0, ahead = 0 } = to);
     if (!to) continue;
     if (to === CUT || to === DROP) {
-      // "더 편하게 이용하세요"에서 "편하게"만 빼면 "더 이용하세요"가 된다. 꾸미던 말도 함께 뺀다.
-      if (to === CUT && hit.entry.kind === "꾸밈말") back += /(?<![가-힣])(?:(?:좀|조금) )?(?:더욱|더|정말|아주|매우|조금|좀|꽤|한결|훨씬|비교적|가장|제일|보다) $/.exec(text.slice(0, hit.from - back))?.[0].length ?? 0;
+      if (to === CUT && hit.entry.kind === "꾸밈말") back += DEGREE.exec(text.slice(0, hit.from - back))?.[0].length ?? 0;
       const range = cutRange(text, ...(to === DROP ? sentenceAt(text, hit.from, hit.to) : [hit.from - back, hit.to + ahead]));
+      // "펌은 3시간이 걸리니 여유 있게 오세요"를 문장째 빼면 앞에 적은 시간까지 사라진다.
+      if (range && to === DROP && FACT.test(text.slice(range[0], hit.from))) only = "앞에 적은 말까지 지워도 될 때만";
       if (range) add({ kind: to === DROP ? "문장 빼기" : "빼기", label: label ?? (to === DROP ? "문장째 빼기" : "이 말 빼기"), from: range[0], to: range[1], insert: "", ...(only && { only }) });
     } else {
       const insert = to.replace(/\$(\d)/g, (_, n) => hit.m[n] ?? "");

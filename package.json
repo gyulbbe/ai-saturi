@@ -23,7 +23,7 @@
     ".": "./engine/index.mjs"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "scripts": {
     "dev": "astro dev",
@@ -41,6 +41,8 @@
     "cures": "node scripts/cures.mjs",
     "desk": "node scripts/desk.mjs",
     "moves": "node scripts/moves.mjs",
+    "loop": "node scripts/loop.mjs",
+    "against": "node scripts/against.mjs",
     "refresh": "node scripts/refresh.mjs",
     "validate": "node scripts/validate.mjs",
     "crosscheck": "node scripts/crosscheck.mjs",

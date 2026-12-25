@@ -102,6 +102,10 @@ const cases = [
   ["chamgo-haseyo", "둘째 주는 쉬는 날이니 참고하세요.", "둘째 주는 쉬는 날입니다."],
   ["chamgo-haseyo", "자세한 내용은 첨부 파일을 참고하시기 바랍니다.", "자세한 내용은 첨부 파일을 보시기 바랍니다."],
   ["chamgo-haseyo", "아래 지도를 참고해 주세요.", "아래 지도를 봐 주세요."],
+  ["daman", "재료가 떨어지면 일찍 닫습니다. 다만, 예약 손님은 받습니다.", "재료가 떨어지면 일찍 닫습니다. 하지만 예약 손님은 받습니다."],
+  ["daman", "맛있다. 다만, 자리가 좁다.", "맛있다. 그런데 자리가 좁다."],
+  ["daman", "커피가 맛있습니다. 다만,자리가 좁습니다.", "커피가 맛있습니다. 하지만 자리가 좁습니다."],
+  ["daman", "커피가 맛있습니다. 다만,\n자리가 좁습니다.", "커피가 맛있습니다. 하지만\n자리가 좁습니다."],
   ["daman", "값은 높지만 다만 그만한 값을 합니다.", "값은 높지만 그만한 값을 합니다."],
   ["daman", "다만 주말에 오래 기다리시게 한 점은 사과드립니다.", "주말에 오래 기다리시게 한 점은 사과드립니다."],
   ["neomeo", "단순한 카페가 아니라 동네 사랑방입니다.", "동네 사랑방입니다."],
@@ -121,7 +125,6 @@ const cases = [
   ["geukdae", "효과를 극대화하는 방법", "효과를 키우는 방법"],
   ["hwalyong", "남은 자투리를 활용해 만들었다.", "남은 자투리를 써서 만들었다."],
   ["geukdae", "재료의 풍미를 극대화합니다.", "재료의 풍미를 살립니다."],
-  ["deung-dayanghan", "예약을 받는 등 다양한 방안을 찾겠다.", "예약을 받는 등 방안을 찾겠다."],
   ["ilsang", "바쁜 일상 속에서도 책을 읽는다.", "바빠도 책을 읽는다."],
   ["deilli", "깔끔한 데일리룩에 잘 맞는다.", "깔끔한 평상복에 잘 맞는다."],
   ["jeongdap", "정답은 없지만, 나는 볶은 콩을 좋아한다.", "나는 볶은 콩을 좋아한다."],
@@ -190,6 +193,7 @@ const cases = [
   ["goryeo", "이동 시간도 고려해야 합니다.", "이동 시간도 생각해야 합니다."],
   ["goryeo", "주신 의견을 적극 고려하겠습니다.", "주신 의견을 적극 살펴보겠습니다."],
   ["goryeo", "상황을 고려하여 정합니다.", "상황에 맞게 정합니다."],
+  ["goryeo", "의견을 고려하여 정하겠습니다.", "의견을 생각하여 정하겠습니다."],
   ["goryeo", "체형을 고려한 의자", "체형에 맞는 의자"],
   ["e-matchwo", "취향에 맞춰 고른다.", "취향대로 고른다."],
   ["yereul", "예를 들어 국수를 먹는다.", "국수를 먹는다."],
@@ -302,6 +306,40 @@ const same = [
 for (const [before, after] of same) test(`뜻은 그대로: ${before}`, () => assert.equal(mend(before).text, after));
 for (const [before, after] of mended) test(`한꺼번에: ${before.replace("\n", " / ")}`, () => assert.equal(mend(before).text, after));
 
+test("움직임을 받는 ‘등 다양한’에는 고칠 말을 내지 않는다", () => {
+  for (const text of ["예약을 받는 등 다양한 방안을 찾겠다.", "후기를 상단에 배치하는 등 다양한 시도를 진행했습니다.", "쿠폰을 나눠 주는 등 다양한 방법으로 알렸습니다."]) {
+    const hit = scan(text).find((h) => h.id === "deung-dayanghan");
+    assert.deepEqual([fixes(text, hit), hit.entry.ask], [[], "또 무엇이 있나?"]);
+    assert.match(mend(text).text, / 등 다양한 /);
+  }
+});
+test("이음말을 바꾸면 뒤 쉼표도 함께 빠지고, 되돌리면 함께 돌아온다", () => {
+  const text = "일찍 닫습니다. 다만, 예약 손님은 받습니다.";
+  const [hit] = scan(text);
+  assert.deepEqual(fixes(text, hit).slice(0, 2).map((f) => [f.label, applyFix(text, f)]), [["하지만", "일찍 닫습니다. 하지만 예약 손님은 받습니다."], ["그런데", "일찍 닫습니다. 그런데 예약 손님은 받습니다."]]);
+  const { steps, text: after } = mend(text);
+  assert.equal(after, "일찍 닫습니다. 하지만 예약 손님은 받습니다.");
+  const [spot] = trail(text, steps).spots;
+  assert.deepEqual([spot.was, after.slice(spot.from, spot.to)], ["다만,", "하지만"]);
+  assert.equal(after.slice(0, spot.from) + spot.was + after.slice(spot.to), text);
+  const aside = "빵이 달다. 참고로, 월요일은 쉰다.";
+  assert.equal(applyFix(aside, fixes(aside, scan(aside)[0])[1]), "빵이 달다. 그리고 월요일은 쉰다.");
+});
+test("휴무 공지와 거래 메일의 칸에는 줄을 긋지 않는다", () => {
+  const framed = (text) => scan(text).filter((h) => h.entry.kind === "짜임").map((h) => h.text);
+  const off = "안녕하세요, 연남동 카페입니다. 새해 휴무를 알려 드립니다.\n\n- 휴무일: 1월 5일(월) ~ 1월 6일(화)\n- 정상 영업: 1월 7일(수) 오전 10시부터";
+  const deal = "안녕하세요, 김 과장님. 지난주에 말씀하신 조건을 적어 보냅니다.\n\n1. 납품 일정: 기존 2월 10일에서 2월 17일로 조정이 필요한 상황입니다.\n2. 단가: 개당 3,200원에서 3,350원으로 올려야 합니다.\n3. 포장: 열 개씩 상자에 담아 보냅니다.";
+  assert.deepEqual(framed(off), []);
+  assert.deepEqual(framed(deal), []);
+  // 거래 낱말이 둘이 안 되는 글에서도 칸 이름은 그대로 둔다.
+  assert.deepEqual(framed("- 포장: 열 개씩 담은 종이 상자 스무 개\n- 결제: 다음 달 말일 통장 입금 예정"), []);
+});
+test("설명을 쌓은 글머리표에는 그대로 줄을 긋는다", () => {
+  const bullets = (text) => scan(text).filter((h) => h.id === "geulmeori").length;
+  assert.equal(bullets("- 산미: 레몬처럼 새콤하고 끝이 깔끔한 맛\n- 바디감: 우유를 섞어도 묻히지 않는 묵직함"), 2);
+  assert.equal(bullets("- 산미: 레몬처럼 새콤하고 끝이 깔끔한 맛\n- 바디감: 우유를 섞어도 묻히지 않는 묵직함\n- 가격: 200g 한 봉지에 만 오천 원 안팎"), 3);
+  assert.equal(bullets("- 창가 자리는 낮에 볕이 잘 든다.\n- 콘센트는 벽 쪽 자리에만 있다."), 2);
+});
 test("사람에게 물어야 하는 줄은 한꺼번에 고치지 않는다", () => {
   const text = "뛰어난 맛을 느낄 수 있습니다. 만족도가 높습니다.";
   assert.deepEqual(scan(text).map((hit) => sureFix(text, hit)), scan(text).map(() => null));
@@ -397,4 +435,43 @@ test("고칠 말이 새 AI 말투를 부르면 권하지 않는다", () => {
       }
     }
   }
+});
+
+test("문장째 빼면 값과 날짜까지 사라지는 문장에서는 앞 토막만 남기는 고침을 먼저 권한다", () => {
+  /** 이 문장에서 권하는 고침. [이름, 고친 글, 언제 쓰는지] */
+  const offered = (text) => {
+    const hit = scan(text).find((h) => fixes(text, h).some((f) => f.label === "문장째 빼기"));
+    return fixes(text, hit).map((f) => [f.label, applyFix(text, f), f.only ?? ""]);
+  };
+  const cut = ["문장째 빼기", "", "앞에 적은 말까지 지워도 될 때만"];
+  for (const [text, left] of [
+    ["커트는 2만 원이며, 단정한 머리를 원하시는 분께 추천드립니다.", "커트는 2만 원입니다."],
+    ["- 가격: **2만 원**이며, 입문자이신 분께 추천드립니다.", "- 가격: **2만 원**입니다."],
+    ["하루 20개만 한정 판매하니 서둘러 방문해 보세요", "하루 20개만 한정 판매합니다"],
+    ["펌은 3시간이 걸리니 여유 있게 방문해 보세요!", "펌은 3시간이 걸립니다!"],
+    ["지점마다 가격이 다를 수 있으니, 동네를 알려주시면 골라 드릴게요.", "지점마다 가격이 다를 수 있어요."],
+  ]) assert.deepEqual(offered(text), [["앞 토막만 남기기", left, "뒷말이 없어도 될 때만"], cut], text);
+  // 앞 토막이 사람을 꾸미거나, 뒤 토막에도 알릴 것이 있거나, 홀로 맺을 수 없으면 권하지 않는다.
+  for (const text of ["키가 작은 20대이고, 가벼운 신발을 찾는 분께 추천합니다.", "주차가 되니 10시 전에 방문해 보세요.", "가방을 하나씩 들어 보고 다음 사진도 비교해 보세요."]) assert.deepEqual(offered(text), [cut], text);
+  // 알릴 것이 없는 문장은 토를 달지 않고 뺀다.
+  for (const text of ["조용히 쉬고 싶은 분께 추천합니다.", "세 곳을 비교해 드릴 테니 선택해 보세요."]) assert.equal(offered(text).at(-1)[2], "", text);
+});
+
+test("적을 장면이 없을 때는 꾸밈말만 덜어 낼 수 있고, 빼면 빈말이 되거나 앞말이 끊기는 자리에는 권하지 않는다", () => {
+  /** 꾸밈말을 덜어 낸 글. 권하지 않으면 null */
+  const spared = (text) => {
+    const fix = scan(text).flatMap((hit) => fixes(text, hit)).find((f) => f.only === "적을 장면이 없을 때만");
+    return fix ? applyFix(text, fix) : null;
+  };
+  assert.equal(spared("직관적인 터치 디스플레이로 메뉴를 고릅니다."), "터치 디스플레이로 메뉴를 고릅니다.");
+  assert.equal(spared("주동우의 정말 섬세한 연기가 돋보입니다."), "주동우의 연기가 돋보입니다.");
+  assert.equal(spared("두꺼운 유리와 탄탄한 알루미늄 테두리를 썼어요."), "두꺼운 유리와 알루미늄 테두리를 썼어요.");
+  for (const text of [
+    "빛깔이 고급스러운 가죽 가방을 샀습니다.", // 앞말이 꾸밈말에 걸려 있다
+    "뛰어난 스토리와 빠른 전개로 붐볐습니다.", // "스토리와"만 남는다
+    "합리적인 가격대로 살 수 있습니다.",
+    "깊이 있는 철학 강연을 원하면 여기로 가세요.", // 무엇을 찾는지 가려 주는 말이다
+    "여기가 가장 탄탄한 원목 가구 공방입니다.", // 하나를 가리는 말이다
+    "압도적인 국내 레시피 모음", // 풀이말이 없다
+  ]) assert.equal(spared(text), null, text);
 });

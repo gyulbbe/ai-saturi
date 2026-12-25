@@ -200,7 +200,18 @@ export function endFrom(word, tone) {
 /** 까닭을 대는 꼴을 문장 끝으로 옮긴다. 있으니 → 있습니다, 어려우니 → 어렵습니다, 곳이니 → 곳입니다 */
 export function endFromNi(word, tone) {
   const stem = stemFromNi(word);
-  if (!stem) return null;
+  return stem && endStem(stem, tone);
+}
+/** 까닭을 대는 -니(까). "비키니, 애니, 맥미니"는 이름씨이고, "써 보니, 드릴 테니"는 홀로 맺을 수 없다. */
+const REASON = /(?:으|하|되|크|이|우|주|쉬|싸|르|[하되사]오|나오|끝나|어나|(?<!가)지|(?<!드)리|아니)니까?$/;
+/** 이름씨에 붙은 -이며, -이고. "줄이고, 높이며"는 움직씨다. */
+const COPULA = /(?:[\d)\]"'’”*%℃a-z]|원|개|명|분|용|것|중|점|만|층|평|일|월|년|권|대|곳|종|건|회|편|식|형|급|산|제|등|장)이(?:며|고)$/i;
+/** 앞 토막을 문장으로 맺는다. 걸리니 → 걸립니다, 2만 원이며 → 2만 원입니다. 홀로 설 수 없는 토막이면 null */
+export function endFromLink(word, tone) {
+  if (REASON.test(word)) return endFromNi(word.replace(/까$/, ""), tone);
+  return COPULA.test(word) ? be(word.slice(0, -2), tone) : null;
+}
+function endStem(stem, tone) {
   const last = stem.at(-1);
   if (finalOf(last) === FINAL.ㅆ || last === "없") return stem + ["습니다", "어요", "다"][tone];
   if (stem.endsWith("아니")) return stem.slice(0, -1) + ["닙니다", "니에요", "니다"][tone];
