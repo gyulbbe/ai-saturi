@@ -84,6 +84,7 @@ function please(stem, tone = 0, m = null) {
   const kind = plainer(stem);
   if (m && (/께서(?:는|도)?\s|(?<!고객|손|회원)님[은이도]\s/.test(prior(m)) || toElder(m))) return `${/[^마모계]시$/.test(stem) ? stem : eu(stem, "시")}면 좋겠${["습니다", "어요"][tone]}`;
   if (m && OTHERS.test(prior(m))) return rather(kind, tone);
+  if (/고려하(?:시)?$/.test(stem)) return "생각해 보세요";
   return eu(kind, "세요");
 }
 /** 권하는 말을 세기 그대로 푼다. 자는 것이 좋습니다 → 자는 게 낫습니다 */
@@ -91,10 +92,25 @@ const rather = (stem, tone) => `${endsInRieul(stem) ? eu(stem, "니").slice(0, -
 /** 글쓴이가 정말 막으려는 것이면 고를 말 */
 const forbid = (m) => /^않(?:으시)?는$/.test(m[1] ?? "") && { to: "마세요", only: "꼭 말려야 할 때만" };
 const must = (stem, tone) => eo(stem) + "야 " + ["합니다", "해요"][tone];
+/** 토씨로 끝난 것처럼 보이지만 통째로 이름씨인 말. "전문가 상담"의 "가"는 토씨가 아니다. */
+const WHOLE = /^(?:온도|습도|제도|지도|태도|재고|사고|도로|경로|피로|진로|나이|높이|길이|깊이|도서)$|(?:전문가|작가|평가|휴가|상가|아이|어린이|놀이|먹이|난이도|가게|무게|광고|창고|문서|[적약획명인]서|순서|부서|언니|어머니|할머니)$/;
 /** 앞에 꾸미는 말이나 이어진 이름씨가 없는지. "온라인 예약해야"가 아니라 "온라인 예약을 해야"다. */
-const alone = (m) => /^$|^(?:직접|꼭|반드시|미리|먼저|항상|늘|따로|바로|다시)$|(?:[은는이가도로서면고며만히게니,]|므로)$/.test(lastWord(m)) && !isAdjective(lastWord(m));
+const alone = (m) => /^$|^(?:직접|꼭|반드시|미리|먼저|항상|늘|따로|바로|다시|커|많아|높아|쉬워|어려워|시|때|전|후|뒤|중)$|(?:[은는이가도로서면고며만히게니에,]|므로|[있없]어|[위통인]해|마다|이라|[는은을한인된될할던운]지)$/.test(lastWord(m)) && !isAdjective(lastWord(m)) && !WHOLE.test(lastWord(m));
+/** 남이 해 주는 일. "전문가 상담을 하세요"가 아니라 "받으세요"다. */
+const taken = (noun) => (/^(?:상담|점검|진료|검진|치료)$/.test(noun) ? "받" : "하");
+const EARLY = { 빠른: "빨리", 신속한: "빨리", 이른: "일찍", 조기: "일찍", 사전: "미리" };
+/** 무엇을 할지가 토씨 없이 앞에 붙은 자리인지. "일정 확인이 필요합니다"는 "일정을 확인해야 합니다"다. "정기 점검"의 "정기"는 아니다. */
+const OBJECT = /(?:약관|일정|가격|시세|재고|성분|시간|위치|조건|요금|날짜|수량|상태|사이즈|치수|주소|여부|내용|범위|이력|서류|증명서|계약서|견적서?|신청서|정보|인원|사항|규정|정책|요건|자격|기간|용량|규격|옵션|후기|메뉴|좌석|날씨|음료|와인|앱|혜택|비용|예산|제품|상품|번호|설정|잔액|한도|환율|노선|시간표|휴무일|영업일|유통기한|소비기한|면적|권한|버전)$/;
+const onObject = (m, noun) => /^(?:확인|비교|제출|주문|구매|점검|검토|준비|관리|선택|고려|등록|신청|이용|사용|교체|설치|보완|수정|결정)$/.test(noun) && OBJECT.exec(lastWord(m))?.input;
 /** "예약이 필요합니다, 예약은 필수입니다" → "예약해야 합니다" */
-const mustDo = (m, noun, tone) => (alone(m) ? must(noun + "하", tone) : `${noun}${josa(noun, "을")} ${must("하", tone)}`);
+const mustDo = (m, noun, tone) => {
+  const adverb = EARLY[lastWord(m)];
+  if (adverb) return { to: `${adverb} ${must(noun + "하", tone)}`, back: lastWord(m).length + 1 };
+  const what = onObject(m, noun);
+  if (what) return { to: `${what}${josa(what, "을")} ${must(plainer(noun + "하"), tone)}`, back: what.length + 1 };
+  if (noun === "고려") return alone(m) ? must("생각하", tone) : null;
+  return alone(m) && !/^(?:진료|검진|치료)$/.test(noun) ? must(noun + "하", tone) : `${noun}${josa(noun, "을")} ${must(taken(noun), tone)}`;
+};
 /** "각별한 주의가 필요합니다" → "각별히 주의해야 합니다". 앞이 이름씨를 꾸미는 말이면("계약서에 대한 꼼꼼한 확인") 어찌씨로 바꿀 수 없다. */
 const HOWLY = { 각별한: "각별히", 세심한: "세심하게", 꼼꼼한: "꼼꼼히", 철저한: "철저히", 꾸준한: "꾸준히", 신중한: "신중히", 충분한: "충분히", 정확한: "정확히" };
 function mustHowly(m, stem, tone) {
@@ -105,10 +121,15 @@ function mustHowly(m, stem, tone) {
 /** "방문 예약을 추천합니다" → "방문 예약을 하세요", "빠른 문의를 추천드립니다" → "빨리 문의하세요" */
 function doIt(m, noun, tone) {
   const how = lastWord(m);
-  const adverb = { 빠른: "빨리", 신속한: "빨리", 이른: "일찍", 조기: "일찍", 사전: "미리" }[how];
+  const adverb = EARLY[how];
   if (adverb) return { to: `${adverb} ${please(noun + "하", tone, m)}`, back: how.length + 1 };
+  // "평일 방문을 추천드립니다" → "평일에 가세요", "매장 방문을 추천합니다" → "매장에 가세요"
+  if (noun === "방문" && /(?:매장|가게|현장|본점|지점|전시장|시장|병원|센터|박물관|미술관|도서관|카페|식당|서점|공원)$/.test(how)) return { to: `${how}에 ${please("방문하", tone, m)}`, back: how.length + 1 };
+  if (/(?:평일|주말|아침|점심|저녁|오전|오후|새벽|낮|밤|봄|여름|가을|겨울|초|말|주중|시간대?|이전|이후|직후)$/.test(how) && /^(?:방문|예약|관람|이용|주문)$/.test(noun)) return { to: `${how}에 ${please(noun + "하", tone, m)}`, back: how.length + 1 };
   if (isAdjective(how)) return null;
-  return alone(m) ? please(noun + "하", tone, m) : `${noun}${josa(noun, "을")} ${please("하", tone, m)}`;
+  const what = onObject(m, noun);
+  if (what) return { to: `${what}${josa(what, "을")} ${please(noun + "하", tone, m)}`, back: what.length + 1 };
+  return alone(m) ? please(noun + "하", tone, m) : `${noun}${josa(noun, "을")} ${please(taken(noun), tone, m)}`;
 }
 /** "주차장이 있는 것이 좋아요"는 시키는 말이 아니라 바라는 말이라 "있으면 좋아요"로 푼다. */
 const hope = (stem, tone) => (STATE.test(stem) ? eu(stem, "면") + " " + ["좋습니다", "좋아요"][tone] : null);
@@ -181,7 +202,7 @@ function plainly(verb, ending) {
   return ending === "있어" ? eo(stem) : stem + ending.replace(/^있으?/, "");
 }
 /** 이름씨 뒤에 "하다"를 붙여 움직임을 말할 수 있는 말 */
-const DOING = /^(?:방문|예약|구매|주문|이용|사용|비교|시청|관람|상담|체험|신청|가입|등록|산책|연습|운동|준비|관리|검토|주의|점검|확보|고려|설치|교체|청소|신고|결정|선택|확인|문의|참여|응모|연락|참석|제출|협의|논의|보완|수정|세척|환기|측정|기록|보관)$/;
+const DOING = /^(?:방문|예약|구매|주문|이용|사용|비교|시청|관람|상담|진료|검진|치료|체험|신청|가입|등록|산책|연습|운동|준비|관리|검토|주의|점검|확보|고려|설치|교체|청소|신고|결정|선택|확인|문의|참여|응모|연락|참석|제출|협의|논의|보완|수정|세척|환기|측정|기록|보관)$/;
 /** 연장으로 쓰는 것이 아니라 뿌리를 두는 것. "지역을 기반으로 자란 회사"를 "지역으로 자란 회사"라고 할 수는 없다. */
 const ROOTED = /(?:지역|고장|신뢰|믿음|철학|가치관?|이념|배경|위상|문화|역사|전통|사실|이유|고객|커뮤니티|네트워크|권고|합의|[가-힣]로|[가-힣]들)$/;
 /** "-ㄹ 수도 있다"는 더 나은 말이 아니라 모른다는 말이다. */
@@ -373,7 +394,7 @@ export const WORDS = [
       if (m[1] === "것" && last.endsWith("는")) return { to: must(stemFromNeun(last), tone), back: last.length + 1 };
       return DOING.test(m[1]) && (mustHowly(m, m[1] + "하", tone) ?? mustDo(m, m[1], tone));
     }],
-    ask: "없으면 어떻게 되나?",
+    ask: "없거나 안 하면 어떻게 되나?",
   },
   {
     id: "doum", head: "도움이 됩니다", kind: "맺음말", pen: "어떻게?",
@@ -407,7 +428,7 @@ export const WORDS = [
       const adverb = { 가장: "제일 ", 매우: "아주 " }[m[1]] ?? (m[1] ? m[1] + " " : "");
       if (/^더/.test(adverb) && m[2] === "한") return "더 나은";
       // 무엇에, 누구에게 적합하다면 맞는다고 하고, "가기에 적합한, 입문용으로 적합한"은 괜찮다고 푼다.
-      const fits = (/(?:(?<!기)에(?:도|는)?|에게(?:도|는)?|께(?:도|는)?|한테)$/.test(lastWord(m)) && !/(?:모임|여행|산책|파티|데이트|운동|출퇴근|행사|선물|활동|작업|공부|학습|나들이|캠핑|회의|촬영|때|날)에(?:도|는)?$/.test(lastWord(m))) || /^(?:형태|방식|형식|규격|인재|분)/.test(nextWord(m));
+      const fits = (/(?:(?<!기)에(?:도|는)?|에게(?:도|는)?|께(?:도|는)?|한테)$/.test(lastWord(m)) && !/(?:모임|여행|산책|파티|데이트|운동|출퇴근|행사|선물|활동|작업|공부|학습|나들이|캠핑|회의|촬영|때|날)에(?:도|는)?$/.test(lastWord(m))) || /^(?:형태|방식|형식|규격|인재|분)/.test(nextWord(m)) || (m[2] === "한" && /^(?:따라|\S+마다)$/.test(lastWord(m)));
       return adverb + (fits ? { 합니다: "맞습니다", 해요: "맞아요", 하며: "맞으며", 하고: "맞고", 한: "맞는" } : { 합니다: "괜찮습니다", 해요: "괜찮아요", 하며: "괜찮으며", 하고: "괜찮고", 한: "괜찮은" })[m[2]];
     }],
   },
@@ -509,7 +530,7 @@ export const WORDS = [
     id: "jiwon", head: "지원합니다", kind: "맺음말", or: "써 봤나?",
     find: /([가-힣A-Za-z0-9)]+)(?:을|를) (?:(모두|함께|기본으로) )?지원(합니다|해요|하며|하고|하는)(?![가-힣])/,
     mean: "기계 설명서의 말. 쓰는 사람은 ‘된다’고 한다.",
-    fix: [(m) => FEATURE.test(m[1]) && `${m[1]}${josa(m[1], "가")} ${m[2] === "모두" ? "다 " : ""}${{ 합니다: "됩니다", 해요: "돼요", 하며: "되며", 하고: "되고", 하는: "되는" }[m[3]]}`],
+    fix: [(m) => FEATURE.test(m[1]) && (/(?:자막|더빙)$/.test(m[1]) ? `${m[1]}${josa(m[1], "이")} ${{ 합니다: "있습니다", 해요: "있어요", 하며: "있으며", 하고: "있고", 하는: "있는" }[m[3]]}` : `${m[1]}${josa(m[1], "가")} ${m[2] === "모두" ? "다 " : ""}${{ 합니다: "됩니다", 해요: "돼요", 하며: "되며", 하고: "되고", 하는: "되는" }[m[3]]}`)],
     ask: "써 보니 되던가? 어디까지 되나?",
   },
   {
@@ -1026,7 +1047,8 @@ export const WORDS = [
     id: "dansunhi", head: "단순히", kind: "꾸밈말",
     find: /(?<![가-힣])단순히(?= )/,
     mean: "뒤에 올 말을 크게 보이려고 앞말을 작게 만든다.",
-    fix: ["그저", CUT],
+    // "단순히 보는 것에 그치지 않고"는 "단순히"를 빼도 같은 말이다.
+    fix: [(m) => (/^[^.!?]{1,40}(?:그치|머물|머무르)지/.test(rest(m)) ? CUT : "그저"), CUT],
   },
   {
     id: "yuyong", head: "유용한", kind: "꾸밈말", or: "언제 썼나?",
@@ -1364,6 +1386,8 @@ export const WORDS = [
       const what = lastWord(m);
       const next = rest(m);
       if (m[1] === "하" && next.startsWith("겠")) return "살펴보";
+      if (m[1] === "할" && /^ 수/.test(next)) return "생각해 볼";
+      if (m[1] === "하" && /^(?:세요|십시오|시[기길면])/.test(next)) return "생각해 보";
       // "상황을 고려하여 고릅니다"는 "상황에 맞게 고릅니다"다.
       const suit = /(?:상황|여건|사정|형편|특성|날씨|체형|수준|환경|공간|예산|일정|나이|연령|목적|용도)[을를]$/.test(what);
       if (suit && m[1] === "한" && /^ [가-힣]/.test(next)) return { to: `${what.slice(0, -1)}에 맞는`, back: what.length + 1 };
@@ -1526,7 +1550,8 @@ export const WORDS = [
       if (/^데일리(?:룩|웨어)/.test(m[0])) return /로$/.test(m[0]) ? "평소에" : /에$/.test(m[0]) ? "평상복에" : "평상복";
       if (/템$/.test(m[0])) return "매일 쓰는 물건";
       const what = m.input.slice(m.index + m[0].length);
-      return /^(?:가방|백)/.test(what) ? "매일 드는 " : /^시계/.test(what) ? "매일 차는 " : /^(?:신발|슈즈|운동화)/.test(what) ? "매일 신는 " : /^(?:청바지|데님|패션|코디|니트|셔츠|팬츠)/.test(what) ? "매일 입는 " : /^(?:착용|메이크업|케어|루틴)/.test(what) ? "매일 하는 " : "매일 쓰는 ";
+      if (what.startsWith("착용")) return null;
+      return /^(?:가방|백)/.test(what) ? "매일 드는 " : /^시계/.test(what) ? "매일 차는 " : /^(?:신발|슈즈|운동화)/.test(what) ? "매일 신는 " : /^(?:청바지|데님|패션|코디|니트|셔츠|팬츠)/.test(what) ? "매일 입는 " : /^(?:메이크업|케어|루틴)/.test(what) ? "매일 하는 " : "매일 쓰는 ";
     }],
     ask: "날마다 쓰나? 언제 꺼내 쓰나?",
   },

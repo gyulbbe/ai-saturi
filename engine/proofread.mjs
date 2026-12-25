@@ -144,6 +144,8 @@ export function fixes(text, hit) {
     if (to && typeof to === "object") ({ to, only, label, back = 0, ahead = 0 } = to);
     if (!to) continue;
     if (to === CUT || to === DROP) {
+      // "더 편하게 이용하세요"에서 "편하게"만 빼면 "더 이용하세요"가 된다. 꾸미던 말도 함께 뺀다.
+      if (to === CUT && hit.entry.kind === "꾸밈말") back += /(?<![가-힣])(?:(?:좀|조금) )?(?:더욱|더|정말|아주|매우|조금|좀|꽤|한결|훨씬|비교적|가장|제일|보다) $/.exec(text.slice(0, hit.from - back))?.[0].length ?? 0;
       const range = cutRange(text, ...(to === DROP ? sentenceAt(text, hit.from, hit.to) : [hit.from - back, hit.to + ahead]));
       if (range) add({ kind: to === DROP ? "문장 빼기" : "빼기", label: label ?? (to === DROP ? "문장째 빼기" : "이 말 빼기"), from: range[0], to: range[1], insert: "", ...(only && { only }) });
     } else {
