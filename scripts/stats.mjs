@@ -75,12 +75,15 @@ ENTRIES.forEach((e, i) => {
 });
 /**
  * 5배 이상이면 빨간 줄, 3배 이상이면 연필 줄, 그 아래면 긋지 않는다. 답 100편에 2편도 안 나오는 말도 긋지 않는다.
+ * 사람도 열 편에 한 편꼴로 쓰는 말은 배수가 커도 연필로만 긋는다. "상황에 따라"를 썼다고 AI 말투라고 할 수는 없다.
  * 서식은 사람 글과 견줄 수 없다. 붙여 넣은 글에 그대로 찍히면 흠이므로 자주 나오면 빨간 줄이다.
  */
+const COMMON = 9.5;
 for (const w of WORDS) {
   const e = entries[w.id];
+  const common = !w.form && Math.max(human.entries[w.id].share, human.entries[w.id].adviceShare) >= COMMON;
   const strong = Math.max(...live.map((m) => (e.share[m] >= 2 ? (w.form ? Infinity : e.times[m]) : 0)));
-  e.grade = strong >= 5 ? "red" : strong >= 3 ? "pencil" : "none";
+  e.grade = strong >= 5 && !common ? "red" : strong >= 3 ? "pencil" : "none";
 }
 if (humanMarks) {
   // [억양, 사람 글 1,000편 가운데 이보다 짙은 글의 수]

@@ -6,67 +6,67 @@
  "curve": [
   [
    0,
-   750.2
+   635.1
   ],
   [
    0.5,
-   546.2
+   395.8
   ],
   [
    1,
-   342
+   204.2
   ],
   [
    1.5,
-   208
+   107.2
   ],
   [
    2,
-   121.1
+   55.1
   ],
   [
    2.5,
-   69.7
+   28.3
   ],
   [
    3,
-   40.5
+   15.6
   ],
   [
    3.5,
-   24.1
+   8.8
   ],
   [
    4,
-   13.9
+   4.9
   ],
   [
    5,
-   5.4
+   2
   ],
   [
    6,
-   2.4
+   0.9
   ],
   [
    7,
-   1.5
+   0.6
   ],
   [
    8,
-   1.1
+   0.4
   ],
   [
    10,
-   0.5
+   0.2
   ],
   [
    12,
-   0.3
+   0.2
   ],
   [
    15,
-   0.3
+   0.1
   ],
   [
    20,
@@ -81,10 +81,10 @@
    "advicePer10k": 0.23
   },
   "jossumnida": {
-   "share": 0.62,
-   "adviceShare": 1.09,
-   "per10k": 0.388,
-   "advicePer10k": 0.629
+   "share": 0.67,
+   "adviceShare": 1.14,
+   "per10k": 0.426,
+   "advicePer10k": 0.67
   },
   "pyeoni": {
    "share": 0.04,
@@ -609,10 +609,10 @@
    "advicePer10k": 0.697
   },
   "e-matchwo": {
-   "share": 1.37,
-   "adviceShare": 1.8,
-   "per10k": 0.665,
-   "advicePer10k": 0.812
+   "share": 1.13,
+   "adviceShare": 1.56,
+   "per10k": 0.55,
+   "advicePer10k": 0.704
   },
   "yereul": {
    "share": 1.29,
@@ -825,10 +825,10 @@
    "advicePer10k": 0.44
   },
   "kkalkkeum": {
-   "share": 0.93,
-   "adviceShare": 1.88,
-   "per10k": 0.503,
-   "advicePer10k": 0.967
+   "share": 0.92,
+   "adviceShare": 1.86,
+   "per10k": 0.496,
+   "advicePer10k": 0.961
   },
   "budam": {
    "share": 0.4,
@@ -1143,9 +1143,9 @@
    "advicePer10k": 0.731
   },
   "bunwigi": {
-   "share": 2.49,
+   "share": 2.47,
    "adviceShare": 1.83,
-   "per10k": 1.319,
+   "per10k": 1.306,
    "advicePer10k": 0.94
   },
   "label": {
@@ -1577,7 +1577,7 @@
  },
  "scan": {
   "jungyo": 0.207,
-  "jossumnida": 0.388,
+  "jossumnida": 0.426,
   "pyeoni": 0.021,
   "manhaeyo": 0.018,
   "gi-joeun": 1.305,
@@ -1665,7 +1665,7 @@
   "deung-dayanghan": 1.655,
   "ganeunghani": 0.449,
   "kkophineun": 0.849,
-  "e-matchwo": 0.665,
+  "e-matchwo": 0.55,
   "yereul": 0.632,
   "daepyojeogin": 1.188,
   "apdojeok": 0.338,
@@ -1701,7 +1701,7 @@
   "seonho": 0.303,
   "jikgwan": 0.074,
   "geomjeung": 0.158,
-  "kkalkkeum": 0.503,
+  "kkalkkeum": 0.496,
   "budam": 0.19,
   "budam-jul": 0.111,
   "silpae": 0.028,
@@ -1754,7 +1754,7 @@
   "yeoun": 0.403,
   "jeonmun": 1.095,
   "wiju": 0.63,
-  "bunwigi": 1.304,
+  "bunwigi": 1.292,
   "label": 2.281,
   "gwalho-deung": 2.15,
   "vs": 0.57,

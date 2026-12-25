@@ -356,7 +356,7 @@ input.addEventListener("input", (e) => {
     if (text.length - before.length > text.length / 2) [sample, start, page, origin, spots] = [null, setOut(now), ledger.turn(now), text, []];
     input.blur();
     greet();
-  }
+  } else if (!before) say("");
   draw({ typing: !pasted && phone.matches, fresh: pasted });
 });
 

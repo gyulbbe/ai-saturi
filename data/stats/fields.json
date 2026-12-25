@@ -7,7 +7,7 @@
    "week": "2026-12-20",
    "questions": 61,
    "answers": 364,
-   "per100": 9.8,
+   "per100": 8.9,
    "special": [
     {
      "id": "sarang",
@@ -152,7 +152,7 @@
    "week": "2026-12-20",
    "questions": 52,
    "answers": 308,
-   "per100": 9.9,
+   "per100": 9,
    "special": [
     {
      "id": "gosimnida",
@@ -297,7 +297,7 @@
    "week": "2026-12-20",
    "questions": 51,
    "answers": 306,
-   "per100": 10.2,
+   "per100": 9.3,
    "special": [
     {
      "id": "moripgam",
@@ -442,7 +442,7 @@
    "week": "2026-12-20",
    "questions": 49,
    "answers": 294,
-   "per100": 9.6,
+   "per100": 9,
    "special": [
     {
      "id": "yeoun",
@@ -587,7 +587,7 @@
    "week": "2026-12-20",
    "questions": 46,
    "answers": 276,
-   "per100": 11.9,
+   "per100": 10.6,
    "special": [
     {
      "id": "gaseongbi",
@@ -692,7 +692,7 @@
     },
     {
      "id": "jossumnida",
-     "share": 35.1
+     "share": 35.5
     },
     {
      "id": "goryeo-sahang",
@@ -732,7 +732,7 @@
    "week": "2026-12-20",
    "questions": 40,
    "answers": 238,
-   "per100": 11.2,
+   "per100": 9.9,
    "special": [
     {
      "id": "deilli",
@@ -833,7 +833,7 @@
     },
     {
      "id": "jossumnida",
-     "share": 38.2
+     "share": 38.7
     },
     {
      "id": "gosimnida",
@@ -877,7 +877,7 @@
    "week": "2026-12-20",
    "questions": 36,
    "answers": 212,
-   "per100": 11.2,
+   "per100": 9.6,
    "special": [
     {
      "id": "jeonmun",
@@ -1022,7 +1022,7 @@
    "week": "2026-12-20",
    "questions": 34,
    "answers": 201,
-   "per100": 12.8,
+   "per100": 11.4,
    "special": [
     {
      "id": "eoureo",
@@ -1167,7 +1167,7 @@
    "week": "2026-12-20",
    "questions": 34,
    "answers": 201,
-   "per100": 12.6,
+   "per100": 11.3,
    "special": [
     {
      "id": "hobulho",
@@ -1312,7 +1312,7 @@
    "week": "2026-12-20",
    "questions": 32,
    "answers": 190,
-   "per100": 11.1,
+   "per100": 10,
    "special": [
     {
      "id": "moripgam",
@@ -1457,7 +1457,7 @@
    "week": "2026-12-20",
    "questions": 31,
    "answers": 185,
-   "per100": 11.9,
+   "per100": 10.5,
    "special": [
     {
      "id": "gaseongbi",
@@ -1602,7 +1602,7 @@
    "week": "2026-12-20",
    "questions": 30,
    "answers": 180,
-   "per100": 13.5,
+   "per100": 12.3,
    "special": [
     {
      "id": "deilli",
@@ -1621,7 +1621,7 @@
     },
     {
      "id": "kkalkkeum",
-     "share": 35,
+     "share": 34.4,
      "lift": 4.4
     },
     {
@@ -1747,7 +1747,7 @@
    "week": "2026-12-20",
    "questions": 26,
    "answers": 136,
-   "per100": 10.4,
+   "per100": 8.9,
    "special": [
     {
      "id": "kkomkkom",
@@ -1892,7 +1892,7 @@
    "week": "2026-12-20",
    "questions": 25,
    "answers": 148,
-   "per100": 11.4,
+   "per100": 9.8,
    "special": [
     {
      "id": "jikgwan",
@@ -2037,7 +2037,7 @@
    "week": "2026-12-20",
    "questions": 24,
    "answers": 144,
-   "per100": 12,
+   "per100": 10.2,
    "special": [
     {
      "id": "yuri",
@@ -2182,7 +2182,7 @@
    "week": "2026-12-20",
    "questions": 23,
    "answers": 137,
-   "per100": 12,
+   "per100": 10.3,
    "special": [
     {
      "id": "matchumhyeong",
@@ -2327,7 +2327,7 @@
    "week": "2026-12-20",
    "questions": 22,
    "answers": 117,
-   "per100": 12.2,
+   "per100": 10.9,
    "special": [
     {
      "id": "kwaejeok",
@@ -2472,7 +2472,7 @@
    "week": "2026-12-20",
    "questions": 21,
    "answers": 126,
-   "per100": 11.9,
+   "per100": 10.2,
    "special": [
     {
      "id": "gangjeom",
@@ -2617,7 +2617,7 @@
    "week": "2026-12-20",
    "questions": 21,
    "answers": 126,
-   "per100": 10.8,
+   "per100": 9.8,
    "special": [
     {
      "id": "gaseongbi",
@@ -2643,11 +2643,6 @@
      "id": "ganpyeon",
      "share": 9.5,
      "lift": 3
-    },
-    {
-     "id": "e-matchwo",
-     "share": 25.4,
-     "lift": 1.7
     }
    ],
    "said": [
@@ -2742,7 +2737,7 @@
    "week": "2026-12-20",
    "questions": 19,
    "answers": 114,
-   "per100": 10.9,
+   "per100": 8.4,
    "special": [
     {
      "id": "jeonmun",
@@ -2887,7 +2882,7 @@
    "week": "2026-12-20",
    "questions": 19,
    "answers": 114,
-   "per100": 11.3,
+   "per100": 9.9,
    "special": [
     {
      "id": "gaseongbi",
@@ -2921,7 +2916,7 @@
     },
     {
      "id": "jossumnida",
-     "share": 43.9,
+     "share": 44.7,
      "lift": 1.7
     },
     {
@@ -2976,7 +2971,7 @@
     },
     {
      "id": "jossumnida",
-     "share": 43.9
+     "share": 44.7
     },
     {
      "id": "teukjing",
@@ -3032,7 +3027,7 @@
    "week": "2026-12-20",
    "questions": 18,
    "answers": 108,
-   "per100": 13,
+   "per100": 11.4,
    "special": [
     {
      "id": "ibmunyong",
@@ -3177,7 +3172,7 @@
    "week": "2026-12-20",
    "questions": 18,
    "answers": 103,
-   "per100": 10.5,
+   "per100": 9.2,
    "special": [
     {
      "id": "mideul",
@@ -3322,7 +3317,7 @@
    "week": "2026-12-20",
    "questions": 18,
    "answers": 107,
-   "per100": 11.8,
+   "per100": 9.4,
    "special": [
     {
      "id": "jegong",
@@ -3467,7 +3462,7 @@
    "week": "2026-12-20",
    "questions": 17,
    "answers": 102,
-   "per100": 12.6,
+   "per100": 10,
    "special": [
     {
      "id": "ganpyeon",
@@ -3612,7 +3607,7 @@
    "week": "2026-12-20",
    "questions": 16,
    "answers": 95,
-   "per100": 11.8,
+   "per100": 10,
    "special": [
     {
      "id": "jeokhap",
@@ -3757,7 +3752,7 @@
    "week": "2026-12-20",
    "questions": 16,
    "answers": 83,
-   "per100": 13.1,
+   "per100": 11.5,
    "special": [
     {
      "id": "kkomkkom",
@@ -3902,7 +3897,7 @@
    "week": "2026-12-20",
    "questions": 16,
    "answers": 90,
-   "per100": 10.9,
+   "per100": 9.2,
    "special": [
     {
      "id": "kkomkkom",
@@ -4047,7 +4042,7 @@
    "week": "2026-12-20",
    "questions": 16,
    "answers": 95,
-   "per100": 12.3,
+   "per100": 10.6,
    "special": [
     {
      "id": "byeol",
@@ -4192,7 +4187,7 @@
    "week": "2026-12-20",
    "questions": 16,
    "answers": 96,
-   "per100": 10.3,
+   "per100": 9.3,
    "special": [
     {
      "id": "goryeo",
@@ -4337,7 +4332,7 @@
    "week": "2026-12-20",
    "questions": 15,
    "answers": 90,
-   "per100": 13.1,
+   "per100": 11.6,
    "special": [
     {
      "id": "ibmunyong",
@@ -4482,7 +4477,7 @@
    "week": "2026-12-20",
    "questions": 15,
    "answers": 90,
-   "per100": 10.9,
+   "per100": 9.6,
    "special": [
     {
      "id": "giban",
@@ -4627,7 +4622,7 @@
    "week": "2026-12-20",
    "questions": 14,
    "answers": 76,
-   "per100": 9.8,
+   "per100": 8.4,
    "special": [
     {
      "id": "yeobu",
@@ -4670,14 +4665,14 @@
      "lift": 3
     },
     {
-     "id": "jossumnida",
-     "share": 43.4,
-     "lift": 1.7
-    },
-    {
      "id": "yuri",
      "share": 15.8,
      "lift": 2.6
+    },
+    {
+     "id": "jossumnida",
+     "share": 43.4,
+     "lift": 1.7
     }
    ],
    "said": [
@@ -4772,7 +4767,7 @@
    "week": "2026-12-20",
    "questions": 13,
    "answers": 78,
-   "per100": 11.9,
+   "per100": 10.1,
    "special": [
     {
      "id": "jinip",
@@ -4912,7 +4907,7 @@
    "week": "2026-12-20",
    "questions": 13,
    "answers": 71,
-   "per100": 13.5,
+   "per100": 11.9,
    "special": [
     {
      "id": "yesan",
@@ -5057,7 +5052,7 @@
    "week": "2026-12-20",
    "questions": 13,
    "answers": 78,
-   "per100": 10.3,
+   "per100": 8.6,
    "special": [
     {
      "id": "anjeon",
@@ -5192,7 +5187,7 @@
    "week": "2026-12-20",
    "questions": 13,
    "answers": 78,
-   "per100": 13,
+   "per100": 11.4,
    "special": [
     {
      "id": "ibmunyong",
@@ -5337,7 +5332,7 @@
    "week": "2026-12-20",
    "questions": 12,
    "answers": 72,
-   "per100": 11.8,
+   "per100": 9.1,
    "special": [
     {
      "id": "teukhwa",

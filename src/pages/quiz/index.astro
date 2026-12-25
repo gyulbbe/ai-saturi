@@ -1,7 +1,7 @@
 ---
 import Source from "../../components/Source.astro";
 import Page from "../../layouts/Page.astro";
-import { day, j, landOf, lands, latest, per, quiz, to, wordOf } from "../../lib/site";
+import { day, j, landOf, lands, latest, per, questionUrl, quiz, to, wordOf } from "../../lib/site";
 
 const NUMBER = 8;
 const sheet = {
@@ -31,6 +31,7 @@ const marks = ["①", "②", "③", "④"];
       <p class="mt-1 text-[0.95rem]">다음 말을 듣고 어느 AI가 한 말인지 고르시오. 모두 {NUMBER}문제이고, 문장은 전부 실제 답에서 땄다.</p>
     </header>
     <div data-stage class="mt-4 scroll-mt-4 pt-2">
+      <p class="text-pencil pt-3 text-sm">‘<a class="hover:text-pen underline underline-offset-4" href={questionUrl(first.slug)} target="_blank" rel="noopener">{first.question}</a>’에 한 답</p>
       <p class="font-serif py-6 text-2xl leading-10 md:text-3xl md:leading-[3.4rem]"><b class="font-black">1.</b> “{first.text}”</p>
       <ol class="grid gap-x-6 sm:grid-cols-2">
         {[first.land, ...first.others].map((l, i) => <li><a href={to(`/ai/${l}/`)} class="border-hair flex min-h-14 items-center gap-3 border-b text-lg">{marks[i]} {landOf(l).name}</a></li>)}
@@ -44,6 +45,7 @@ const marks = ["①", "②", "③", "④"];
 <script>
   import { clip } from "../../scripts/clip";
   import { josa } from "../../../engine/index.mjs";
+  import { questionUrl } from "../../lib/links";
   import { pen } from "../../lib/sheet";
   import { spread } from "../../scripts/notes";
 
@@ -84,7 +86,7 @@ const marks = ["①", "②", "③", "④"];
   function ask() {
     const { item, choices } = paper[at];
     stage.innerHTML = `
-      <div class="flex min-h-11 items-center justify-between"><p class="text-pencil text-sm">‘${item.question}’에 한 답</p><button type="button" data-hear hidden class="${link} min-h-11 shrink-0 pl-4 text-[0.95rem]">소리로 듣기</button></div>
+      <div class="flex min-h-11 items-center justify-between"><p class="text-pencil text-sm">‘<a class="${link}" href="${questionUrl(item.slug)}" target="_blank" rel="noopener">${item.question}</a>’에 한 답</p><button type="button" data-hear hidden class="${link} min-h-11 shrink-0 pl-4 text-[0.95rem]">소리로 듣기</button></div>
       <p data-line class="font-serif min-h-[9.5rem] pt-3 pb-5 text-2xl leading-[3.1rem] md:min-h-[11rem] md:text-3xl md:leading-[3.8rem]"><b class="font-black">${at + 1}.</b> “${item.text}”</p>
       <ol class="grid gap-x-6 sm:grid-cols-2">${choices.map((l, i) => `<li><button type="button" data-pick="${l}" class="border-hair hover:border-ink disabled:border-hair flex min-h-14 w-full items-center gap-3 border-b text-left text-lg transition-colors"><span class="relative" aria-hidden="true">${MARKS[i]}</span><span>${names[l]}</span></button></li>`).join("")}</ol>
       <div data-note aria-live="polite" class="mt-6 md:min-h-[11rem]"><p class="text-pencil text-sm tabular-nums">${number}문제 가운데 ${at + 1}번째</p></div>`;

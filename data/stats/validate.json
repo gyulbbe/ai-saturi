@@ -8,12 +8,12 @@
    "answers": 7822,
    "human": 10825,
    "lands": {
-    "chatgpt": 76.4,
+    "chatgpt": 76.6,
     "claude": 58.6,
-    "gemini": 68.3,
+    "gemini": 68.5,
     "google": 44,
-    "naver-tab": 53.6,
-    "naver-brief": 57.1
+    "naver-tab": 53.5,
+    "naver-brief": 57.2
    }
   },
   "80": {
@@ -23,16 +23,16 @@
    "answers": 7506,
    "human": 10825,
    "lands": {
-    "chatgpt": 85.7,
+    "chatgpt": 85.6,
     "claude": 69.9,
     "gemini": 80.8,
-    "google": 51.8,
+    "google": 52,
     "naver-tab": 67.4,
-    "naver-brief": 75.5
+    "naver-brief": 75.4
    }
   },
   "160": {
-   "right": 80.9,
+   "right": 81,
    "falseAlarm": 1.1,
    "miss": 5.1,
    "answers": 5266,
@@ -41,7 +41,7 @@
     "chatgpt": 91.5,
     "claude": 84.6,
     "gemini": 89.5,
-    "google": 55.6,
+    "google": 55.8,
     "naver-tab": 84.4,
     "naver-brief": 94.2
    }
@@ -55,8 +55,8 @@
    "lands": {
     "chatgpt": 86.6,
     "claude": 95.6,
-    "gemini": 94.7,
-    "google": 77.1,
+    "gemini": 94.8,
+    "google": 77.2,
     "naver-tab": 96.9,
     "naver-brief": 93.5
    }
@@ -95,8 +95,8 @@
   ],
   "saram": [
    0,
-   68,
-   122
+   63,
+   121
   ]
  }
 }

@@ -17,9 +17,11 @@ import { Worker, isMainThread, parentPort } from "node:worker_threads";
 import fontverter from "fontverter";
 import { chromium } from "playwright-core";
 import subsetFont from "subset-font";
+import { WORDS } from "../engine/index.mjs";
 import { BASE, DIST, serve } from "./lib/serve.mjs";
 
 const assets = join(DIST, "_astro");
+const { words: cures } = JSON.parse(await readFile(new URL("../data/stats/cures.json", import.meta.url), "utf8"));
 
 // ── 일꾼: 글꼴 파일에서 글자를 골라 담아 저장한다 ────────────────────────────
 if (!isMainThread) {
@@ -108,7 +110,12 @@ async function main() {
       const now = await page.evaluate(gather);
       // 첫 화면의 보기 글은 끝까지 고쳐 보면서 그동안 새로 나오는 글자를 따로 모은다. 빠뜨리면 고칠 때마다 한두 글자가 다른 글꼴로 깜빡인다.
       const soon = {};
-      if (!path) while (await page.evaluate(press)) for (const [key, chars] of Object.entries(await page.evaluate(gather))) soon[key] = [...new Set((soon[key] ?? "") + chars)].filter((c) => !now[key]?.includes(c)).join("");
+      const later = (key, chars) => (soon[key] = [...new Set((soon[key] ?? "") + chars)].filter((c) => !now[key]?.includes(c)).join(""));
+      if (!path) {
+        while (await page.evaluate(press)) for (const [key, chars] of Object.entries(await page.evaluate(gather))) later(key, chars);
+        // 붙인 글에 빨간 펜으로 적을 물음과 고칠 말은 사전에 있으니 미리 담아 둔다.
+        later("Nanum Pen Script|400", WORDS.map((w) => `${w.ask ?? ""}${w.pen ?? ""}${w.or ?? ""}`).join("") + Object.keys(cures).join(""));
+      }
       used.set(path, { now, soon });
     }
   }));

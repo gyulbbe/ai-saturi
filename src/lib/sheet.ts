@@ -215,7 +215,7 @@ export function tally(r: Reading): string {
 export const trail = (spots: Spot[]) => (spots.length ? `<span class="text-pen">빨간 글씨</span>는 고친 자리다. 누르면 앞 글을 보고 그 자리만 되돌린다.` : "");
 
 /** 줄이 적은 글을 막 붙였을 때, 이 사전이 못 잡는 글을 밝힌다. */
-export const limits = (r: Reading) => (!r.trouble && r.words >= SHORT && !r.kept && (!r.red || r.rare >= 100) ? "추천하는 답으로 만든 사전이라 보고서나 논문 투는 거의 못 잡는다." : "");
+export const limits = (r: Reading) => (!r.trouble && r.words >= SHORT && !r.kept && (!r.red || r.rare >= 100) ? "추천하는 답에서 센 사전이라 공문이나 보고서 투는 놓칠 수 있다." : "");
 
 /** AI 말투로 소문났지만 사람이 더 쓰는 말이 글에 있으면, 왜 긋지 않았는지 적는다. */
 export function spared(r: Reading, most = 3): string {
@@ -319,12 +319,13 @@ const slips = (m: Mark) => m.fixes.map((f, i) => {
 }).join("");
 
 const SWAP = `<button form="write" class="${slip} font-semibold">이 문장으로 바꾸기</button>`;
-/** 줄 그은 말이 든 문장을 통째로 고쳐 쓰는 칸. 처음 누르면 줄 그은 말이 골라져 있어 그 말만 바꿔 써도 된다. */
-function rewrite(r: Reading, m: Mark, open: boolean): string {
+/** 줄 그은 말이 든 문장을 통째로 고쳐 쓰는 칸. 처음 누르면 줄 그은 말이 골라져 있어 그 말만 바꿔 써도 된다. told 는 물음 바로 밑에 놓을 대답이다. */
+function rewrite(r: Reading, m: Mark, open: boolean, told: string): string {
   const [from, to] = sentenceAt(r.text, m.from, m.to);
   const line = r.text.slice(from, to);
+  const label = m.entry.ask ? `<label for="own" class="font-pen text-pen block text-[1.75rem] leading-8">${esc(m.entry.ask)}</label>` : `<label for="own">이 문장을 내 말로 다시 쓴다</label>`;
   return `<form id="write" class="mt-4" ${open ? "" : "hidden"}>
-  <label for="own">${esc(m.entry.ask ?? "이 문장을 내 말로 다시 쓴다")}</label>
+  ${label}${told}
   <textarea id="own" name="own" rows="${Math.min(6, Math.ceil(line.length / 22))}" autocomplete="off" spellcheck="false" enterkeyhint="done" data-from="${m.from - from}" data-to="${m.to - from}" class="border-ink focus:border-pen font-serif selection:bg-pen/20 field-sizing-content mt-1.5 block max-h-48 w-full resize-none border px-3 py-2 text-base leading-7 outline-none">${esc(line)}</textarea>
   ${open ? "" : `<div class="mt-2">${SWAP}</div>`}
 </form>`;
@@ -344,9 +345,9 @@ export function card(r: Reading, active: number, answer?: Answer, again = ""): s
   // 물어봐야 고칠 수 있는 말이면 문장을 고쳐 쓰는 칸부터 편다. 글 전체에 흩어진 서식은 고쳐 쓸 문장이 없다.
   const asks = m.how === "ask" && m.count === 1;
   const later = m.count === 1 && !asks ? `<button type="button" data-do="write" class="${slip} border-hair">문장 고쳐 쓰기</button>` : "";
-  const told = answer ? `<button type="button" data-do="answer" class="${slip} border-pen mt-4 w-full flex-wrap gap-x-3"><span class="text-pencil text-sm">보기 글이라 미리 적어 둔 대답</span><span class="font-pen text-pen text-[1.6rem] leading-8">${esc(answer.to)}</span></button>` : "";
+  const told = answer ? `<button type="button" data-do="answer" class="${slip} border-pen ${asks ? "mt-2 mb-2.5" : "mt-4"} w-full flex-wrap gap-x-3"><span class="text-pencil text-sm">보기 글이라 미리 적어 둔 대답</span><span class="font-pen text-pen text-[1.6rem] leading-8">${esc(answer.to)}</span></button>` : "";
   const buttons = `<div class="${asks ? "mt-2" : "mt-4"} flex flex-wrap gap-2">${asks ? SWAP : ""}${slips(m)}<button type="button" data-do="keep" class="${slip} border-hair">그대로 두기</button>${later}</div>`;
-  const form = m.count === 1 ? rewrite(r, m, asks) : "";
+  const form = m.count === 1 ? rewrite(r, m, asks, asks ? told : "") : "";
   return `
 <header class="flex items-start gap-x-3">
   <div class="min-w-0 flex-1">
@@ -358,7 +359,7 @@ export function card(r: Reading, active: number, answer?: Answer, again = ""): s
 </header>
 <p class="mt-2 leading-7">${m.red ? "" : "사람도 곧잘 쓰는 말이라 연필로만 그었다. "}${esc(m.entry.mean)}${m.quoted ? " 큰따옴표 안에 있으니 남의 말을 옮긴 것이면 그대로 둔다." : ""}</p>
 ${again && `<p class="text-pen mt-1"><a class="underline-offset-4 hover:underline" href="#ledger">${again}</a></p>`}
-${told}${asks ? form + buttons : buttons + form}`;
+${asks ? form + buttons : told + buttons + form}`;
 }
 
 /** 고친 자리를 누르면 앞 글과 지금 글을 나란히 보인다. */

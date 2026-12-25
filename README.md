@@ -10,37 +10,7 @@
 
 내 글을 붙일 때마다 그어진 말이 그 기기의 [장부](https://gyulbbe.github.io/ai-saturi/#ledger)에 남는다. 몇 편이 쌓이면 자꾸 묻어 오는 말이 보이고, 그 말을 빼 달라는 부탁말을 복사해 다음 글을 맡길 때 붙인다.
 
-## 순위표를 방언 조사지로 읽는다
-
-방언을 조사할 때는 여러 고장 사람에게 같은 것을 묻고 대답을 들리는 대로 받아 적는다. [GenRank.com](https://www.genrank.com/ko-kr)은 매주 여섯 AI에게 한국어 질문 2,900여 개를 똑같이 던지고 답을 글자 그대로 남긴다. 브랜드 순위를 내려고 모은 답이지만, 순위를 걷어 내고 말투만 읽으면 여섯 고장의 방언 조사지다.
-
-2026년 12월 20일 주의 질문 2,938개 가운데 갈래마다 번갈아 1,348개를 골랐다. 거기에 여섯 AI가 한 답 7,945편과 챗GPT가 나오기 전에 사람이 쓴 웹 글 43,292토막에서 같은 말을 세었다. 사람보다 다섯 배 넘게 잦은 말에 빨간 줄(156가지)을, 세 배 넘는 말에 연필 줄(31가지)을 긋는다.
-
-### 세어 보고 알게 된 것
-
-2026년 12월 20일 주의 답으로 쟀다. 출처: [GenRank.com](https://www.genrank.com/ko-kr)
-
-| 알게 된 것 | 볼 곳 |
-|---|---|
-| 이름은 그대로인데 말투가 바뀐 AI가 둘 있다. 네이버 AI탭은 11월 29일과 12월 20일 사이에 답이 389어절에서 195어절로 줄었고, 구글 AI 개요는 10월 25일과 11월 29일 사이에 ‘특징’이 7분의 1로 줄고 가운뎃점이 다섯 배 넘게 늘었다. 이름이 그대로인 다른 때는 많아야 82리를 옮겨 갔는데 이 둘은 127리와 151리였다. | [말투 소식](https://gyulbbe.github.io/ai-saturi/news/) |
-| ‘또한’은 억울하다. AI 말투로 소문났지만 사람이 7.6배 더 쓴다. ‘이를 통해’는 11배다. 소문난 말 36가지를 재니 23가지가 그랬다. | [억울한 말](https://gyulbbe.github.io/ai-saturi/innocent/) |
-| 챗GPT의 말투가 사람 말에서 가장 멀고(326리) 네이버 AI탭이 가장 가깝다(225리). 섬끼리는 구글 AI 개요가 클로드, 제미나이와 180리로 가장 가깝다. | [말투 지도](https://gyulbbe.github.io/ai-saturi/map/) |
-| ‘-더라고요’는 추천을 묻는 질문의 답에 거의 없다. 사람은 흔히 쓰는데 여섯 AI의 답에는 드문 말이 21가지다. | [사람 말](https://gyulbbe.github.io/ai-saturi/saram/) |
-| 패션을 물으면 ‘데일리’가 전체 업종 평균의 21배, 식품을 물으면 ‘호불호’가 14배로 나온다. | [업종](https://gyulbbe.github.io/ai-saturi/field/) |
-| 쓰지 말라고 미리 시키면 24편에 153곳이던 빨간 줄이 1곳으로 준다. 글도 74어절에서 38어절로 짧아진다. 클로드로 시험했다. | [AI에게 미리 시키기](https://gyulbbe.github.io/ai-saturi/prompt/) |
-
-## 심사 항목마다 볼 곳
-
-| 항목 | 화면에서 | 코드에서 |
-|---|---|---|
-| 독창성 | [교정지](https://gyulbbe.github.io/ai-saturi/). 순위, 점검 보고서, AI끼리 견주는 표가 아니라 남의 답으로 내 글을 고친다 | [src/scripts/desk.ts](src/scripts/desk.ts) |
-| 데이터의 새 쓰임 | 브랜드 순위용 답 원문을 말투 자료로 쓴다. 여기 아니면 못 보는 사실은 [말투 소식](https://gyulbbe.github.io/ai-saturi/news/)과 [억울한 말](https://gyulbbe.github.io/ai-saturi/innocent/)에 근거 문장과 함께 있다 | [scripts/stats.mjs](scripts/stats.mjs), [scripts/moves.mjs](scripts/moves.mjs) |
-| 사용자와 문제 | AI로 다듬은 글을 내 이름으로 올리기 직전의 사람. 첫 화면에 보기 글이 이미 펼쳐져 있어 읽지 않고 눌러 본다. 다음 글을 쓸 때는 [장부](https://gyulbbe.github.io/ai-saturi/#ledger)에 쌓인 내 버릇을 보러 온다 | [src/pages/index.astro](src/pages/index.astro), [src/scripts/ledger.ts](src/scripts/ledger.ts) |
-| 핵심 기능 | 글을 바꾸면 줄, 고칠 말, 배의 자리가 달라진다. 고치기, 고쳐 쓰기, 한 곳만 되돌리기, 복사까지 한 화면에서 끝난다 | [engine/](engine), 시험은 [tests/](tests) |
-| 디자인과 만듦새 | 흰 종이, 검은 잉크, 빨간 펜, 연필. 색은 넷뿐이고 카드 격자와 아이콘이 없다. 폭마다 확인한 것은 [아래](#화면-폭마다-확인한-것) | [src/styles/global.css](src/styles/global.css), [src/components/SeaChart.astro](src/components/SeaChart.astro) |
-| 검색 노출 | [낱말](https://gyulbbe.github.io/ai-saturi/word/daman/) 187쪽, [질문](https://gyulbbe.github.io/ai-saturi/q/attractions-families-ko/) 105쪽, [업종](https://gyulbbe.github.io/ai-saturi/field/products-fashion/) 38쪽, [AI](https://gyulbbe.github.io/ai-saturi/ai/claude/) 6쪽이 저마다 제목, 설명, 공유 그림을 갖고 [사이트맵](https://gyulbbe.github.io/ai-saturi/sitemap.xml)에 실린다 | [scripts/check-site.mjs](scripts/check-site.mjs)가 쪽마다 훑는다 |
-| GenRank.com 연결 | 인용마다 그 질문의 GenRank.com 쪽으로 간다. 숫자 옆에는 측정 주를 적었다 | [src/components/Source.astro](src/components/Source.astro), [Quote.astro](src/components/Quote.astro) |
-| 안정성 | 새 주를 못 받으면 까닭이 화면 위에 뜨고 지난 숫자를 그대로 쓴다. 키는 [커밋, 배포 전에 검사](#글과-키)한다 | [scripts/lib/genrank.mjs](scripts/lib/genrank.mjs), [scripts/check-secrets.mjs](scripts/check-secrets.mjs) |
+[GenRank.com 개발 공모전 2027](https://www.genrank.com/ko-kr/contest)에 낸 작품이다. 심사 항목마다 볼 화면과 코드는 [맨 끝의 표](#심사-항목마다-볼-곳)에 모았다.
 
 ## 써 보기
 
@@ -54,6 +24,25 @@
   ```
 
 - [skills/ai-saturi](skills/ai-saturi/SKILL.md) 폴더를 `~/.claude/skills/`에 넣고 Claude Code에 “AI 사투리 빼 줘”라고 시킨다.
+
+## 순위표를 방언 조사지로 읽는다
+
+방언을 조사할 때는 여러 고장 사람에게 같은 것을 묻고 대답을 들리는 대로 받아 적는다. [GenRank.com](https://www.genrank.com/ko-kr)은 매주 여섯 AI에게 한국어 질문 2,900여 개를 똑같이 던지고 답을 글자 그대로 남긴다. 브랜드 순위를 내려고 모은 답이지만, 순위를 걷어 내고 말투만 읽으면 여섯 고장의 방언 조사지다.
+
+2026년 12월 20일 주의 질문 2,938개 가운데 갈래마다 번갈아 1,348개를 골랐다. 거기에 여섯 AI가 한 답 7,945편과 챗GPT가 나오기 전에 사람이 쓴 웹 글 43,292토막에서 같은 말을 세었다. 사람보다 다섯 배 넘게 잦은 말에 빨간 줄(153가지)을, 세 배 넘는 말에 연필 줄(34가지)을 긋는다. ‘에 따라’처럼 사람 글 열 편에 한 편꼴로 나오는 말은 배수가 커도 연필로만 긋는다.
+
+### 세어 보고 알게 된 것
+
+2026년 12월 20일 주의 답으로 쟀다. ‘리’는 말투가 다른 만큼이다. 말투가 똑같으면 0리이고, 여섯 AI의 말투는 사람 말에서 225~326리 떨어져 있다. 출처: [GenRank.com](https://www.genrank.com/ko-kr)
+
+| 알게 된 것 | 볼 곳 |
+|---|---|
+| 이름은 그대로인데 말투가 바뀐 AI가 둘 있다. 네이버 AI탭은 11월 29일과 12월 20일 사이에 답이 389어절에서 195어절로 줄었고, 구글 AI 개요는 10월 25일과 11월 29일 사이에 ‘특징’이 7분의 1로 줄고 가운뎃점이 다섯 배 넘게 늘었다. 이름이 그대로인 다른 때는 많아야 82리를 옮겨 갔는데 이 둘은 127리와 151리였다. | [말투 소식](https://gyulbbe.github.io/ai-saturi/news/) |
+| ‘또한’은 억울하다. AI 말투로 소문났지만 사람이 7.6배 더 쓴다. ‘이를 통해’는 11배다. 소문난 말 36가지를 재니 23가지가 그랬다. | [억울한 말](https://gyulbbe.github.io/ai-saturi/innocent/) |
+| 챗GPT의 말투가 사람 말에서 가장 멀고(326리) 네이버 AI탭이 가장 가깝다(225리). 섬끼리는 구글 AI 개요가 클로드, 제미나이와 180리로 가장 가깝다. | [말투 지도](https://gyulbbe.github.io/ai-saturi/map/) |
+| ‘-더라고요’는 추천을 묻는 질문의 답에 거의 없다. 사람은 흔히 쓰는데 여섯 AI의 답에는 드문 말이 21가지다. | [사람 말](https://gyulbbe.github.io/ai-saturi/saram/) |
+| 패션을 물으면 ‘데일리’가 전체 업종 평균의 21배, 식품을 물으면 ‘호불호’가 14배로 나온다. | [업종](https://gyulbbe.github.io/ai-saturi/field/) |
+| 쓰지 말라고 미리 시키면 100어절에 8곳이던 빨간 줄이 사라진다(24편에 149곳 → 1곳). 글도 74어절에서 38어절로 짧아진다. 클로드로 시험했다. | [AI에게 미리 시키기](https://gyulbbe.github.io/ai-saturi/prompt/) |
 
 ## 잘못 그은 줄을 찾으면
 
@@ -138,5 +127,18 @@ npm run refresh                        # 다시 세어 data/stats를 바꾼다
 - 누리집은 Astro와 Tailwind CSS로 짜고, 공유 그림과 글꼴은 Playwright, sharp, subset-font로 만든다.
 - 코드, 사전의 표제어와 뜻풀이, 화면 글은 Claude Code(Claude Opus 5.6)로 썼다. 첫 화면의 보기 글 네 편도 AI 말투가 잘 보이게 지은 글이다. 숫자는 AI가 지어내지 않고 `scripts/`가 센다. 그림은 모두 코드로 그렸다.
 - 코드는 [MIT](LICENSE)로 푼다. 자료와 글꼴의 조건은 [NOTICE](NOTICE)에 있다.
+
+## 심사 항목마다 볼 곳
+
+| 항목 | 화면에서 | 코드에서 |
+|---|---|---|
+| 독창성 | [교정지](https://gyulbbe.github.io/ai-saturi/). 순위, 점검 보고서, AI끼리 견주는 표가 아니라 남의 답으로 내 글을 고친다 | [src/scripts/desk.ts](src/scripts/desk.ts) |
+| 데이터의 새 쓰임 | 브랜드 순위용 답 원문을 말투 자료로 쓴다. 여기 아니면 못 보는 사실은 [말투 소식](https://gyulbbe.github.io/ai-saturi/news/)과 [억울한 말](https://gyulbbe.github.io/ai-saturi/innocent/)에 근거 문장과 함께 있다 | [scripts/stats.mjs](scripts/stats.mjs), [scripts/moves.mjs](scripts/moves.mjs) |
+| 사용자와 문제 | AI로 다듬은 글을 내 이름으로 올리기 직전의 사람. 첫 화면에 보기 글이 이미 펼쳐져 있어 읽지 않고 눌러 본다. 다음 글을 쓸 때는 [장부](https://gyulbbe.github.io/ai-saturi/#ledger)에 쌓인 내 버릇을 보러 온다 | [src/pages/index.astro](src/pages/index.astro), [src/scripts/ledger.ts](src/scripts/ledger.ts) |
+| 핵심 기능 | 글을 바꾸면 줄, 고칠 말, 배의 자리가 달라진다. 고치기, 고쳐 쓰기, 한 곳만 되돌리기, 복사까지 한 화면에서 끝난다 | [engine/](engine), 시험은 [tests/](tests) |
+| 디자인과 만듦새 | 흰 종이, 검은 잉크, 빨간 펜, 연필. 색은 넷뿐이고 카드 격자와 아이콘이 없다. 폭마다 확인한 것은 [위](#화면-폭마다-확인한-것) | [src/styles/global.css](src/styles/global.css), [src/components/SeaChart.astro](src/components/SeaChart.astro) |
+| 검색 노출 | [낱말](https://gyulbbe.github.io/ai-saturi/word/daman/) 187쪽, [질문](https://gyulbbe.github.io/ai-saturi/q/attractions-families-ko/) 105쪽, [업종](https://gyulbbe.github.io/ai-saturi/field/products-fashion/) 38쪽, [AI](https://gyulbbe.github.io/ai-saturi/ai/claude/) 6쪽이 저마다 제목, 설명, 공유 그림을 갖고 [사이트맵](https://gyulbbe.github.io/ai-saturi/sitemap.xml)에 실린다 | [scripts/check-site.mjs](scripts/check-site.mjs)가 쪽마다 훑는다 |
+| GenRank.com 연결 | 인용마다 그 질문의 GenRank.com 쪽으로 간다. 숫자 옆에는 측정 주를 적었다 | [src/components/Source.astro](src/components/Source.astro), [Quote.astro](src/components/Quote.astro) |
+| 안정성 | 새 주를 못 받으면 까닭이 화면 위에 뜨고 지난 숫자를 그대로 쓴다. 키는 [커밋, 배포 전에 검사](#글과-키)한다 | [scripts/lib/genrank.mjs](scripts/lib/genrank.mjs), [scripts/check-secrets.mjs](scripts/check-secrets.mjs) |
 
 이 README도 같은 빨간 펜을 거쳤다. `npm run check`가 누리집 글과 함께 잰다.

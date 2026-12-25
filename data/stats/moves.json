@@ -74,7 +74,7 @@
     "was": "claude",
     "now": "claude",
     "asked": 108,
-    "ri": 33
+    "ri": 34
    },
    {
     "from": "2026-11-29",
@@ -378,14 +378,14 @@
      "after": 5.5
     },
     {
-     "id": "e-matchwo",
-     "before": 3.5,
-     "after": 16.5
-    },
-    {
      "id": "jaju",
      "before": 1.3,
      "after": 11
+    },
+    {
+     "id": "e-matchwo",
+     "before": 3.5,
+     "after": 15.7
     },
     {
      "id": "eongeup",

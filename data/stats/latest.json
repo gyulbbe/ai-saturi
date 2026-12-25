@@ -10,54 +10,54 @@
    "answers": 1341,
    "words": 107,
    "per100": [
-    9.3,
-    14.8,
-    21.2
+    6.7,
+    11.5,
+    17.5
    ]
   },
   "claude": {
    "answers": 1327,
    "words": 239,
    "per100": [
-    6.9,
-    10.8,
-    15.1
+    5.9,
+    9.7,
+    13.9
    ]
   },
   "gemini": {
    "answers": 1348,
    "words": 323,
    "per100": [
-    6.9,
-    10.5,
-    14.3
+    6,
+    9.6,
+    13.4
    ]
   },
   "google": {
    "answers": 1343,
    "words": 234,
    "per100": [
-    7.2,
-    12.3,
-    19
+    5.6,
+    9.4,
+    14.4
    ]
   },
   "naver-tab": {
    "answers": 1243,
    "words": 215,
    "per100": [
-    4.4,
-    8.1,
-    12.4
+    3.9,
+    7.3,
+    11.5
    ]
   },
   "naver-brief": {
    "answers": 1343,
    "words": 151,
    "per100": [
-    4.5,
-    8.4,
-    12.9
+    4,
+    7.9,
+    12.3
    ]
   }
  },
@@ -96,29 +96,29 @@
    "share": {
     "chatgpt": 21.2,
     "claude": 49.1,
-    "gemini": 26.6,
-    "google": 19.3,
+    "gemini": 26.7,
+    "google": 19.6,
     "naver-tab": 12.1,
-    "naver-brief": 25.7
+    "naver-brief": 26
    },
    "per10k": {
     "chatgpt": 21.56,
     "claude": 24.7,
-    "gemini": 9.9,
-    "google": 9.24,
+    "gemini": 9.92,
+    "google": 9.37,
     "naver-tab": 6.42,
-    "naver-brief": 20.02
+    "naver-brief": 20.52
    },
    "times": {
-    "chatgpt": 34.3,
-    "claude": 39.3,
-    "gemini": 15.7,
-    "google": 14.7,
-    "naver-tab": 10.2,
-    "naver-brief": 31.8
+    "chatgpt": 32.2,
+    "claude": 36.9,
+    "gemini": 14.8,
+    "google": 14,
+    "naver-tab": 9.6,
+    "naver-brief": 30.6
    },
    "top": "claude",
-   "answers": 2049,
+   "answers": 2058,
    "of": 7945,
    "grade": "red"
   },
@@ -2220,7 +2220,7 @@
    "top": "chatgpt",
    "answers": 3964,
    "of": 7945,
-   "grade": "red"
+   "grade": "pencil"
   },
   "sieneun": {
    "share": {
@@ -2734,31 +2734,31 @@
   },
   "e-matchwo": {
    "share": {
-    "chatgpt": 12.7,
-    "claude": 19.4,
-    "gemini": 12.3,
-    "google": 26.6,
-    "naver-tab": 11.3,
-    "naver-brief": 8.8
+    "chatgpt": 12.2,
+    "claude": 18.8,
+    "gemini": 11.9,
+    "google": 25.3,
+    "naver-tab": 10.3,
+    "naver-brief": 8.4
    },
    "per10k": {
-    "chatgpt": 12.65,
-    "claude": 8.92,
-    "gemini": 4.28,
-    "google": 12.51,
-    "naver-tab": 6.27,
-    "naver-brief": 6.34
+    "chatgpt": 12.09,
+    "claude": 8.59,
+    "gemini": 4,
+    "google": 11.76,
+    "naver-tab": 5.45,
+    "naver-brief": 6.09
    },
    "times": {
-    "chatgpt": 15.6,
-    "claude": 11,
-    "gemini": 5.3,
-    "google": 15.4,
+    "chatgpt": 17.2,
+    "claude": 12.2,
+    "gemini": 5.7,
+    "google": 16.7,
     "naver-tab": 7.7,
-    "naver-brief": 7.8
+    "naver-brief": 8.7
    },
    "top": "chatgpt",
-   "answers": 1209,
+   "answers": 1154,
    "of": 7945,
    "grade": "red"
   },
@@ -3823,22 +3823,22 @@
    },
    "per10k": {
     "chatgpt": 3.04,
-    "claude": 1.5,
-    "gemini": 9.73,
+    "claude": 1.46,
+    "gemini": 9.71,
     "google": 7.84,
     "naver-tab": 1.18,
     "naver-brief": 4.23
    },
    "times": {
-    "chatgpt": 3.1,
-    "claude": 1.6,
+    "chatgpt": 3.2,
+    "claude": 1.5,
     "gemini": 10.1,
-    "google": 8.1,
+    "google": 8.2,
     "naver-tab": 1.2,
     "naver-brief": 4.4
    },
    "top": "gemini",
-   "answers": 629,
+   "answers": 628,
    "of": 7945,
    "grade": "red"
   },
@@ -4290,7 +4290,7 @@
    "top": "claude",
    "answers": 2129,
    "of": 7945,
-   "grade": "red"
+   "grade": "pencil"
   },
   "jaju": {
    "share": {
@@ -5420,12 +5420,12 @@
     "naver-brief": 4.38
    },
    "times": {
-    "chatgpt": 6.4,
+    "chatgpt": 6.5,
     "claude": 2.8,
     "gemini": 2.9,
-    "google": 3.3,
-    "naver-tab": 4.8,
-    "naver-brief": 3.3
+    "google": 3.4,
+    "naver-tab": 4.9,
+    "naver-brief": 3.4
    },
    "top": "chatgpt",
    "answers": 643,
@@ -5730,7 +5730,7 @@
    "top": "chatgpt",
    "answers": 4784,
    "of": 7945,
-   "grade": "red"
+   "grade": "pencil"
   },
   "hwasalpyo": {
    "share": {
