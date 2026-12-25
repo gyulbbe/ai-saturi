@@ -1,0 +1,48 @@
+---
+// 문장 벽. 한 AI 가 서로 다른 질문에 낱말만 바꿔 쓴 문장을 줄줄이 건다.
+// 빨간 줄은 교정지의 엔진이 긋는다. 넓은 화면에는 다섯 줄, 휴대폰에는 두 줄을 먼저 보이고 나머지는 펼친다.
+import { wall } from "../lib/blanks";
+import { pieces } from "../lib/sheet";
+import { day, landOf, num, questionUrl, to } from "../lib/site";
+
+const { rows, before, after, times, kinds, land, week, of } = wall;
+/** 바꾼 낱말이 서는 칸. 먼저 보이는 줄에서 가장 긴 낱말에 맞춘다. */
+const often = [...new Set(rows.map(([word]) => word))].map((word) => ({ word, times: rows.filter((r) => r[0] === word).length })).sort((a, b) => b.times - a.times);
+const width = (n: number) => `${Math.max(...rows.slice(0, n).map(([word]) => word.length)) + 0.2}em`;
+---
+
+<div class="group/wall" data-wall>
+  <ul class="border-hair desk:mt-4.5 mt-3.5 border-b" style={`--few:${width(2)};--many:${width(5)}`}>
+    {rows.map(([word, slug, question], n) => (
+      <li class="border-hair desk:grid desk:grid-cols-[1fr_auto] desk:gap-x-6 desk:nth-[n+6]:hidden max-desk:nth-[n+3]:hidden desk:group-has-[[open]]/wall:grid! max-desk:group-has-[[open]]/wall:block! items-baseline border-t max-desk:pt-1.5 max-desk:pb-2">
+        <a href={questionUrl(slug)} class="text-pencil hover:text-pen decoration-pencil/45 hover:decoration-pen underline underline-offset-4 max-desk:block max-desk:text-sm">‘{question}’</a>
+        <q class="desk:text-[1.25rem] min-[76rem]:text-[1.5rem] desk:leading-[2.625rem] desk:whitespace-nowrap font-serif block text-[1.0625rem] leading-[1.72] font-medium">{pieces(before, word, after).map(({ kind, text }, k) => kind === "word"
+          ? <b class="desk:min-w-(--many) inline-block min-w-(--few) text-center font-black">{text}</b>
+          : kind ? <span class="pen-wave animate-ink pb-[0.22em]" style={`animation-delay:${Math.min(n, 5) * 160 + k * 50}ms`}>{text}</span> : text)}</q>
+      </li>
+    ))}
+  </ul>
+  <div class="desk:flex-row-reverse desk:justify-between mt-1.5 flex flex-wrap items-baseline gap-x-6 text-sm leading-6">
+    <div class="flex gap-x-5 whitespace-nowrap">
+      <details class="group/all"><summary class="hover:text-pen cursor-pointer list-none underline underline-offset-4 [&::-webkit-details-marker]:hidden"><span class="group-open/all:hidden">{rows.length}개 모두 보기</span><span class="hidden group-open/all:inline">접기</span></summary></details>
+      <a href={to(`/ai/${land}/#blanks`)} class="hover:text-pen underline underline-offset-4">되풀이한 다른 문장</a>
+    </div>
+    <p class="text-pencil">{landOf(land).name} 답 {num(of)}편 가운데 {times}편에 이 문장이 있다. 가운데에는 {often.slice(0, 2).map(({ word, times }) => `‘${word}’ ${times}번`).join(", ")} 하는 식으로 낱말 {kinds}가지가 돌아가며 들어간다. {day(week)} 주. 질문을 누르면 GenRank.com에서 그 답이 열린다. <span class="max-desk:hidden">빨간 줄은 이 교정지가 그었다.</span></p>
+  </div>
+</div>
+
+<script>
+  const wall = document.querySelector<HTMLElement>("[data-wall]")!;
+  const fold = wall.querySelector("details")!;
+  const button = wall.querySelector("summary")!;
+  button.addEventListener("click", (e) => {
+    e.preventDefault();
+    const { top } = button.getBoundingClientRect();
+    const next = [...wall.querySelectorAll<HTMLElement>("li")].find((li) => !li.offsetParent);
+    fold.open = !fold.open;
+    // 접으면 위의 줄이 사라진다. 누른 단추가 화면의 그 자리에 머물게 굴린다.
+    if (!fold.open) scrollBy({ top: button.getBoundingClientRect().top - top, behavior: "instant" });
+    // 자판으로 펼쳤으면 새로 나온 첫 질문부터 이어 읽는다.
+    else if (e.detail === 0) next?.querySelector("a")?.focus();
+  });
+</script>

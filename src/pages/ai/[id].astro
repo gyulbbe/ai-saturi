@@ -4,9 +4,10 @@ import Quote from "../../components/Quote.astro";
 import SeaChart from "../../components/SeaChart.astro";
 import Source from "../../components/Source.astro";
 import Page from "../../layouts/Page.astro";
+import { repeated, wall, wallDay } from "../../lib/blanks";
 import { promptFor } from "../../lib/prompt";
 import { UNFAIR } from "../../lib/sheet";
-import { drift, habits, j, landOf, lands, latest, lines, num, per, rareAt, ri, shortDay, to, voices, type LandId } from "../../lib/site";
+import { drift, habits, j, landOf, lands, latest, lines, num, per, questionUrl, rareAt, ri, shortDay, to, voices, type LandId } from "../../lib/site";
 
 export function getStaticPaths() {
   return lands.map((l) => ({ params: { id: l.id }, props: { l } }));
@@ -20,7 +21,9 @@ const rare = rareAt(middle);
 const changed = drift(id, 6);
 const line = lines.find((x) => x.land === id);
 const near = [...lands.filter((x) => x.id !== id).map((x) => ({ name: `${x.name} 섬`, ri: ri(id, x.id), href: `/ai/${x.id}/` })), { name: "뭍 (사람 말)", ri: ri(id, "saram"), href: "/saram/" }].sort((a, b) => a.ri - b.ri);
-/** 지시문을 받아 주는 AI 만 부탁말을 싣는다. 검색 결과에 붙는 답에는 부탁할 창구가 없다. */
+/** 낱말 하나만 바꿔 여러 번 쓴 문장. 같은 낱말로 두 번 답한 것은 한 번만 보인다. */
+const refrains = repeated[id].map((b) => ({ ...b, rows: b.rows.filter(([word], i) => b.rows.findIndex(([w]) => w === word) === i) })).sort((a, b) => b.times - a.times);
+/** 지시문을 받아 주는 AI 만 부탁 문구를 싣는다. 검색 결과에 붙는 답에는 부탁할 창구가 없다. */
 const asks = ["chatgpt", "claude", "gemini"].includes(id);
 const top3 = list.filter((r) => r.word.kind !== "짜임" && r.word.kind !== "기호").slice(0, 3).map((r) => r.word.head);
 ---
@@ -34,7 +37,7 @@ const top3 = list.filter((r) => r.word.kind !== "짜임" && r.word.kind !== "기
   <article class="mx-auto max-w-[76rem] px-5 md:px-8">
     <p class="pt-8 text-[0.95rem] md:pt-12"><a href={to("/map/")} class="hover:text-pen underline underline-offset-4">말투 지도</a> <span class="text-pencil">{l.model}</span></p>
     <h1 class="font-serif mt-2 text-[2.6rem] leading-[1.2] font-black tracking-[-0.02em] md:text-7xl">{l.name} 섬</h1>
-    <p class="mt-5 max-w-[42rem] text-lg leading-8 md:text-xl md:leading-9">답 {num(own.answers)}편을 읽었다. 100어절에 빨간 줄이 {per(middle)}곳 그어진다. 사람 글 1,000편을 재도 이보다 짙은 글은 {rare < 1 ? "한 편이 안 된다" : `${Math.round(rare)}편뿐이다`}.</p>
+    <p class="mt-5 max-w-[42rem] text-lg leading-8 md:text-xl md:leading-9">답 {num(own.answers)}편을 읽었다. 100어절에 빨간 줄이 {per(middle)}곳 그어진다. 줄이 이보다 촘촘한 글은 사람 글 1,000편에 {rare < 1 ? "한 편이 안 된다" : `${Math.round(rare)}편뿐이다`}.</p>
 
     <div class="desk:grid-cols-[minmax(0,1fr)_27rem] desk:gap-x-16 mt-10 grid gap-y-12">
       <section>
@@ -54,7 +57,7 @@ const top3 = list.filter((r) => r.word.kind !== "짜임" && r.word.kind !== "기
             ))}
           </tbody>
         </table>
-        <Source class="mt-3" what={`${l.name} 숫자를 누르면 그렇게 답한 질문이 GenRank.com에서 열린다. 다른 다섯은 나머지 섬의 평균이다.${list.some((r) => r.human === null) ? ` ${UNFAIR}.` : ""}`} from={voices[id].open[0]} />
+        <Source class="mt-3" what={`${l.name} 숫자를 누르면 그 말이 나온 답의 질문이 GenRank.com에서 열린다. 다른 다섯은 나머지 섬의 평균이다.${list.some((r) => r.human === null) ? ` ${UNFAIR}.` : ""}`} from={voices[id].open[0]} />
       </section>
 
       <div class="space-y-10">
@@ -83,6 +86,23 @@ const top3 = list.filter((r) => r.word.kind !== "짜임" && r.word.kind !== "기
       </div>
     </section>
 
+    <section id="blanks" class="mt-16 scroll-mt-6">
+      <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">낱말만 바꿔 쓴 문장</h2>
+      {refrains.length > 0 ? (
+        <>
+          <ul class="border-hair mt-3 border-b">
+            {refrains.map((b) => (
+              <li class="border-hair border-t py-3">
+                <p class="flex items-baseline gap-x-5"><q class="font-serif text-xl leading-8 font-medium">{b.before && `${b.before} `}<b class="text-pen font-black">○○</b>{b.after && ` ${b.after}`}</q><span class="ml-auto text-lg font-semibold whitespace-nowrap tabular-nums">{b.times}편</span></p>
+                <p class="text-pencil mt-1 text-[0.95rem]">{b.rows.map(([word, slug, question], i) => <>{i > 0 && ", "}<a href={questionUrl(slug)} title={question} class="text-ink hover:text-pen underline underline-offset-4">{word}</a></>)}{b.times > b.rows.length && " 등"}</p>
+              </li>
+            ))}
+          </ul>
+          <Source class="mt-3" what={`○○에 든 말(붙은 토씨까지)만 다르고 나머지는 글자까지 같다. 소제목도 한 문장으로 쳤다. 숫자는 답 ${num(own.answers)}편 가운데 몇 편인지, 그 밑은 ○○에 든 말이다. 말을 누르면 그렇게 답한 질문이 GenRank.com에서 열린다.`} from={{ slug: refrains[0].rows[0][1], question: refrains[0].rows[0][2] }} />
+        </>
+      ) : <p class="mt-3 max-w-[42rem]">다섯 어절 이상인 문장을 낱말 하나만 바꿔 다섯 번 이상 쓴 것은 {l.name}의 답에서 찾지 못했다. ‘판매처·할인에’처럼 여러 낱말을 묶어 바꾼 것은 세지 않았다. {landOf(wall.land).name}의 {wallDay}답에는 그렇게 {wall.times}번 쓴 <a class="hover:text-pen underline underline-offset-4" href={to(wallDay ? "/" : `/ai/${wall.land}/#blanks`)}>문장</a>이 있다.</p>}
+    </section>
+
     {changed && line && (
       <section class="mt-16">
         <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">모델이 바뀌면서 달라진 말</h2>
@@ -106,9 +126,9 @@ const top3 = list.filter((r) => r.word.kind !== "짜임" && r.word.kind !== "기
     {asks && (
       <section class="mt-16">
         <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">{l.name}에게 미리 시키기</h2>
-        <p class="mt-2 max-w-[42rem]">글을 맡기기 전에 이 부탁말을 먼저 붙인다. 위에서 센 입버릇을 막고, 모르는 일은 지어내지 말고 비워 두라고 시킨다.</p>
+        <p class="mt-2 max-w-[42rem]">글을 맡기기 전에 이 부탁 문구를 먼저 붙인다. 위에서 센 입버릇을 막고, 모르는 일은 지어내지 말고 비워 두라고 시킨다.</p>
         <pre class="border-ink mt-4 max-h-80 overflow-auto border p-5 font-sans text-[0.95rem] leading-7 whitespace-pre-wrap" data-prompt tabindex="0">{promptFor(id)}</pre>
-        <button type="button" data-copy-prompt class="bg-ink text-paper hover:bg-pen mt-3 min-h-11 px-5 font-semibold transition-colors">부탁말 복사</button>
+        <button type="button" data-copy-prompt class="bg-ink text-paper hover:bg-pen mt-3 min-h-11 px-5 font-semibold transition-colors">부탁 문구 복사</button>
       </section>
     )}
   </article>
@@ -122,6 +142,6 @@ const top3 = list.filter((r) => r.word.kind !== "짜임" && r.word.kind !== "기
     const done = await clip(prompt.textContent!);
     if (!done) getSelection()!.selectAllChildren(prompt);
     button.textContent = done ? "복사했다. 글 앞에 붙이면 된다" : "골라 두었다. 직접 복사한다";
-    setTimeout(() => (button.textContent = "부탁말 복사"), 3500);
+    setTimeout(() => (button.textContent = "부탁 문구 복사"), 3500);
   });
 </script>
