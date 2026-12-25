@@ -109,6 +109,7 @@ function draw({ typing = false, fresh = false, still = false } = {}) {
   } catch { /* 저장을 막아 둔 브라우저에서는 새로 고치면 글이 사라진다. */ }
 }
 function drawCard() {
+  el("heard").textContent = "";
   const m = look < 0 ? now.marks[active] : undefined;
   const own = look >= 0 ? compared(text, spots, look) : m ? card(now, active, answerFor(m), page ? ledger.again(m.id) : "") : finished(now, start, { changed: changed(), noted: page > 0 });
   body.innerHTML = own + tools(now, past.length > 0, changed());
@@ -173,12 +174,18 @@ function select(i: number, { focus = false, at = -1 } = {}) {
   if (focus) enter();
 }
 let hush = 0;
-/** 교정지 밑과 카드 머리에 같이 적는다. 교정지 밑이 화면에 있으면 카드 머리는 비운다. */
+/**
+ * 교정지 밑과 카드 머리에 같이 적는다. 교정지 밑이 화면에 있으면 카드 머리는 비운다.
+ * 카드 머리에 보이는 글은 때가 지나도 두고, 카드가 바뀔 때 지운다. 저절로 지우면 아래 단추가 밀려 올라가 헛눌린다.
+ */
 function say(message: string) {
-  const places = [el("say"), el("heard")];
-  places.forEach((p) => (p.textContent = message));
+  const [under, atop] = [el("say"), el("heard")];
+  under.textContent = atop.textContent = message;
   clearTimeout(hush);
-  hush = window.setTimeout(() => places.forEach((p) => (p.textContent = "")), 6000);
+  hush = window.setTimeout(() => {
+    under.textContent = "";
+    if (!atop.offsetParent) atop.textContent = "";
+  }, 6000);
 }
 /** 누른 단추에서 바로 답한다. 알림이 화면 밖에 있어도 무슨 일이 났는지 안다. */
 function reply(button: HTMLElement | null, message: string, stay = 2200) {

@@ -95,6 +95,22 @@ for (const [name, size] of [["휴대폰", PHONE], ["컴퓨터", DESK]]) {
     assert.equal(await held(page), mended);
   });
 
+  test(`${name}: 알림이 뜬 지 한참 지나도 카드 단추는 제자리에 있다`, async (t) => {
+    const page = await visit(t, "", size);
+    await paste(page, Array(5).fill(REVIEW).join("\n\n"));
+    await page.clock.install();
+    await page.locator("[data-do=bulk]:visible").last().click();
+    await page.waitForTimeout(900);
+    const heard = page.locator("[data-heard]");
+    assert.match(await heard.innerText(), /곳을 고쳤다/, "카드 머리에 알림이 보여야 한다");
+    const place = async () => (await page.locator("[data-card] [data-do=keep]").boundingBox()).y;
+    const before = await place();
+    await page.clock.fastForward(8000);
+    assert.equal(await place(), before, "저절로 밀리면 누르려던 단추를 헛누른다");
+    await page.locator("[data-card] [data-do=keep]").click();
+    assert.equal(await heard.textContent(), "", "카드가 바뀌면 지난 알림은 지운다");
+  });
+
   test(`${name}: 고친 자리를 누르면 앞 글을 보이고 그 자리만 되돌린다`, async (t) => {
     const page = await visit(t, "", size);
     const spots = page.locator("[data-mirror] [data-s]");
@@ -223,6 +239,8 @@ test("인터넷이 끊겨도 줄을 긋고, 글은 어디로도 보내지 않는
   t.after(() => context.close());
   const page = await context.newPage();
   await page.goto(site.origin, { waitUntil: "networkidle" });
+  // 한가할 때 미리 받는 그림 코드까지 받은 뒤에 끊는다.
+  await page.waitForFunction(() => performance.getEntriesByType("resource").some((r) => /\/picture\./.test(r.name)));
   const sent = [];
   page.on("request", (r) => sent.push(`${r.method()} ${r.url()} ${r.postData() ?? ""}`));
   await context.setOffline(true);
