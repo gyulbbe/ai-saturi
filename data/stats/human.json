@@ -18,7 +18,7 @@
   ],
   [
    1.5,
-   107.2
+   107.1
   ],
   [
    2,
@@ -1149,10 +1149,10 @@
    "advicePer10k": 0.94
   },
   "label": {
-   "share": 2.47,
-   "adviceShare": 2.41,
-   "per10k": 2.316,
-   "advicePer10k": 1.948
+   "share": 2.46,
+   "adviceShare": 2.39,
+   "per10k": 2.309,
+   "advicePer10k": 1.915
   },
   "gwalho-deung": {
    "share": 3.55,
@@ -1161,16 +1161,16 @@
    "advicePer10k": 2.99
   },
   "beonho": {
-   "share": 3.76,
-   "adviceShare": 5.62,
-   "per10k": 5.207,
-   "advicePer10k": 7.388
+   "share": 3.75,
+   "adviceShare": 5.6,
+   "per10k": 5.193,
+   "advicePer10k": 7.327
   },
   "geulmeori": {
-   "share": 2.52,
-   "adviceShare": 2.42,
-   "per10k": 3.419,
-   "advicePer10k": 2.74
+   "share": 2.43,
+   "adviceShare": 2.34,
+   "per10k": 3.289,
+   "advicePer10k": 2.632
   },
   "vs": {
    "share": 0.86,
@@ -1755,7 +1755,7 @@
   "jeonmun": 1.095,
   "wiju": 0.63,
   "bunwigi": 1.292,
-  "label": 2.281,
+  "label": 2.275,
   "gwalho-deung": 2.15,
   "vs": 0.57,
   "jul-pyo": 0.306,

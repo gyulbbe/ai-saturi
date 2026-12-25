@@ -2,35 +2,40 @@
 //   AI 글   : data/raw/results/<주>/<질문>.json.gz  (GenRank API 의 responses[].response_text)
 //   사람 글 : data/corpus/mc4-ko/*.json.gz          (mC4 한국어판, 2013~2020년 웹 글, ODC-BY)
 
-import { createReadStream, existsSync, readdirSync } from "node:fs";
+import { createReadStream, existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { createGunzip } from "node:zlib";
 import { countWords, flatten, hangulRatio } from "../../engine/normalize.mjs";
 import { RAW, ROOT, readJsonGz } from "./genrank.mjs";
+import * as base from "./models.mjs";
+import { renamed } from "./turns.mjs";
 
-/** GenRank 의 모델 번호를 고장 이름으로 묶는다. line 은 같은 집안을 가리킨다. */
-export const MODELS = {
-  "openai/gpt-6-luna": { id: "chatgpt", line: "chatgpt" },
-  "anthropic/claude-haiku-5.5": { id: "claude", line: "claude" },
-  "google/gemini-3.5-flash-lite": { id: "gemini", line: "gemini" },
-  "serpapi/google-ai-overview": { id: "google", line: "google" },
-  "serpapi/naver-ai-mode": { id: "naver-tab", line: "naver-tab" },
-  "serpapi/naver-ai-overview": { id: "naver-brief", line: "naver-brief" },
-  "openai/gpt-5.4-mini": { id: "gpt-5-4", line: "chatgpt" },
-  "openai/gpt-5.6-luna": { id: "gpt-5-6", line: "chatgpt" },
-  "anthropic/claude-haiku-4.5": { id: "claude-4-5", line: "claude" },
-  "anthropic/claude-sonnet-5": { id: "claude-5", line: "claude" },
-  "google/gemini-3-flash-preview": { id: "gemini-3", line: "gemini" },
-  "google/gemini-3.1-flash-lite": { id: "gemini-3-1", line: "gemini" },
-  "google/gemini-3.7-flash": { id: "gemini-3-7", line: "gemini" },
-  "google/gemini-3.6-flash": { id: "gemini-3-6", line: "gemini" },
-  "serpapi/google-ai-mode": { id: "google-mode", line: "google" },
-  "serpapi/bing-copilot": { id: "copilot", line: "copilot" },
-  "perplexity/sonar": { id: "sonar", line: "sonar" },
-  "x-ai/grok-4.3": { id: "grok", line: "grok" },
-  "meta/muse-spark-1.3-contributor": { id: "meta", line: "meta" },
+/** GenRank 의 모델 번호마다 어느 섬이나 옛 모델인지 */
+const NUMBERS = {
+  "openai/gpt-6-luna": { id: "chatgpt" },
+  "anthropic/claude-haiku-5.5": { id: "claude" },
+  "google/gemini-3.5-flash-lite": { id: "gemini" },
+  "serpapi/google-ai-overview": { id: "google" },
+  "serpapi/naver-ai-mode": { id: "naver-tab" },
+  "serpapi/naver-ai-overview": { id: "naver-brief" },
+  "openai/gpt-5.4-mini": { id: "gpt-5-4" },
+  "openai/gpt-5.6-luna": { id: "gpt-5-6" },
+  "anthropic/claude-haiku-4.5": { id: "claude-4-5" },
+  "anthropic/claude-sonnet-5": { id: "claude-5" },
+  "google/gemini-3-flash-preview": { id: "gemini-3" },
+  "google/gemini-3.1-flash-lite": { id: "gemini-3-1" },
+  "google/gemini-3.7-flash": { id: "gemini-3-7" },
+  "google/gemini-3.6-flash": { id: "gemini-3-6" },
+  "serpapi/google-ai-mode": { id: "google-mode" },
+  "serpapi/bing-copilot": { id: "copilot" },
+  "perplexity/sonar": { id: "sonar" },
+  "x-ai/grok-4.3": { id: "grok" },
+  "meta/muse-spark-1.3-contributor": { id: "meta" },
 };
+/** 이 사전을 적은 뒤에 바뀐 모델. scripts/refresh.mjs 가 찾아서 적는다. */
+export const TURNS = JSON.parse(readFileSync(join(ROOT, "data", "models.json"), "utf8"));
+export const { models: MODELS, lands: LANDS, retired: RETIRED } = renamed({ models: NUMBERS, lands: base.LANDS, retired: base.RETIRED }, TURNS);
 export const LIVE = ["chatgpt", "claude", "gemini", "google", "naver-tab", "naver-brief"];
 
 /**

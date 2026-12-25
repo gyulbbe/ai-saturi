@@ -9,9 +9,9 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { HUMAN, RUMORS, WORDS } from "../engine/lexicon.mjs";
 import { RAW, readJsonGz, ROOT } from "./lib/genrank.mjs";
-import { weeksOnDisk } from "./lib/corpus.mjs";
-import { LANDS, RETIRED } from "./lib/models.mjs";
+import { LIVE as live, TURNS, weeksOnDisk } from "./lib/corpus.mjs";
 import { ENTRIES, tallyEach, tallyHuman, tallyWeek } from "./lib/tally.mjs";
+import { whoThen } from "./lib/turns.mjs";
 
 const { values } = parseArgs({ options: { human: { type: "boolean", default: false } } });
 const OUT = join(ROOT, "data", "stats");
@@ -19,7 +19,6 @@ await mkdir(OUT, { recursive: true });
 const save = (name, data) => writeFile(join(OUT, name), JSON.stringify(data, null, 1) + "\n");
 const load = async (name) => JSON.parse(await readFile(join(OUT, name), "utf8"));
 const round = (n, d = 2) => Number(n.toFixed(d));
-const live = LANDS.map((l) => l.id);
 /** 말투 거리와 섬 짚기에 쓰는 표제어. 사람 글 말뭉치에서 지워진 서식은 뺀다. */
 const SPOKEN = WORDS.filter((w) => !w.form);
 
@@ -119,12 +118,15 @@ for (const w of [...new Set([...Object.keys(before.weeks), ...disk])].sort()) {
   // 원문이 없는 주는 전에 센 것을 새 사전의 차례로 옮긴다. 새로 넣은 말은 셀 수 없으므로 세지 못했다고 적어 둔다.
   const moved = before.ids.map((id) => ids.indexOf(id));
   const carry = ([fair, full, ...counts]) => [fair, full, ...counts.flatMap((k, i) => (i % 2 === 0 && moved[k] >= 0 ? [moved[k], counts[i + 1]] : []))];
-  history[w] = Object.fromEntries(Object.entries(before.weeks[w]).map(([model, rows]) => [model, Object.fromEntries(Object.entries(rows).map(([q, row]) => [q, carry(row)]))]));
+  history[w] = Object.fromEntries(Object.entries(before.weeks[w]).map(([model, rows]) => [whoThen(model, w, TURNS), Object.fromEntries(Object.entries(rows).map(([q, row]) => [q, carry(row)]))]));
   const lost = ids.filter((id) => !before.ids.includes(id) || before.blank[w]?.includes(id));
   if (lost.length) blank[w] = lost;
 }
+// 숫자를 보인 자리에서 그 질문으로 이을 수 있게 패널의 질문도 차례대로 적는다.
+const { questions: titles } = await readJsonGz(join(RAW, "index", "questions.json.gz"));
+const said = new Map(titles.map((q) => [q.slug, q.text]));
 const lines = (map, write) => `{${Object.entries(map).map(([k, v]) => `\n${JSON.stringify(k)}:${write(v)}`).join(",")}}`;
-await writeFile(join(OUT, "weeks.json"), `{"panel":${panel.length},"ids":${JSON.stringify(ids)},"blank":${JSON.stringify(blank)},"weeks":${lines(history, (models) => lines(models, JSON.stringify))}}\n`);
+await writeFile(join(OUT, "weeks.json"), `{"panel":${panel.length},"asked":${JSON.stringify(panel.map((slug) => [slug, said.get(slug)]))},"ids":${JSON.stringify(ids)},"blank":${JSON.stringify(blank)},"weeks":${lines(history, (models) => lines(models, JSON.stringify))}}\n`);
 
 // ── 섬마다 1만 어절에 몇 번 (지도와 말투 맞히기에 쓴다) ────────────────────
 const rates = Object.fromEntries(live.map((m) => {
@@ -136,8 +138,5 @@ rates.saram = { words: human.words, per10k: SPOKEN.map((w) => round(Math.max(hum
 const scan = Object.fromEntries(live.map((m) => [m, SPOKEN.map((w) => round((now.total[m].scan.tf[ENTRIES.indexOf(w)] / now.total[m].scan.words) * 1e4, 2))]));
 scan.saram = SPOKEN.map((w) => human.scan[w.id]);
 await save("profile.json", { week: latest, ids: SPOKEN.map((w) => w.id), rates, scan });
-const known = new Set([...live, ...RETIRED.map((r) => r.id)]);
-const strangers = Object.keys(now.total).filter((m) => !known.has(m));
-if (strangers.length) console.log(`처음 보는 모델: ${strangers.join(", ")}. scripts/lib/models.mjs 에 이름을 붙인다.`);
 const count = (g) => WORDS.filter((w) => entries[w.id].grade === g).length;
 console.log(`${latest} 주까지 ${Object.keys(history).length}개 주. 빨간 줄 ${count("red")}, 연필 줄 ${count("pencil")}, 긋지 않음 ${count("none")}: ${WORDS.filter((w) => entries[w.id].grade === "none").map((w) => w.head).join(", ")}`);

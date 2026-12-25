@@ -8,10 +8,9 @@ import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { findAll, HUMAN, splitSentences, WORDS } from "../engine/index.mjs";
-import { plain, quotableIn, readAnswers, weeksOnDisk } from "./lib/corpus.mjs";
+import { LANDS, plain, quotableIn, readAnswers, RETIRED, weeksOnDisk } from "./lib/corpus.mjs";
 import { distance, JUMP, rateOf, shared, stepsOf, sumOf } from "./lib/drift.mjs";
 import { ROOT } from "./lib/genrank.mjs";
-import { LANDS, RETIRED } from "./lib/models.mjs";
 
 const OUT = join(ROOT, "data", "stats");
 const load = async (path) => JSON.parse(await readFile(path, "utf8"));

@@ -17,6 +17,7 @@ export const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 export const RAW = join(ROOT, "data", "raw");
 
 export class QuotaError extends Error {}
+/** status 는 HTTP 응답 번호다. 응답을 받지 못했거나 받은 것이 비었으면 0 이고, 까닭은 code(TIMEOUT, NETWORK, EMPTY)에 적는다. */
 export class ApiError extends Error {
   constructor(status, code, message) {
     super(message);
@@ -26,6 +27,8 @@ export class ApiError extends Error {
 }
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+/** 시간이 넘은 것과 닿지 못한 것을 가른다. 화면에 뜨는 말이 다르다. */
+const cut = (error, path) => new ApiError(0, error.name === "TimeoutError" ? "TIMEOUT" : "NETWORK", `연결 실패: ${path} (${error.name})`);
 
 export async function readJsonGz(path) {
   return JSON.parse(gunzipSync(await readFile(path)).toString("utf8"));
@@ -40,13 +43,18 @@ export async function writeJsonGz(path, value) {
 
 export class Genrank {
   #key;
+  #fetch;
+  #sleep;
   #resumeAt = 0;
 
-  constructor({ key = process.env.GENRANK_API_KEY, language = "ko", reserve = 0, log = console.log } = {}) {
+  /** fetch 와 sleep 은 시험할 때만 갈아 끼운다. */
+  constructor({ key = process.env.GENRANK_API_KEY, language = "ko", reserve = 0, log = console.log, fetch = globalThis.fetch, sleep: rest = sleep } = {}) {
     if (!key || !key.trim()) {
       throw new Error("GENRANK_API_KEY 가 비어 있습니다. .env.example 을 .env 로 복사해 키를 넣고 node --env-file=.env 로 실행하세요.");
     }
     this.#key = key.trim();
+    this.#fetch = fetch;
+    this.#sleep = rest;
     this.language = language;
     this.reserve = reserve;
     this.log = log;
@@ -76,7 +84,10 @@ export class Genrank {
 
     const response = await this.#send(url, saved?.etag);
     if (response.status === 304) return saved.body;
-    const body = await response.json();
+    const body = await response.json().catch((error) => {
+      // JSON 이 깨졌을 때 나는 오류 글에는 받은 답의 앞부분이 섞이므로 그대로 던지지 않는다.
+      throw error instanceof SyntaxError ? new ApiError(response.status, "BAD_JSON", `${response.status} JSON 이 아닌 응답: ${url.pathname}`) : cut(error, url.pathname);
+    });
     if (store) {
       await writeJsonGz(store, {
         etag: response.headers.get("etag"),
@@ -92,11 +103,11 @@ export class Genrank {
   async #send(url, etag) {
     for (let attempt = 1; ; attempt++) {
       const wait = this.#resumeAt - Date.now();
-      if (wait > 0) await sleep(wait);
+      if (wait > 0) await this.#sleep(wait);
 
       let response;
       try {
-        response = await fetch(url, {
+        response = await this.#fetch(url, {
           headers: {
             Authorization: `Bearer ${this.#key}`,
             Accept: "application/json",
@@ -105,8 +116,8 @@ export class Genrank {
           signal: AbortSignal.timeout(60_000),
         });
       } catch (error) {
-        if (attempt >= 5) throw new ApiError(0, "NETWORK", `연결 실패: ${url.pathname} (${error.name})`);
-        await sleep(2000 * 2 ** attempt);
+        if (attempt >= 5) throw cut(error, url.pathname);
+        await this.#sleep(2000 * 2 ** attempt);
         continue;
       }
       this.calls++;
@@ -119,7 +130,7 @@ export class Genrank {
         throw new QuotaError(`한도를 다 썼습니다. 남은 건수: 오늘 ${problem.remaining?.day ?? "?"}, 이번 달 ${problem.remaining?.month ?? "?"}`);
       }
       if ((response.status === 429 || response.status >= 500) && attempt < 6) {
-        await sleep(Math.max(retryAfter * 1000, 1500 * 2 ** attempt));
+        await this.#sleep(Math.max(retryAfter * 1000, 1500 * 2 ** attempt));
         continue;
       }
       throw new ApiError(response.status, problem.code ?? "UNKNOWN", `${response.status} ${problem.code ?? ""} ${url.pathname}${url.search}`);

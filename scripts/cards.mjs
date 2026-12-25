@@ -7,9 +7,9 @@ import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { countWords, scan, splitSentences } from "../engine/index.mjs";
-import { GRAVE, LIVE, quotableIn, readAnswers, secondLevel, weeksOnDisk } from "./lib/corpus.mjs";
+import { GRAVE, LIVE, quotableIn, readAnswers, RETIRED, secondLevel, TURNS, weeksOnDisk } from "./lib/corpus.mjs";
 import { ROOT } from "./lib/genrank.mjs";
-import { RETIRED } from "./lib/models.mjs";
+import { whoThen } from "./lib/turns.mjs";
 
 const OUT = join(ROOT, "data", "stats");
 const load = async (path) => JSON.parse(await readFile(path, "utf8"));
@@ -26,10 +26,12 @@ const reds = (text) => scan(text).filter((h) => stats.entries[h.id].grade === "r
 const file = join(OUT, "cards.json");
 const kept = new Map(existsSync(file) ? (await load(file)).cards.map((c) => [c.slug, c]) : []);
 const inPanel = new Set(panel);
+/** 전에 적은 조사지에서 옛 모델의 첫마디만 추린다. 그 뒤에 모델이 바뀌었으면 그때의 답도 옛 모델의 것이다. */
+const oldOf = (card) => ({ ...card?.old, ...Object.fromEntries(Object.entries(card?.now ?? {}).flatMap(([land, { first, words, red }]) => (whoThen(land, card.week, TURNS) === land ? [] : [[whoThen(land, card.week, TURNS), { week: card.week, first, words, red }]]))) });
 const cards = new Map();
 for (const { doc, list } of answers) {
   if (!inPanel.has(doc.slug) || !list.length) continue;
-  if (!cards.has(doc.slug)) cards.set(doc.slug, { slug: doc.slug, week, text: doc.question, field: second(doc.category)?.key ?? null, now: {}, old: kept.get(doc.slug)?.old ?? {} });
+  if (!cards.has(doc.slug)) cards.set(doc.slug, { slug: doc.slug, week, text: doc.question, field: second(doc.category)?.key ?? null, now: {}, old: oldOf(kept.get(doc.slug)) });
   cards.get(doc.slug).now[doc.model] = { first: clip(list[0]), last: list.length > 2 ? clip(list.at(-1)) : null, words: doc.words, red: reds(doc.text) };
 }
 // 옛 모델은 마지막으로 잰 주의 첫마디만 남긴다. 원문이 없는 주는 전에 뽑아 둔 것을 그대로 쓴다.

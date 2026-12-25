@@ -9,11 +9,11 @@
    "human": 10825,
    "lands": {
     "chatgpt": 76.6,
-    "claude": 58.6,
+    "claude": 58.4,
     "gemini": 68.5,
-    "google": 44,
+    "google": 43.9,
     "naver-tab": 53.5,
-    "naver-brief": 57.2
+    "naver-brief": 57.1
    }
   },
   "80": {
@@ -39,7 +39,7 @@
    "human": 10003,
    "lands": {
     "chatgpt": 91.5,
-    "claude": 84.6,
+    "claude": 84.7,
     "gemini": 89.5,
     "google": 55.8,
     "naver-tab": 84.4,
@@ -54,9 +54,9 @@
    "human": 10825,
    "lands": {
     "chatgpt": 86.6,
-    "claude": 95.6,
+    "claude": 95.5,
     "gemini": 94.8,
-    "google": 77.2,
+    "google": 77.1,
     "naver-tab": 96.9,
     "naver-brief": 93.5
    }
@@ -69,7 +69,7 @@
    345
   ],
   "claude": [
-   210,
+   209,
    268,
    319
   ],

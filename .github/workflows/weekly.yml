@@ -51,10 +51,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node scripts/check-secrets.mjs
-          git add data/stats data/status.json
+          git add data/stats data/status.json data/models.json
           git diff --cached --quiet && echo "바뀐 것이 없다" && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "새 주의 숫자로 바꾼다 ($(node -p "require('./data/stats/latest.json').week"))"
+          trouble=$(node -p "require('./data/status.json').trouble")
+          if [ -n "$trouble" ]; then message="새 주의 답을 받지 못한 까닭을 적는다 ($trouble)"
+          elif git diff --cached --quiet -- data/stats/latest.json; then message="새 주가 나왔는지 확인한 날을 적는다"
+          else message="새 주의 숫자로 바꾼다 ($(node -p "require('./data/stats/latest.json').week"))"; fi
+          git commit -m "$message"
           git push
           gh workflow run deploy.yml

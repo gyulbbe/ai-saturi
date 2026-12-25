@@ -61,9 +61,11 @@ if (mode === "--staged") {
 } else if (mode === "--history") {
   let log = "";
   try {
-    log = git("log", "--all", "-p", "--no-color", "--format=commit %h").toString("utf8");
-  } catch {
     // 커밋이 아직 없으면 볼 것도 없다.
+    if (Number(git("rev-list", "--all", "--count"))) log = git("log", "--all", "-p", "--no-color", "--format=commit %h").toString("utf8");
+  } catch {
+    console.error("지난 커밋을 읽지 못해 키 검사를 하지 못했다.");
+    process.exit(1);
   }
   let commit = "";
   let file = "";

@@ -4407,11 +4407,11 @@
   "geulmeori": [
    {
     "land": "google",
-    "text": "- 수업 일지와 회원 1:1 케어가 중요할 때.",
+    "text": "- 추천 대상: 글자와 낱말에 관심을 보이는 유아.",
     "from": 0,
     "to": 1,
-    "slug": "industry-booking-best-general-2",
-    "question": "필라테스나 PT샵 회원 관리 프로그램 뭐가 좋아?"
+    "slug": "baby-toys-best-sensory-toys-2",
+    "question": "아기 사운드북 인기 있는 거 추천해 줘"
    },
    {
     "land": "naver-brief",

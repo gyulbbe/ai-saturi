@@ -3,10 +3,11 @@
 import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
+import { eojeol, lay } from "../../engine/against.mjs";
 import { HUMAN, RUMORS, WORDS } from "../../engine/lexicon.mjs";
 import { countWords } from "../../engine/normalize.mjs";
 import { findAll, scan } from "../../engine/proofread.mjs";
-import { plain, readAnswers, readHuman } from "./corpus.mjs";
+import { LIVE, plain, readAnswers, readHuman } from "./corpus.mjs";
 
 export const ENTRIES = [...WORDS, ...HUMAN, ...RUMORS];
 const STRUCTURE = new Set(["짜임", "기호"]);
@@ -45,7 +46,10 @@ function tallyScan(bucket, ids, words) {
 }
 const empty = () => ({ docs: 0, words: 0, df: new Array(ENTRIES.length).fill(0), tf: new Array(ENTRIES.length).fill(0) });
 
-async function work({ job, week, shard, part, parts, slugs }) {
+/** 이보다 짧은 글은 어절 몇 개에 비율이 흔들려서 대 보지 않는다. */
+const LEAST = 40;
+
+async function work({ job, week, shard, part, parts, slugs, things }) {
   const out = {};
   const marks = {};
   if (job === "ai") {
@@ -68,6 +72,15 @@ async function work({ job, week, shard, part, parts, slugs }) {
       });
       (out[doc.model] ??= {})[slugs.indexOf(doc.slug)] = [countWords(fair.text), doc.words, ...counts];
     });
+  } else if (job === "against") {
+    const kits = things.map(({ words, said }) => ({ words: new Set(words), said: new Set(said) }));
+    const texts = shard === undefined ? (await readAnswers(week)).filter((d) => LIVE.includes(d.model)) : readHuman({ only: shard });
+    let i = 0;
+    for await (const { text, words, root = "" } of texts) {
+      if (i++ % parts !== part || words < LEAST) continue;
+      const list = eojeol(text, scan(text));
+      (out.rows ??= []).push([root, ...kits.map((t) => (lay(list, (w) => t.words.has(w.said) || w.heads.some((id) => t.said.has(id))).same / list.length) * 100)]);
+    }
   } else {
     let i = 0;
     for await (const piece of readHuman({ only: shard })) {
@@ -133,6 +146,16 @@ export async function tallyWeek(week, parts = 4) {
     for (const k in m) (marks[k] ??= []).push(...m[k]);
   }
   return { total, marks };
+}
+
+/**
+ * 글마다 물건마다, 그 물건을 물은 답에도 나온 어절이 100개 가운데 몇인지 잰다. week 를 주면 그 주의 답을, 안 주면 사람 글을 잰다.
+ * @param {{ words: string[], said: string[] }[]} things 물건마다 그 답에 나온 어절과 표제어
+ * @returns {Promise<[root: string, ...shares: number[]][]>}
+ */
+export async function tallyAgainst(things, week, shards = 4, parts = week ? 6 : 3) {
+  const jobs = (week ? [undefined] : Array.from({ length: shards }, (_, i) => i)).flatMap((shard) => Array.from({ length: parts }, (_, part) => ({ job: "against", week, shard, part, parts, things })));
+  return (await run(jobs)).flatMap(({ out }) => out.rows ?? []);
 }
 
 export async function tallyHuman(shards = 4, parts = 2) {

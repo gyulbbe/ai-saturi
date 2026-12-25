@@ -1,4 +1,4 @@
-// 고장과 세대. GenRank 가 재 온 모델을 집안(line)별로 묶고, 사람이 부르는 이름을 붙인다.
+// 섬과 옛 모델. GenRank 가 재 온 모델에 사람이 부르는 이름을 붙인다. 이것을 적은 뒤에 바뀐 모델은 data/models.json 에 있다.
 
 export const LANDS = [
   { id: "chatgpt", name: "챗GPT", model: "GPT-6 Luna", mark: "●", particle: "챗GPT는" },
@@ -13,8 +13,8 @@ export const LANDS = [
 export const RETIRED = [
   { id: "gpt-5-4", name: "GPT-5.4 mini", successor: "chatgpt" },
   { id: "gpt-5-6", name: "GPT-5.6 Luna", successor: "chatgpt" },
-  { id: "claude-4-5", name: "Haiku 4.5", successor: "claude" },
-  { id: "claude-5", name: "Sonnet 5", successor: "claude" },
+  { id: "claude-4-5", name: "Claude Haiku 4.5", successor: "claude" },
+  { id: "claude-5", name: "Claude Sonnet 5", successor: "claude" },
   { id: "gemini-3", name: "Gemini 3 Flash", successor: "gemini" },
   { id: "gemini-3-1", name: "Gemini 3.1 Flash Lite", successor: "gemini" },
   { id: "gemini-3-7", name: "Gemini 3.7 Flash", successor: "gemini" },

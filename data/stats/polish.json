@@ -2,10 +2,10 @@
  "memos": 24,
  "listed": 20,
  "plain": {
-  "per100": 8,
+  "per100": 7.8,
   "words": 74,
   "clean": 3,
-  "red": 149,
+  "red": 145,
   "unlisted": 69,
   "located": 2,
   "rows": [
@@ -150,16 +150,16 @@
     "red": 1,
     "unlisted": 1,
     "per100": 1.7,
-    "rare": 107.2,
+    "rare": 107.1,
     "best": "saram"
    },
    {
     "id": "c1",
     "words": 95,
-    "red": 8,
+    "red": 4,
     "unlisted": 3,
-    "per100": 8.4,
-    "rare": 0.4,
+    "per100": 4.2,
+    "rare": 4.9,
     "best": "saram"
    },
    {
@@ -231,7 +231,7 @@
   "per100": 1.4,
   "words": 71,
   "clean": 7,
-  "red": 48,
+  "red": 44,
   "unlisted": 27,
   "located": 2,
   "rows": [
@@ -304,7 +304,7 @@
     "red": 2,
     "unlisted": 2,
     "per100": 1.8,
-    "rare": 107.2,
+    "rare": 107.1,
     "best": "saram"
    },
    {
@@ -313,7 +313,7 @@
     "red": 2,
     "unlisted": 1,
     "per100": 1.6,
-    "rare": 107.2,
+    "rare": 107.1,
     "best": "saram"
    },
    {
@@ -382,10 +382,10 @@
    {
     "id": "c1",
     "words": 94,
-    "red": 5,
+    "red": 1,
     "unlisted": 1,
-    "per100": 5.3,
-    "rare": 2,
+    "per100": 1.1,
+    "rare": 204.2,
     "best": "saram"
    },
    {
