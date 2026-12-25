@@ -49,7 +49,7 @@ const rowOf = (kind: "plain" | "asked") => polish[kind].rows.find((r) => r.id ==
       <p class="mt-3 max-w-[42rem]">후기, 공지, 메일로 다듬을 메모 {polish.memos}편을 클로드(Opus 5.6)에게 맡겼다. 한 번은 그냥 맡기고, 한 번은 클로드용 부탁말을 붙여 맡겼다. 부탁말의 입버릇은 GenRank.com이 묻는 클로드({landOf("claude").model})의 답에서 셌으니 시험한 모델과 꼭 같지는 않다. 그래도 부탁말에 이름을 적어 막은 말 {polish.listed}가지만 사라진 것이 아니라 적지 않은 말도 함께 사라졌고, 메모에 없던 말을 덧붙이지 않아 글이 짧아졌다. 그냥 맡긴 글을 <a href={to("/")} class="hover:text-pen underline underline-offset-4">교정지</a>에 붙이고 ‘한꺼번에 고치기’만 눌러 본 결과도 함께 적었다.</p>
       <div class="max-md:-mx-5 max-md:overflow-x-auto max-md:px-5">
       <table class="mt-6 w-full max-w-[46rem] text-right tabular-nums max-md:min-w-[31rem]">
-        <thead><tr class="text-pencil text-sm [&>th]:py-2 [&>th]:pl-3 [&>th]:align-bottom [&>th]:font-normal"><td></td><th scope="col">그냥</th><th scope="col">한꺼번에 고쳐서</th><th scope="col">부탁말 붙여서</th></tr></thead>
+        <thead><tr class="text-pencil text-sm"><td></td><th scope="col" class="py-2 pl-3 align-bottom font-normal">그냥</th><th scope="col" class="py-2 pl-3 align-bottom font-normal">한꺼번에 고쳐서</th><th scope="col" class="py-2 pl-3 align-bottom font-normal">부탁말 붙여서</th></tr></thead>
         <tbody class="[&_td]:py-3 [&_th]:py-3 [&_th]:text-left [&_th]:font-normal [&_tr]:border-t [&_tr]:border-hair">
           <tr><th scope="row">100어절에 빨간 줄(가운데값)</th>{ways.map((w, i) => <td class:list={["text-2xl font-semibold", i > 0 && "text-pen"]}>{per(w.per100)}</td>)}</tr>
           <tr><th scope="row">{polish.memos}편에 그어진 빨간 줄</th>{ways.map((w) => <td>{w.red}곳</td>)}</tr>

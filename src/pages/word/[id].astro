@@ -77,8 +77,8 @@ const said = `${top.name}의 답 100편 가운데 ${per(e.share[top.id])}편`;
 
       <div class="space-y-12">
         <figure class="print:max-w-sm">
-          <SeaChart label={`‘${head}’를 쓰는 섬. ${lands.map((l) => `${l.name} ${per(e.share[l.id])}`).join(", ")}${saram === null ? "" : `, 사람 ${per(saram)}`}`} share={e.share} human={saram} />
-          <figcaption class="text-pencil mt-3 text-sm leading-6">빗금이 짙을수록 그 섬에서 자주 쓴다. 숫자는 100편 가운데 몇 편.</figcaption>
+          <SeaChart label={`${j(`‘${head}’`, "를")} 쓰는 섬. ${lands.map((l) => `${l.name} ${per(e.share[l.id])}`).join(", ")}${saram === null ? "" : `, 사람 ${per(saram)}`}`} share={e.share} human={saram} />
+          <figcaption><Source class="mt-3" what="빗금이 짙을수록 그 섬에서 자주 쓴다. 숫자는 100편 가운데 몇 편." from={(list[1] ?? seenAt(w.id, e.top) ?? seenAt(w.id, top.id))!} /></figcaption>
         </figure>
         {thick.length > 0 && (
           <section>

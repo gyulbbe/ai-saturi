@@ -1,4 +1,6 @@
 import { LANDS, RETIRED } from "../../scripts/lib/models.mjs";
+import { renamed } from "../../scripts/lib/turns.mjs";
+import turnsFile from "../../data/models.json";
 import cardsFile from "../../data/stats/cards.json";
 import crosscheckFile from "../../data/stats/crosscheck.json";
 import fieldsFile from "../../data/stats/fields.json";
@@ -34,8 +36,9 @@ type Said = { text: string; marks: [number, number][] };
 /** 이름은 그대로인데 말투가 크게 옮겨 간 때 */
 export type Turn = { land: LandId; from: string; to: string; asked: number; ri: number; length: [number, number]; near: { id: string; before: number; after: number }; up: Shift[]; down: Shift[]; pairs: { slug: string; question: string; before: Said; after: Said }[] };
 
-export const lands = LANDS as Land[];
-export const retired = RETIRED as { id: string; name: string; successor: LandId | null }[];
+const models = renamed({ models: {}, lands: LANDS, retired: RETIRED }, turnsFile as []);
+export const lands = models.lands as Land[];
+export const retired = models.retired as { id: string; name: string; successor: LandId | null }[];
 export const landOf = (id: string) => lands.find((l) => l.id === id)!;
 
 export const words = WORDS;
@@ -55,7 +58,14 @@ export const voices = landsFile.lands as unknown as Record<LandId, { open: Line[
 export const fields = fieldsFile.fields as unknown as Field[];
 export const cards = cardsFile.cards as unknown as Card[];
 export const quiz = quizFile.quiz as unknown as Quiz[];
-const history = weeksFile as unknown as { panel: number; ids: string[]; weeks: Record<string, Record<string, Record<string, number[]>>> };
+/** 브라우저가 답을 매길 때 쓰는 꼴. head 는 답을 가르는 말, share 는 고를 수 있는 AI 가 저마다 그 말을 답 100편에 몇 편에서 쓰는지다. */
+export type Exam = Quiz & { head: string; particle: string; share: Record<string, string> };
+export function exam(q: Quiz): Exam {
+  const { head } = wordOf(q.tell);
+  const { share } = latest.entries[q.tell];
+  return { ...q, head, particle: josa(head, "를"), share: Object.fromEntries([q.land, ...q.others].map((l) => [l, per(share[l])])) };
+}
+const history = weeksFile as unknown as { panel: number; asked: [slug: string, question: string][]; ids: string[]; weeks: Record<string, Record<string, Record<string, number[]>>> };
 /** 늘 던져 온 질문(패널)의 답만 센 여러 주 */
 export const weeks = Object.keys(history.weeks);
 export const panelSize = history.panel;
@@ -103,9 +113,17 @@ export const lines = (["chatgpt", "claude", "gemini"] as LandId[]).map((land) =>
   });
   // 모델마다 답을 못 받은 질문이 조금씩 달라서, 모두에 답이 있는 질문만 센다.
   const same = shared(...seen.map((m) => m.rows)) as Set<string>;
+  /** 지금 모델이 그 말을 쓴 질문. 쓴 답이 없으면 견준 질문 가운데 첫 번째를 댄다. */
+  const at = (id: string) => {
+    const k = history.ids.indexOf(id);
+    const used = [...same].find((q) => seen.at(-1)!.rows[q].some((n, i) => i > 1 && i % 2 === 0 && n === k));
+    const [slug, question] = history.asked[Number(used ?? [...same][0])];
+    return { slug, question };
+  };
   return {
     land,
     asked: same.size,
+    at,
     models: seen.map(({ rows, ...m }) => {
       const { answers, df } = sumOf([rows], history.ids.length, same);
       return { ...m, share: Object.fromEntries(history.ids.map((id, i) => [id, (df[i] / answers) * 100])) };
@@ -138,6 +156,16 @@ export function habits(land: LandId, count = 10) {
     .sort((a, b) => b.score - a.score)
     .slice(0, count);
 }
+/** 다른 다섯보다 유난히 자주 하는 말 몇. 서식은 빼고, ‘고르라면’과 ‘하나만 고르라면’처럼 하나가 다른 하나에 든 말은 앞엣것만 고른다. */
+export function tics(land: LandId, count = 3) {
+  const out: ReturnType<typeof habits> = [];
+  for (const h of habits(land, Infinity)) {
+    const { head, kind } = h.word;
+    if (kind === "짜임" || kind === "기호" || out.some((x) => x.word.head.includes(head) || head.includes(x.word.head))) continue;
+    if (out.push(h) === count) break;
+  }
+  return out;
+}
 /** 말투 거리를 '리'로 적은 것. 지도의 거리 1 이 100리다. */
 export const ri = (a: string, b: string) => Math.round(chart.distance[a][b] * 100);
 /** 사람 글 1,000편 가운데 100어절당 빨간 줄이 이보다 많은 글의 수 */
@@ -156,3 +184,20 @@ export const per = (n: number) => (n >= 10 ? String(Math.round(n)) : n >= 1 ? n.
 export const day = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); return `${y}년 ${m}월 ${d}일`; };
 export const shortDay = (iso: string) => { const [, m, d] = iso.split("-").map(Number); return `${m}.${d}`; };
 export const monthDay = (iso: string) => { const [, m, d] = iso.split("-").map(Number); return `${m}월 ${d}일`; };
+
+// ── 근거로 단 곳 ─────────────────────────────────────────────────────
+import loopFile from "../../data/stats/loop.json";
+type NaverId = "naver-brief" | "naver-tab";
+/** 단 쪽의 갈래. own 은 바로 그 질문, question 은 다른 질문, entity 는 브랜드나 인물 하나, other 는 업종과 소식 쪽이다. */
+export type Cited = "own" | "question" | "entity" | "other";
+/** 답에 붙은 근거 주소에서 GenRank.com 을 센 것. same 은 잰 모든 주에 답이 있는 질문만 견준 것이고, said 는 [그 말이 나온 답, 모든 답]이다. */
+export const loop = loopFile as unknown as {
+  week: string;
+  same: Record<NaverId, { asked: number; weeks: [string, number][] }>;
+  last: {
+    lands: Record<NaverId, { kinds: Record<Cited, number>; hosts: [string, number][]; said: { id: string; cited: [number, number]; rest: [number, number] } }>;
+    examples: { slug: string; question: string; land: NaverId; kind: Cited }[];
+  };
+  weeks: Record<string, Record<string, { answers: number; cited: number; panel: string }>>;
+  panel: string[];
+};

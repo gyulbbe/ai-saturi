@@ -1,18 +1,13 @@
 ---
 import Source from "../../components/Source.astro";
 import Page from "../../layouts/Page.astro";
-import { day, j, landOf, lands, latest, per, questionUrl, quiz, to, wordOf } from "../../lib/site";
+import { day, exam, landOf, lands, latest, questionUrl, quiz, to } from "../../lib/site";
 
 const NUMBER = 8;
 const sheet = {
-  week: latest.week,
   number: NUMBER,
   names: Object.fromEntries(lands.map((l) => [l.id, l.name])),
-  items: quiz.map((q) => {
-    const e = latest.entries[q.tell];
-    const { head } = wordOf(q.tell);
-    return { ...q, head: j(head, "를").slice(0, head.length), particle: j(head, "를").slice(head.length), share: Object.fromEntries([q.land, ...q.others].map((l) => [l, per(e.share[l])])) };
-  }),
+  items: quiz.map(exam),
 };
 const first = quiz.find((q) => q.land === "chatgpt")!;
 const marks = ["①", "②", "③", "④"];
@@ -44,13 +39,11 @@ const marks = ["①", "②", "③", "④"];
 
 <script>
   import { clip } from "../../scripts/clip";
-  import { josa } from "../../../engine/index.mjs";
+  import { mark } from "../../scripts/ear";
   import { questionUrl } from "../../lib/links";
-  import { pen } from "../../lib/sheet";
-  import { spread } from "../../scripts/notes";
+  import type { Exam } from "../../lib/site";
 
-  type Item = { land: string; text: string; slug: string; question: string; tell: string; others: string[]; head: string; particle: string; share: Record<string, string> };
-  const { names, items, number, week } = JSON.parse(document.querySelector("[data-items]")!.textContent!) as { names: Record<string, string>; items: Item[]; number: number; week: string };
+  const { names, items, number } = JSON.parse(document.querySelector("[data-items]")!.textContent!) as { names: Record<string, string>; items: Exam[]; number: number };
   const stage = document.querySelector<HTMLElement>("[data-stage]")!;
   const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   const MARKS = ["①", "②", "③", "④"];
@@ -59,7 +52,7 @@ const marks = ["①", "②", "③", "④"];
   const hollow = "border-ink hover:bg-blot inline-flex min-h-12 items-center border px-6 transition-colors";
   const shuffle = <T,>(list: T[]) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
 
-  let paper: { item: Item; choices: string[]; picked?: string }[] = [];
+  let paper: { item: Exam; choices: string[]; picked?: string }[] = [];
   let at = 0;
 
   // ── 들려주기. 기기에 든 한국어 목소리로 읽는다. 목소리가 없으면 단추를 내지 않는다.
@@ -87,7 +80,7 @@ const marks = ["①", "②", "③", "④"];
     const { item, choices } = paper[at];
     stage.innerHTML = `
       <div class="flex min-h-11 items-center justify-between"><p class="text-pencil text-sm">‘<a class="${link}" href="${questionUrl(item.slug)}" target="_blank" rel="noopener">${item.question}</a>’에 한 답</p><button type="button" data-hear hidden class="${link} min-h-11 shrink-0 pl-4 text-[0.95rem]">소리로 듣기</button></div>
-      <p data-line class="font-serif min-h-[9.5rem] pt-3 pb-5 text-2xl leading-[3.1rem] md:min-h-[11rem] md:text-3xl md:leading-[3.8rem]"><b class="font-black">${at + 1}.</b> “${item.text}”</p>
+      <p class="font-serif min-h-[9.5rem] pt-3 pb-5 text-2xl leading-[3.1rem] md:min-h-[11rem] md:text-3xl md:leading-[3.8rem]"><b class="font-black">${at + 1}.</b> “<span data-line>${item.text}</span>”</p>
       <ol class="grid gap-x-6 sm:grid-cols-2">${choices.map((l, i) => `<li><button type="button" data-pick="${l}" class="border-hair hover:border-ink disabled:border-hair flex min-h-14 w-full items-center gap-3 border-b text-left text-lg transition-colors"><span class="relative" aria-hidden="true">${MARKS[i]}</span><span>${names[l]}</span></button></li>`).join("")}</ol>
       <div data-note aria-live="polite" class="mt-6 md:min-h-[11rem]"><p class="text-pencil text-sm tabular-nums">${number}문제 가운데 ${at + 1}번째</p></div>`;
     findVoice();
@@ -96,24 +89,8 @@ const marks = ["①", "②", "③", "④"];
     const now = paper[at];
     if (now.picked) return;
     now.picked = picked;
-    const { item } = now;
-    const right = picked === item.land;
-    stage.querySelectorAll<HTMLButtonElement>("[data-pick]").forEach((b) => {
-      b.disabled = true;
-      const good = b.dataset.pick === item.land;
-      // 답안지에 빨간 색연필로 매긴다. 맞은 번호에 동그라미, 잘못 고른 번호에 빗금.
-      if (good) b.firstElementChild!.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 40 40" class="absolute -inset-2.5 size-11" fill="none" stroke="var(--color-pen)" stroke-width="2.4" stroke-linecap="round"><path d="M27 6C15 1 4 10 5 21s13 17 23 11 9-22-3-27" /></svg>`);
-      else if (b.dataset.pick === picked) b.firstElementChild!.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 40 40" class="absolute -inset-2.5 size-11" fill="none" stroke="var(--color-pen)" stroke-width="2.4" stroke-linecap="round"><path d="M31 6C24 14 16 24 8 35" /></svg>`);
-      if (good) b.classList.add("font-semibold");
-      b.insertAdjacentHTML("beforeend", `<span class="ml-auto text-[0.95rem] tabular-nums ${good ? "text-pen" : "text-pencil"}">100편에 ${item.share[b.dataset.pick!]}편</span>`);
-    });
-    const line = stage.querySelector<HTMLElement>("[data-line]")!;
-    line.innerHTML = `<b class="font-black">${at + 1}.</b> “${pen(item.text)}”`;
-    spread(line);
-    const who = names[item.land];
     stage.querySelector("[data-note]")!.innerHTML = `
-      <p class="font-pen text-pen text-4xl leading-10">${right ? "맞았다" : `${who}의 말이다`}</p>
-      <p class="mt-1">‘<a class="${link}" href="${base}/word/${item.tell}/">${item.head}</a>’${item.particle} ${who}${josa(who, "는")} 답 100편 가운데 ${item.share[item.land]}편에서 쓴다. 고른 넷이 이 말을 쓰는 만큼을 옆에 적었다. <a class="${link} whitespace-nowrap" href="https://www.genrank.com/ko-kr/q/${encodeURIComponent(item.slug)}" target="_blank" rel="noopener">GenRank.com에서 원문 보기</a></p>
+      ${mark(now.item, names, picked, stage.querySelectorAll<HTMLElement>("[data-pick]"), stage.querySelector<HTMLElement>("[data-line]")!)}
       <button type="button" data-next class="${solid} mt-4 mb-4 scroll-mb-5 max-md:w-full">${at === paper.length - 1 ? "채점하기" : "다음 문제"}</button>`;
     const next = stage.querySelector<HTMLElement>("[data-next]")!;
     next.focus({ preventScroll: true });

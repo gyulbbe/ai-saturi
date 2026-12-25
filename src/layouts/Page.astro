@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import fonts from "../styles/fonts.css?url";
+import { cases, coming, failed, PRACTICE, stale } from "../lib/notices.mjs";
 import { categoryUrl, day, fields, GENRANK, latest, num, REPO, status, to } from "../lib/site";
 
 interface Props {
@@ -35,7 +36,14 @@ const folded = menu.filter((m) => m.on);
 const inside = folded.find((m) => here(m.href));
 const tab = "border-b-2 border-transparent py-1 hover:border-ink";
 /** 답을 가장 많이 센 업종. 숫자가 어디서 왔는지 꼬리말에서 바로 갈 수 있게 한다. */
-const sources = fields.filter((f) => f.week === latest.week).sort((a, b) => b.answers - a.answers).slice(0, 8);
+const counted = fields.filter((f) => f.week === latest.week).sort((a, b) => b.answers - a.answers);
+/** 많이 센 업종 여덟. 여덟째와 답 수가 같은 업종은 함께 적는다. */
+const sources = counted.filter((f) => f.answers >= counted[Math.min(7, counted.length - 1)].answers);
+/** 새 주를 받지 못했거나 덜 받았을 때 쪽 맨 위에 두는 알림 */
+const alarm = status.trouble ? failed(status, latest.week) : status.week > latest.week ? coming(status.week, latest.week) : "";
+const band = "border-ink bg-blot border-b px-5 py-2 text-center text-[0.95rem]";
+/** 연습 주소마다 쪽 맨 위에 넣을 알림. 첫 화면 안에서 뜨는 것은 연습이라는 말만 적는다. */
+const trials = cases(status, latest.week).flatMap((c) => (c.where === "쪽 맨 위" ? [[c.id, c.said]] : path === "/" ? [[c.id, ""]] : []));
 const about = JSON.stringify({ "@context": "https://schema.org", name: title, description, url: canonical, inLanguage: "ko", ...data }).replaceAll("<", "\\u003c");
 ---
 
@@ -85,14 +93,24 @@ const about = JSON.stringify({ "@context": "https://schema.org", name: title, de
         </nav>
       </div>
     </header>
-    {status.trouble && <p class="border-ink bg-blot border-b px-5 py-2 text-center text-[0.95rem]">{day(status.checked)}에 새 주의 답을 받으려다 못 받았다({status.trouble}). 그래서 {day(latest.week)} 주의 숫자를 보인다.</p>}
-    {!status.trouble && status.week > latest.week && <p class="border-ink bg-blot border-b px-5 py-2 text-center text-[0.95rem]">{day(status.week)} 주의 답을 받는 중이다. 다 받을 때까지 {day(latest.week)} 주의 숫자를 보인다.</p>}
-    <script is:inline define:vars={{ week: latest.week, said: `숫자가 ${day(latest.week)} 주에 머물러 있다. 그 뒤에 나온 주는 아직 받지 못했다.` }}>
-      // 새 주는 일요일마다 나온다. 두 주가 넘도록 바뀌지 않았을 때만 알림을 넣는다.
-      if (Date.now() - Date.parse(week) >= 15 * 864e5) {
-        const note = Object.assign(document.createElement("p"), { className: "border-ink bg-blot border-b px-5 py-2 text-center text-[0.95rem]", textContent: said });
-        note.dataset.stale = week;
+    {alarm && <p role="status" data-alarm class={band}>{alarm}</p>}
+    <script is:inline define:vars={{ week: latest.week, known: Boolean(status.trouble), said: stale(latest.week), trials, practice: PRACTICE, band }}>
+      const put = (text) => {
+        const note = Object.assign(document.createElement("p"), { className: band, textContent: text });
+        note.setAttribute("role", "status");
+        note.dataset.alarm = "";
         document.currentScript.before(note);
+        return note;
+      };
+      const asked = new URLSearchParams(location.search).get("try");
+      const trial = trials.find(([id]) => id === asked);
+      if (trial) {
+        // 연습 주소(?try=api)로 열었다. 쪽 맨 위에 뜨는 알림이면 진짜 알림을 걷고 그 자리에 갈아 끼운다.
+        if (trial[1]) document.querySelector("[data-alarm]")?.remove();
+        put(trial[1]).append(Object.assign(document.createElement("small"), { className: "block text-sm", textContent: practice }));
+      } else if (!known && Date.now() - Date.parse(week) >= 15 * 864e5) {
+        // 새 주는 일요일마다 나온다. 두 주가 넘도록 바뀌지 않았고 까닭도 적혀 있지 않을 때만 알림을 넣는다.
+        put(said).dataset.stale = week;
       }
     </script>
     <script is:inline>
@@ -108,7 +126,7 @@ const about = JSON.stringify({ "@context": "https://schema.org", name: title, de
       <div class="mx-auto grid max-w-[76rem] gap-x-12 gap-y-8 px-5 py-10 text-[0.95rem] md:grid-cols-[1fr_auto] md:px-8">
         <div class="max-w-[40rem]">
           <p class="font-semibold">출처: <a class="hover:text-pen underline underline-offset-4" href={GENRANK}>GenRank.com</a></p>
-          <p class="text-pencil mt-1">AI 답은 GenRank.com 공개 API로 받은 {day(latest.week)} 주의 원문을 셌고, 새 주가 나왔는지는 {day(status.checked)}에 확인했다. 사람 글은 2013~2020년 웹 글 모음 mC4 한국어판(ODC-BY)이다. 많이 나온다는 말이지 틀렸다는 말이 아니다.</p>
+          <p class="text-pencil mt-1">AI 답은 GenRank.com 공개 API로 받은 {day(latest.week)} 주의 원문을 셌고, 새 주가 나왔는지는 {day(status.checked)}에 확인했다. 받지 못하면 까닭이 쪽 맨 위에 뜬다(<a class="hover:text-pen decoration-hair underline underline-offset-4" href={to("/method/#trouble")}>안 될 때 뜨는 말</a>). 사람 글은 2013~2020년 웹 글 모음 mC4 한국어판(ODC-BY)이다. 많이 나온다는 말이지 틀렸다는 말이 아니다.</p>
           <p class="text-pencil mt-2">많이 센 업종은 {sources.map((f, i) => <>{i > 0 && ", "}<a class="hover:text-pen decoration-hair whitespace-nowrap underline underline-offset-4" href={categoryUrl(f.key)}>{f.name}</a> {num(f.answers)}편</>)}이다.</p>
         </div>
         <ul class="grid grid-cols-2 gap-x-10 gap-y-1 print:hidden">

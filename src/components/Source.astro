@@ -9,14 +9,16 @@ interface Props {
   /** 질문 하나나 업종 하나에서만 나온 숫자면 참 */
   only?: boolean;
   what?: string;
-  /** 이번 주 것이 아니면 센 주를 적는다. */
-  week?: string;
+  /** 이번 주에 읽은 질문을 다 센 것이 아니면 견준 질문 수를 적는다. */
+  of?: number;
+  /** 이번 주 것이 아니면 센 주를 적는다. 여러 주를 견주어 날짜를 그림에 적었으면 null 이다. */
+  week?: string | null;
   class?: string;
 }
-const { from, only = false, what, week = latest.week, class: name } = Astro.props;
+const { from, only = false, what, of = latest.questions.read, week = latest.week, class: name } = Astro.props;
 const [href, title] = "key" in from ? [categoryUrl(from.key), from.name] : [questionUrl(from.slug), from.question];
 ---
 
 <p class:list={["text-pencil text-sm leading-6", name]}>
-  {what && `${what} `}{day(week)} 주. 출처: <a href={href} class="text-ink hover:text-pen underline underline-offset-4">GenRank.com ‘{title}’</a>{!only && ` 등 질문 ${num(latest.questions.read)}개`}
+  {what && `${what} `}{week && `${day(week)} 주. `}출처: <a href={href} class="text-ink hover:text-pen underline underline-offset-4">GenRank.com ‘{title}’</a>{!only && ` 등 질문 ${num(of)}개`}
 </p>

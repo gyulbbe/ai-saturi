@@ -1,13 +1,14 @@
 // 교정지를 그리는 함수들. 첫 화면은 서버에서, 고친 뒤에는 브라우저에서 같은 함수로 그린다.
 
-import { accent, bundle, findAll, fixes, flatten, HUMAN, hangulRatio, inQuote, locate, query, rarity, reach, RUMORS, scan, scanHuman, sentenceAt, sureFix } from "../../engine/index.mjs";
+import { accent, bundle, countWords, findAll, fixes, flatten, HUMAN, hangulRatio, inQuote, josa, locate, query, rarity, reach, RUMORS, scan, scanHuman, sentenceAt, sureFix } from "../../engine/index.mjs";
 import { LANDS } from "../../scripts/lib/models.mjs";
 import deskFile from "../../data/stats/desk.json";
 import { reach as usual } from "../../data/stats/validate.json";
 import { questionUrl, reportUrl } from "./links";
+import { clean, EMPTY, FOREIGN, long as tooLong, LONGEST } from "./notices.mjs";
 import type { Answer } from "./samples";
 
-type LandId = "chatgpt" | "claude" | "gemini" | "google" | "naver-tab" | "naver-brief";
+export type LandId = "chatgpt" | "claude" | "gemini" | "google" | "naver-tab" | "naver-brief";
 /** human 이 null 인 말은 사람 글과 견줄 수 없는 서식이다. */
 type Word = { share: number[]; human: number | null; grade: "red" | "pencil" | "none"; quote?: [LandId, string, number, number, string, string] };
 type Entry = { id: string; head: string; kind: string; mean: string; ask?: string; pen?: string; or?: string; pair?: string; form?: boolean; all?: string };
@@ -19,11 +20,13 @@ export type Hit = { id: string; from: number; to: number; parts: [number, number
 export type Mark = Omit<Hit, "members"> & { key: string; count: number; red: boolean; quoted: boolean; fixes: Fix[]; how: "swap" | "cut" | "ask"; pen: string };
 /** 글을 붙였을 때의 빨간 줄 수, 길이, 뭍까지의 거리 */
 export type Outset = { red: number; words: number; ri: number };
-/** 고친 자리. 지금 글의 from~to 가 본디 was 였다. */
-export type Spot = { from: number; to: number; was: string };
+/** 고친 자리. 지금 글의 from~to 가 본디 was 였다. own 은 글쓴이가 직접 쓴 말인지, 도구가 넣은 말인지를 가른다. */
+export type Spot = { from: number; to: number; was: string; own?: boolean };
 export type Reading = {
   text: string;
   words: number;
+  /** 사전에 걸린 자리 모두. 겹쳐 묶거나 빼지 않았다. */
+  hits: Hit[];
   /** 줄 그은 자리. 그대로 두기로 한 말은 빠진다. */
   marks: Mark[];
   /** 아직 손대지 않은 빨간 줄 */
@@ -40,7 +43,8 @@ export type Reading = {
   sure: boolean;
   at: [number, number];
   ri: number;
-  saram: { id: string; head: string }[];
+  /** 사람이 AI 보다 훨씬 자주 쓰는 말. said 는 글에 적힌 그대로다. */
+  saram: { id: string; said: string; from: number; to: number }[];
   trouble: "" | "empty" | "foreign" | "long";
 };
 
@@ -61,20 +65,19 @@ const desk = deskFile as unknown as {
 };
 export const WEEK = desk.week;
 export const ANSWERS = desk.answers;
-export const LONGEST = 20000;
 const IDS = [...LANDS.map((l: { id: string }) => l.id), "saram"];
 export const landName = (id: string) => LANDS.find((l: { id: string }) => l.id === id)?.name ?? "사람";
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const n1 = (n: number) => (n >= 10 ? String(Math.round(n)) : n >= 1 ? n.toFixed(1).replace(/\.0$/, "") : n > 0 && n < 0.1 ? "0.1 밑" : n.toFixed(1).replace(/^0\.0$/, "0"));
 /** 배가 섬 가운데에서 위로, 아래로 이만큼 떨어지면 이름을 가리지 않는다. 섬과 섬 사이 물길이다. */
 const [ABOVE, BELOW] = [42, 52];
 /** 가장 먼 섬까지의 거리와, 그 바깥 바다의 너비 */
 const FARTHEST = Math.max(...Object.values(desk.ri as Record<string, number>));
 const OPEN = 40;
-const day = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); return `${y}년 ${m}월 ${d}일`; };
-const tidy = (s: string) => s.replace(/\s+/g, " ").trim();
+export const day = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); return `${y}년 ${m}월 ${d}일`; };
+export const tidy = (s: string) => s.replace(/\s+/g, " ").trim();
 
 const headOf = (id: string) => (HUMAN as Entry[]).find((w) => w.id === id)!.head;
 
@@ -112,7 +115,8 @@ function berth(ri: number, y: number): [number, number] {
 /** 글을 읽어 줄 그을 자리와 억양, 배가 뜰 자리를 낸다. */
 export function read(text: string, kept: ReadonlySet<string> = new Set()): Reading {
   const long = text.length > LONGEST;
-  const hits = long ? [] : hitsIn(text);
+  // 그림 글자만 있는 글에는 고칠 말이 없다.
+  const hits = long || !countWords(text) ? [] : hitsIn(text);
   const marks = (bundle(hits.filter((hit) => !kept.has(keyOf(hit)))) as Hit[]).map((hit) => markOf(text, hit));
   const red = marks.filter((m) => m.red);
   // 그대로 두기로 했다고 말투가 바뀌지는 않는다. 짙기와 자리는 둔 말까지 세어 잰다.
@@ -121,10 +125,13 @@ export function read(text: string, kept: ReadonlySet<string> = new Set()): Readi
   const { weights, best, sure } = locate(hits, words, desk.profile, IDS);
   const landed = all.length === 0;
   const ri = landed ? 0 : reach(hits, words, desk.profile);
-  const heads = new Map((scanHuman(text) as { id: string; entry: Entry }[]).filter((h) => h.id in desk.saram).map((h) => [h.id, h.entry.head]));
+  const saram = new Map((scanHuman(text) as Hit[]).filter((h) => h.id in desk.saram).map((h) => [h.id, h]));
+  // 상품 글에는 긴 주소가 붙기도 한다. 주소는 빼고 한글이 얼마나 되는지 본다.
+  const foreign = !words || hangulRatio(text.replace(/https?:\/\/\S+/g, "")) < 0.3;
   return {
     text,
     words,
+    hits,
     marks,
     red: red.length,
     kept: bundle(all.filter((hit) => kept.has(keyOf(hit)))).length,
@@ -137,8 +144,8 @@ export function read(text: string, kept: ReadonlySet<string> = new Set()): Readi
     sure,
     at: ri === 0 ? desk.sea.dock : berth(ri, IDS.reduce((y, id) => y + weights[id] * desk.sea.height[id], 0)),
     ri,
-    saram: [...heads].map(([id, head]) => ({ id, head })),
-    trouble: long ? "long" : words === 0 ? "empty" : hangulRatio(text) < 0.3 ? "foreign" : "",
+    saram: [...saram].map(([id, h]) => ({ id, said: tidy(h.text), from: h.from, to: h.to })),
+    trouble: long ? "long" : !text.trim() ? "empty" : foreign ? "foreign" : "",
   };
 }
 
@@ -163,26 +170,36 @@ function weave(text: string, marks: Mark[], piece: (m: Mark, i: number, style: s
 }
 
 /** 고친 자리는 빨간 글씨로, 뺀 자리는 이음표로 보인다. 폭이 없는 표시라 글자가 밀리지 않는다. */
-const traced = (text: string, spots: Spot[], look: number) => (from: number, to: number): string => {
+const traced = (text: string, spots: Spot[], look: number, gone: [number, number][]) => (from: number, to: number): string => {
+  // 대 볼 때 흐려질 말을 조각으로 싼다. 모양은 책상의 data-against 가 바꾼다.
+  const plain = (start: number, end: number) => {
+    let out = "";
+    for (const [a, b] of gone) {
+      if (b <= start || a >= end) continue;
+      out += `${esc(text.slice(start, Math.max(a, start)))}<span class="laid:gone transition-colors duration-500">${esc(text.slice(Math.max(a, start), Math.min(b, end)))}</span>`;
+      start = Math.min(b, end);
+    }
+    return out + esc(text.slice(start, end));
+  };
   let html = "";
   let at = from;
   spots.forEach((s, i) => {
     if (s.from >= to || (s.from === s.to ? s.from < from : s.to <= from)) return;
     const [a, b] = [Math.max(s.from, from), Math.min(s.to, to)];
     const name = a === b ? `뺀 자리. 앞 글 ${tidy(s.was)}` : `고친 자리 ${tidy(text.slice(s.from, s.to))}. 앞 글 ${tidy(s.was) || "없음"}`;
-    html += `${esc(text.slice(at, a))}<span data-s="${i}" ${a === s.from ? `role="button" tabindex="0" aria-label="${esc(name)}"` : ""} class="cursor-pointer rounded-sm ${a === b ? "pen-join" : "text-pen"} ${i === look ? "bg-blot" : "hover:bg-blot/70"}">${esc(text.slice(a, b))}</span>`;
+    html += `${plain(at, a)}<span data-s="${i}" ${a === s.from ? `role="button" tabindex="0" aria-label="${esc(name)}"` : ""} class="cursor-pointer rounded-sm ${a === b ? "pen-join" : "text-pen laid:text-ink"} ${i === look ? "bg-blot" : "hover:bg-blot/70"}">${plain(a, b)}</span>`;
     at = b;
   });
-  return html + esc(text.slice(at, to));
+  return html + plain(at, to);
 };
 
-/** 거울 층의 글. 줄 그은 자리와 고친 자리마다 누를 수 있는 조각을 둔다. look 은 들여다보는 고친 자리다. */
-export function paint(text: string, marks: Mark[], active = -1, spots: Spot[] = [], look = -1): string {
+/** 거울 층의 글. 줄 그은 자리와 고친 자리마다 누를 수 있는 조각을 둔다. look 은 들여다보는 고친 자리이고, gone 은 대 볼 때 흐려질 말의 자리다. */
+export function paint(text: string, marks: Mark[], active = -1, { spots = [] as Spot[], look = -1, gone = [] as [number, number][] } = {}): string {
   const html = weave(text, marks, (m, i, style, first) => {
     const label = m.red ? `${tidy(m.text)}. ${m.how === "swap" ? `고칠 말 ${m.pen}` : m.how === "cut" ? "빼도 되는 말" : m.pen}` : `${tidy(m.text)}. 연필 줄`;
     const role = first ? `role="button" tabindex="0" ${m.red && m.pen ? `data-pen="${esc(m.pen)}"` : ""} aria-label="${esc(label)}"` : `aria-hidden="true"`;
-    return `${role} data-i="${i}" style="--n:${i}" class="relative cursor-pointer rounded-sm transition-colors ${style} ${i === active && look < 0 ? "bg-blot" : "hover:bg-blot/70"}"`;
-  }, traced(text, spots, look));
+    return `${role} data-i="${i}" style="--n:${i}" class="relative cursor-pointer rounded-sm transition-colors laid:before:hidden ${style} ${i === active && look < 0 ? "bg-blot" : "hover:bg-blot/70"}"`;
+  }, traced(text, spots, look, gone));
   return `${html}\u200b`;
 }
 
@@ -201,14 +218,20 @@ export function mended(text: string, id: string): { after: string; when: string 
 
 /** 교정지 아래 한 줄 */
 export function tally(r: Reading): string {
-  if (r.trouble === "empty") return "빈 종이다. 고칠 글을 붙이면 줄을 긋는다.";
-  if (r.trouble === "foreign") return "한글이 거의 없다. 이 사전은 한국어 말투만 안다.";
-  if (r.trouble === "long") return `글이 ${LONGEST.toLocaleString("ko-KR")}자를 넘는다. 나눠서 붙인다.`;
+  if (r.trouble) return { empty: EMPTY, foreign: FOREIGN, long: tooLong(r.text.length) }[r.trouble];
   const words = `${r.words.toLocaleString("ko-KR")}어절`;
   const pencil = r.pencil ? `. 연필 줄 ${r.pencil}곳은 사람도 곧잘 쓰는 말이라 둬도 된다` : "";
-  if (!r.red) return `${words}에 ${r.kept ? `빨간 줄 ${r.kept}곳을 그대로 두었다` : "빨간 줄이 없다"}${pencil}`;
+  if (!r.red) return `${r.kept ? `${words}에 빨간 줄 ${r.kept}곳을 그대로 두었다` : clean(r.words)}${pencil}`;
   const ask = r.red - r.ready;
-  return `${words}에 빨간 줄 <b class="text-pen font-semibold">${r.red}곳</b>${r.ready && ask ? `. <span class="inline-block">바로 고칠 곳 ${r.ready}, 내가 정할 곳 ${ask}</span>` : ""}${pencil}`;
+  // 줄의 모양이 뜻하는 바를 그 줄로 그어 보인다.
+  const how = [r.ready && `<span class="pen-strike">곧은 줄</span> ${r.ready}곳은 바로 고치고`, ask && `<span class="pen-wave">물결 줄</span> ${ask}곳은 내가 정한다`].filter(Boolean);
+  return `${words}에 빨간 줄 <b class="text-pen font-semibold">${r.red}곳</b>${how.length === 2 ? `. <span class="inline-block">${how.join(", ")}</span>` : ""}${pencil}`;
+}
+
+/** 휴대폰 아래 막대에 적는 글. 고칠 단추가 옆에 있으니 몇 곳이 남았는지만 적는다. */
+export function barTally(r: Reading): string {
+  if (r.red) return `<small class="block text-sm leading-4">빨간 줄</small><b class="text-pen text-xl leading-6 font-semibold tabular-nums">${r.red}</b>곳`;
+  return r.trouble ? { empty: "빈 종이", foreign: "한글이 거의 없다", long: "2만 자가 넘는다" }[r.trouble] : r.kept ? `${r.kept}곳을 두었다` : "빨간 줄 없음";
 }
 
 /** 고친 자리를 보는 법. 교정지 아래에 적는다. */
@@ -248,14 +271,13 @@ export const afloat = (r: Reading, first: Outset = r) => !r.trouble && Math.max(
 export function whereabouts(r: Reading, first: Outset = r): string {
   if (r.trouble) return "글을 붙이면 배가 뜬다.";
   if (!afloat(r, first)) return `배는 ${least(r, first)}어절이 넘어야 띄운다. 짧은 글은 말투를 재기 어렵다.`;
-  if (!r.red && !r.kept) return `뭍에 닿았다. 사전에 있는 AI 말투가 ${first.red ? "하나도 남지 않으면 뭍으로 친다." : "이 글에는 없다."}`;
+  if (!r.red && !r.kept) return `사람 말의 뭍에 닿았다. ${first.red ? "사전에 있는 AI 말투가 하나도 남지 않으면 닿은 것으로 친다." : "사전에 있는 AI 말투가 이 글에는 없다."}`;
   if (!r.ri) return "뭍에 닿아 있다. 남은 줄은 굵게나 글머리표 같은 서식이다. 서식은 사람 글과 견줄 수 없어서 거리에 넣지 않는다.";
-  const far = `뭍까지 <b class="font-semibold tabular-nums">${r.ri}리</b>. 사람 글은 보통 ${USUAL}리다.`;
-  if (r.words < SHORT) return `${far} ${SHORT}어절이 안 되는 글이라 어느 섬과 닮았는지는 말하지 않는다.`;
-  if (r.best === "saram") return `${far} 여섯 섬보다 뭍에 가깝다.`;
-  const outer = r.ri > FARTHEST ? "가장 먼 섬보다도 멀리 떠 있다. " : "";
+  const far = `사람 말까지 <b class="font-semibold tabular-nums">${r.ri}리</b>. 멀수록 AI 말투가 짙다. 사람 글은 보통 ${USUAL}리쯤이다.`;
+  if (r.words < SHORT) return `${far} ${SHORT}어절이 안 되는 글이라 어느 AI와 닮았는지는 말하지 않는다.`;
+  if (r.best === "saram") return `${far} 여섯 AI보다 사람 말에 가깝다.`;
   const [a, b] = IDS.filter((id) => id !== "saram").sort((x, y) => r.weights[y] - r.weights[x]).map(landName);
-  return `${far} ${outer}말씨는 ${r.sure ? `굳이 고르면 ${a} 섬 쪽이다` : `${a} 섬과 ${b} 섬 사이다`}. 누가 썼는지는 알 수 없다.`;
+  return `${far} ${r.sure ? `여섯 AI 가운데 ${a} 말씨에 가장 가깝다. 닮았다는 것이지 ${a}${josa(a, "가")} 썼다는 뜻은 아니다.` : `${a}${josa(a, "와")} ${b} 말씨 사이다. 닮았다는 것이지 누가 썼다는 뜻은 아니다.`}`;
 }
 
 /** 줄이 적은 글에 붙이는 말 */
@@ -264,8 +286,8 @@ const BLIND = "사람이 썼다는 뜻은 아니다.";
 export function rareness(r: Reading): string {
   if (r.trouble || (!r.red && !r.kept)) return "";
   if (r.rare >= 200) return `사람이 쓴 글에도 이만큼은 흔히 나온다. 그래도 ${BLIND}`;
-  if (r.rare < 1) return "사람 글 1,000편을 재도 이만큼 짙은 글은 한 편 있을까 말까 하다.";
-  return `사람 글 1,000편을 재면 이만큼 짙은 글은 ${Math.round(r.rare)}편 나온다.`;
+  if (r.rare < 1) return "사람 글 1,000편을 재도 빨간 줄이 이만큼 촘촘한 글은 한 편 있을까 말까 하다.";
+  return `사람 글 1,000편을 재면 빨간 줄이 이만큼 촘촘한 글은 ${Math.round(r.rare)}편 나온다.`;
 }
 
 // ── 낱말 카드 ───────────────────────────────────────────────────────
@@ -294,13 +316,17 @@ export function evidence(r: Reading, active: number): string {
   const { id } = m;
   const w = desk.words[id];
   const top = Math.max(...w.share);
+  const most: string = LANDS[w.share.indexOf(top)].name;
   const times = top / Math.max(w.human ?? 0, 0.1);
-  const lead = w.human === null ? `${UNFAIR}.` : w.human < 0.05 ? "사람 글에서는 거의 찾지 못했다." : times >= 1.5 ? `가장 자주 쓰는 섬은 사람의 ${times >= 10 ? Math.round(times) : times.toFixed(1)}배로 쓴다.` : "";
+  const lead = w.human === null ? `${UNFAIR}.` : w.human < 0.05 ? "사람 글에서는 거의 찾지 못했다." : times >= 1.5 ? `${most}${josa(most, "는")} 사람의 ${times >= 10 ? Math.round(times) : times.toFixed(1)}배로 쓴다.` : "";
+  // 글에 있는 말과 사전에 올린 꼴이 다르면 무엇을 세었는지 밝힌다.
+  const title = titleOf(m);
+  const what = title === m.entry.head ? "" : ` ‘${esc(m.entry.head)}’${josa(m.entry.head, "가")}`;
   const [land, text, from, to, slug, question] = w.quote ?? [];
   const quote = slug
     ? `<figure class="text-[0.95rem]"><blockquote class="font-serif leading-7">“${esc(text!.slice(0, from))}<mark class="pencil-line bg-transparent text-inherit">${esc(text!.slice(from, to))}</mark>${esc(text!.slice(to))}”</blockquote><figcaption class="text-pencil mt-1 text-sm">${landName(land!)}, ‘${esc(question!)}’에 한 답. <a class="text-ink hover:text-pen underline underline-offset-4" href="${questionUrl(slug)}" target="_blank" rel="noopener">GenRank.com에서 이 질문 보기</a></figcaption></figure>`
     : "";
-  return `<h2 class="font-semibold">‘${esc(m.entry.head)}’에 왜 줄을 그었나</h2><div class="mt-3 grid gap-x-12 gap-y-5 @xl:grid-cols-2"><div><h3 class="text-pencil mb-2 text-sm">답 100편 가운데 몇 편에 나오나</h3>${bars(w.share, w.human)}</div><div class="space-y-4">${quote}<p class="text-[0.95rem]">${lead} <a class="hover:text-pen underline underline-offset-4" href="${base}/word/${id}/">이 말의 낱말 쪽 보기</a></p><p class="text-[0.95rem]">멀쩡한 말인데 그었으면 <a class="hover:text-pen underline underline-offset-4" href="${esc(reportUrl(m.entry.head))}" target="_blank" rel="noopener">GitHub에 알린다</a>. 붙인 글은 딸려 가지 않는다.</p><p class="text-pencil text-sm">${day(desk.week)} 주, 여섯 AI의 답 ${desk.answers.toLocaleString("ko-KR")}편. ${slug ? `출처: <a class="text-ink hover:text-pen underline underline-offset-4" href="${questionUrl(slug)}" target="_blank" rel="noopener">GenRank.com ‘${esc(question!)}’</a> 등` : ""}</p></div></div>`;
+  return `<h2 class="font-semibold">‘${esc(title)}’에 왜 줄을 그었나</h2><div class="mt-3 grid gap-x-12 gap-y-5 @xl:grid-cols-2"><div><h3 class="text-pencil mb-2 text-sm">답 100편 가운데${what} 몇 편에 나오나</h3>${bars(w.share, w.human)}</div><div class="space-y-4">${quote}<p class="text-[0.95rem]">${lead} <a class="hover:text-pen underline underline-offset-4" href="${base}/word/${id}/">이 말의 낱말 쪽 보기</a></p><p class="text-[0.95rem]">멀쩡한 말인데 그었으면 <a class="hover:text-pen underline underline-offset-4" href="${esc(reportUrl(m.entry.head))}" target="_blank" rel="noopener">GitHub에 알린다</a>. 붙인 글은 딸려 가지 않는다.</p><p class="text-pencil text-sm">${day(desk.week)} 주, 여섯 AI의 답 ${desk.answers.toLocaleString("ko-KR")}편. ${slug ? `출처: <a class="text-ink hover:text-pen underline underline-offset-4" href="${questionUrl(slug)}" target="_blank" rel="noopener">GenRank.com ‘${esc(question!)}’</a> 등` : ""}</p></div></div>`;
 }
 
 const slip = "border-ink hover:bg-blot flex min-h-11 items-center gap-x-2 border px-3.5 py-1 text-left transition-colors";
@@ -333,6 +359,13 @@ function rewrite(r: Reading, m: Mark, open: boolean, told: string): string {
 </form>`;
 }
 
+/** 카드의 제목. 글에 있는 말 그대로 적고, 기호와 짜임과 긴 말은 사전에 올린 이름으로 부른다. */
+function titleOf(m: Mark): string {
+  const own = tidy(m.text);
+  // "고려하"처럼 어절 가운데서 끊긴 말도 이름으로 부른다.
+  return ["기호", "짜임"].includes(m.entry.kind) || own.length > 14 || /[가-힣]하$/.test(own) ? m.entry.head : own;
+}
+
 export const STEPS = `<button type="button" data-do="prev" aria-label="앞 자리" class="hover:text-pen grid size-10 place-items-center text-xl">←</button><button type="button" data-do="next" aria-label="다음 자리" class="hover:text-pen grid size-10 place-items-center text-xl">→</button>`;
 
 /** again 은 이 말이 그동안 붙인 내 글에 몇 번 나왔는지 장부에서 찾은 말이다. */
@@ -340,21 +373,18 @@ export function card(r: Reading, active: number, answer?: Answer, again = ""): s
   const m = r.marks[active];
   const red = r.marks.filter((x) => x.red);
   const order = m.red ? `<span class="tabular-nums">${red.indexOf(m) + 1} / ${red.length}</span>` : "연필 줄";
-  // 제목은 글에 있는 말 그대로 적는다. 기호와 짜임, 긴 말은 사전에 올린 이름으로 부른다.
-  const own = tidy(m.text);
-  const said = !["기호", "짜임"].includes(m.entry.kind) && own.length <= 14;
-  const title = said ? own : m.entry.head;
+  const title = titleOf(m);
   // 물어봐야 고칠 수 있는 말이면 문장을 고쳐 쓰는 칸부터 편다. 글 전체에 흩어진 서식은 고쳐 쓸 문장이 없다.
   const asks = m.how === "ask" && m.count === 1;
   const later = m.count === 1 && !asks ? `<button type="button" data-do="write" class="${slip} border-hair">문장 고쳐 쓰기</button>` : "";
-  const told = answer ? `<button type="button" data-do="answer" class="${slip} border-pen ${asks ? "mt-2 mb-2.5" : "mt-4"} w-full flex-wrap gap-x-3"><span class="text-pencil text-sm">보기 글이라 미리 적어 둔 대답</span><span class="font-pen text-pen text-[1.6rem] leading-8">${esc(answer.to)}</span></button>` : "";
+  const told = answer ? `<button type="button" data-do="answer" class="${slip} border-pen ${asks ? "mt-2 mb-2.5" : "mt-4"} w-full flex-wrap gap-x-3"><span class="text-pencil text-sm">보기로 답하면</span><span class="font-pen text-pen text-[1.6rem] leading-8">${esc(answer.to)}</span></button>` : "";
   const buttons = `<div class="${asks ? "mt-2" : "mt-4"} flex flex-wrap gap-2">${asks ? SWAP : ""}${slips(m)}<button type="button" data-do="keep" class="${slip} border-hair">그대로 두기</button>${later}</div>`;
   const form = m.count === 1 ? rewrite(r, m, asks, asks ? told : "") : "";
   return `
 <header class="flex items-start gap-x-3">
   <div class="min-w-0 flex-1">
     <h2 class="font-serif ${title.length > 9 ? "text-xl" : "text-2xl"} leading-tight font-black">${esc(title)}</h2>
-    <p class="text-pencil mt-0.5 text-sm">${m.entry.kind}${said && own !== m.entry.head ? ` ‘${esc(m.entry.head)}’` : ""}${m.count > 1 ? `, 이 글에 ${m.count}곳` : ""}</p>
+    <p class="text-pencil mt-0.5 text-sm">${m.entry.kind}${title !== m.entry.head ? ` ‘${esc(m.entry.head)}’` : ""}${m.count > 1 ? `, 이 글에 ${m.count}곳` : ""}</p>
   </div>
   <p class="text-pencil pt-1.5 text-sm whitespace-nowrap">${order}</p>
   <span class="max-desk:hidden -mt-1 -mr-2 flex">${STEPS}</span>
@@ -395,29 +425,30 @@ const rarest = Object.entries(desk.saram).filter(([, share]) => share < 1).map((
 /** 겪은 일을 한 줄 보탤 만한 글인지. 공지나 메일에는 권하지 않는다. */
 const isTale = (text: string) => /다녀|먹|마시|마셨|맛|카페|커피|식당|숙소|여행|영화|전시|공연|후기|써 ?[보봤]|사용해|샀|구매/.test(text) && !/고객|여러분|공지|영업시간|담당|회신|첨부|일정|회의|시안|문의|귀사|당사/.test(text);
 
-/** 글을 다 살핀 뒤에 보이는 카드. changed 는 글이 달라졌는지, noted 는 장부에 적은 글인지다. */
-export function finished(r: Reading, start: Outset, { changed = false, noted = false } = {}): string {
+/** 글을 다 살핀 뒤에 보이는 카드. changed 는 글이 달라졌는지, noted 는 장부에 적은 글인지, less 는 대 본 답과 겹치는 어절이 몇에서 몇으로 줄었는지다. */
+export function finished(r: Reading, start: Outset, { changed = false, noted = false, less = undefined as [name: string, before: number, after: number] | undefined } = {}): string {
   const again = `<button type="button" data-do="paste" class="${changed ? slip : "bg-ink text-paper hover:bg-pen min-h-11 px-5 font-semibold transition-colors"}">${r.trouble ? "내 글 붙이기" : "다른 글 붙이기"}</button>`;
   if (r.trouble) return `<p class="font-serif text-xl leading-8">${tally(r)}</p><p class="text-pencil mt-3">후기, 공지, 상세페이지, 메일처럼 내 이름으로 낼 글이면 된다.</p><div class="mt-5">${again}</div>`;
   const [sails, tale] = [afloat(r, start), isTale(r.text)];
   const short = !sails && !start.red;
   const mended = Math.max(0, start.red - r.kept);
-  const title = short ? "그을 데가 없다" : !start.red ? "빨간 줄이 없다" : mended ? "교정을 마쳤다" : "모두 그대로 두었다";
+  const title = short ? "그을 데가 없다" : !start.red ? "빨간 줄이 없다" : mended ? "사전에 있는 말은 다 봤다" : "모두 그대로 두었다";
   const what = short
     ? `사전에 있는 AI 말투가 없다. ${r.words}어절뿐이라 사람이 쓴 말투인지는 말하지 못한다.`
     : !start.red
       ? `사전에 있는 AI 말투가 하나도 나오지 않았다. ${BLIND}`
       : r.kept
-        ? `${mended ? `${mended}곳을 고치고 ${r.kept}곳은 그대로 두었다` : `빨간 줄 ${r.kept}곳을 고치지 않았다`}.${!sails ? "" : r.ri ? ` 뭍까지 ${r.ri}리 남은 자리다.` : " 배는 뭍에 닿았다."} 내가 늘 쓰는 말이어서 두었으면 그걸로 됐다.`
-        : `빨간 줄 ${start.red}곳을 ${sails ? `지우고 ${start.ri ? `${start.ri}리를 건너 ` : ""}뭍에 닿았다` : "지웠다"}. 사전에 있는 말은 다 봤다. 사전에 없는 상투어는 남아 있을 수 있다.`;
-  const heads = r.saram.slice(0, 6).map((s) => `<span class="whitespace-nowrap">‘${esc(s.head)}’</span>`).join(", ");
+        ? `${mended ? `${mended}곳을 고치고 ${r.kept}곳은 그대로 두었다` : `빨간 줄 ${r.kept}곳을 고치지 않았다`}.${!sails ? "" : r.ri ? ` 사람 말까지 ${r.ri}리 남은 자리다.` : " 배는 뭍에 닿았다."} 내가 늘 쓰는 말이어서 두었으면 그걸로 됐다.`
+        : `빨간 줄 ${start.red}곳을 ${sails ? `지우고 ${start.ri ? `${start.ri}리를 건너 ` : ""}뭍에 닿았다` : "지웠다"}. 사전에 없는 상투어는 남아 있을 수 있다. 가게나 회사 이름을 바꿔도 말이 되는 문장이 있으면 한 번 더 고친다.`;
+  const heads = r.saram.slice(0, 6).map((s) => `<span class="whitespace-nowrap">‘${esc(s.said)}’</span>`).join(", ");
   const own = r.saram.length
-    ? `사람이 AI보다 훨씬 자주 쓰는 말이 ${r.saram.length}가지 들었다(${heads}${r.saram.length > 6 ? " …" : ""}).`
+    ? `사람이 AI보다 훨씬 자주 쓰는 말이 들어 있다: ${heads}${r.saram.length > 6 ? " …" : ""}.`
     : tale && `사람 냄새가 나는 말은 아직 없다. ${["deorago", "geureonde", "neyo", "amuteun"].filter((id) => rarest.includes(id)).slice(0, 2).map((id) => `<span class="whitespace-nowrap">‘${headOf(id)}’</span>`).join(", ")} 같은 말은 AI 답 100편에 한 편이 안 나온다.`;
   return `
 ${mended ? `<p class="text-pen border-pen animate-stamp font-serif float-right -mt-1 ml-4 flex size-20 -rotate-9 items-center justify-center rounded-full border-3 text-2xl leading-none font-black" aria-hidden="true">교료</p>` : ""}
 <h2 class="font-serif text-2xl leading-tight font-black">${title}</h2>
 <p class="mt-3">${what}</p>
+${less ? `<p class="mt-3">${less[0]} 답에 다시 대 보니 겹치는 말이 ${less[1]}어절에서 <b class="text-pen font-semibold">${less[2]}어절</b>로 줄었다. <button type="button" data-do="against" class="hover:text-pen underline underline-offset-4">종이에서 보기</button></p>` : ""}
 <div class="mt-5 flex flex-wrap gap-2">
   ${changed ? `<button type="button" data-do="copy" class="bg-ink text-paper hover:bg-pen min-h-11 px-5 font-semibold transition-colors">고친 글 복사</button>` : again}
   ${sails && start.ri > r.ri ? `<button type="button" data-do="picture" class="${slip}">뱃길 그림 저장</button>` : ""}

@@ -1,5 +1,8 @@
-// 뱃길 그림. 글은 한 글자도 싣지 않고 말투 지도와 숫자만 그린다. 화면에 있는 지도의 선을 그대로 옮겨 그린다.
-import { WEEK, type Outset } from "../lib/sheet";
+// 그림 두 가지. 뱃길 그림에는 글을 한 글자도 싣지 않고 말투 지도와 숫자만 그린다. 대 본 종이에는 화면에 보이는 대로 글을 싣는다.
+// 모두 이 기기 안에서 그린다.
+import { josa } from "../../engine/index.mjs";
+import type { Held } from "../lib/against";
+import { day, WEEK, type Mark, type Outset } from "../lib/sheet";
 
 /** 떠난 자리. land 는 곁에 있던 섬, at 은 지도에서의 자리다. */
 export type Voyage = Outset & { land: string; at: [number, number] };
@@ -7,10 +10,41 @@ export type Voyage = Outset & { land: string; at: [number, number] };
 type Port = Pick<Outset, "red" | "ri">;
 
 const [W, H, EDGE] = [1080, 1440, 80];
-const [INK, PEN, PENCIL] = ["#171614", "#cf2418", "#6f6e69"];
+const [INK, PEN, PENCIL, FAINT] = ["#171614", "#cf2418", "#6f6e69", "#8c8b85"];
 const SERIF = '"Noto Serif KR Variable", serif';
 const SANS = '"IBM Plex Sans KR", sans-serif';
 const HAND = '"Nanum Pen Script", cursive';
+const HERE = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+/**
+ * 재단 표시와 이름만 있는 빈 종이. 한글 글꼴은 쓰는 글자만 조각조각 내려받으므로, 그릴 글자를 먼저 부른다. text 는 붙인 글이다.
+ * 망이 끊겨 못 받은 조각이 있으면 그 글자만 기기에 있는 글꼴로 그린다.
+ */
+async function blank(words: string, text = ""): Promise<[HTMLCanvasElement, CanvasRenderingContext2D]> {
+  const all = `${words}AI 사투리 빨간 줄 곳 교료 → 0123456789`;
+  await Promise.allSettled([`900 80px ${SERIF}`, `800 24px ${SERIF}`, `400 24px ${SANS}`, `600 24px ${SANS}`, `400 40px ${HAND}`].map((font) => document.fonts.load(font, all)).concat(document.fonts.load(`450 40px ${SERIF}`, all + text)));
+  const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = INK;
+  for (const [x, sx] of [[34, 1], [W - 34, -1]]) for (const [v, sy] of [[34, 1], [H - 34, -1]]) {
+    ctx.fillRect(x - (sx < 0 ? 0 : 20), v, 20, 2);
+    ctx.fillRect(x, v - (sy < 0 ? 0 : 20), 2, 20);
+  }
+  ctx.textBaseline = "alphabetic";
+  ctx.font = `900 36px ${SERIF}`;
+  ctx.fillText("AI 사투리", EDGE, 118);
+  return [canvas, ctx];
+}
+/** 색이 다른 말을 한 줄로 이어 쓴다. */
+function write(ctx: CanvasRenderingContext2D, pieces: [text: string, color: string][], x: number, y: number) {
+  for (const [text, color] of pieces) {
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+    x += ctx.measureText(text).width;
+  }
+}
 
 /** 지도의 선과 글자를 캔버스로 옮긴다. 그림 파일로 만들면 글꼴이 빠지기 때문에 하나씩 옮긴다. */
 function trace(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, left: number, top: number, width: number): number {
@@ -57,29 +91,12 @@ function trace(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, left: number, 
 
 async function draw(start: Voyage, end: Port): Promise<HTMLCanvasElement> {
   const svg = document.querySelector<SVGGElement>("[data-boat]")!.closest("svg")!;
-  const [y, m, d] = WEEK.split("-").map(Number);
   const sailed = start.ri > end.ri;
   const head = sailed
     ? [start.land ? `${start.land} 섬 곁을 떠나` : "내 글이 바다를 건너", `${start.ri - end.ri}리를 저어 왔다`]
-    : end.ri ? [start.land ? `${start.land} 섬 곁에 뜬 글` : "내 글이 떠 있는 자리", `뭍까지 ${end.ri}리`] : ["사전에 있는", "AI 말투가 없는 글"];
-  const foot = `출처: GenRank.com, ${y}년 ${m}월 ${d}일 주`;
-  // 한글 글꼴은 쓰는 글자만 조각조각 내려받으므로, 그릴 글자를 먼저 부른다.
-  const words = head.join("") + svg.textContent + foot + "AI 사투리 빨간 줄 곳 교료 → 0123456789";
-  await Promise.all([`900 80px ${SERIF}`, `800 24px ${SERIF}`, `400 24px ${SANS}`, `600 24px ${SANS}`, `400 40px ${HAND}`].map((font) => document.fonts.load(font, words)));
-
-  const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
-  const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = INK;
-  // 재단 표시
-  for (const [x, sx] of [[34, 1], [W - 34, -1]]) for (const [v, sy] of [[34, 1], [H - 34, -1]]) {
-    ctx.fillRect(x - (sx < 0 ? 0 : 20), v, 20, 2);
-    ctx.fillRect(x, v - (sy < 0 ? 0 : 20), 2, 20);
-  }
-  ctx.textBaseline = "alphabetic";
-  ctx.font = `900 36px ${SERIF}`;
-  ctx.fillText("AI 사투리", EDGE, 118);
+    : end.ri ? [start.land ? `${start.land} 섬 곁에 뜬 글` : "내 글이 떠 있는 자리", `사람 말까지 ${end.ri}리`] : ["사전에 있는", "AI 말투가 없는 글"];
+  const foot = `출처: GenRank.com, ${day(WEEK)} 주`;
+  const [canvas, ctx] = await blank(head.join("") + svg.textContent + foot);
   // 도장이 찍힐 자리만큼 비우고, 이름이 긴 섬은 글자를 줄인다.
   const stamped = start.red > 0 && !end.red;
   head.forEach((line, i) => {
@@ -131,20 +148,145 @@ async function draw(start: Voyage, end: Port): Promise<HTMLCanvasElement> {
   ctx.fillText(foot, EDGE, line + 46);
   ctx.textAlign = "right";
   ctx.fillStyle = INK;
-  ctx.fillText(location.host + import.meta.env.BASE_URL.replace(/\/$/, ""), W - EDGE, line);
+  ctx.fillText(location.host + HERE, W - EDGE, line);
   return canvas;
 }
 
-/** 그림을 만들어 휴대폰에서는 보내기 창을 열고, 컴퓨터에서는 파일로 내려 준다. */
-export async function save(start: Voyage, end: Port): Promise<string> {
-  const canvas = await draw(start, end);
+/** 대 본 종이에 그릴 것 */
+export type Sheet = { title: [string, string]; held: Held; text: string; marks: Mark[] };
+type Piece = { from: number; to: number; x: number };
+type Row = { gap: boolean; pieces: Piece[] };
+const letters = "Segmenter" in Intl ? new Intl.Segmenter("ko", { granularity: "grapheme" }) : null;
+/** 글을 잘라도 되는 자리. 이모지 하나를 반으로 자르지 않는다. */
+const stops = (said: string) => (letters ? [...letters.segment(said)].map((s) => s.index + s.segment.length) : [...said].map((_, i, all) => all.slice(0, i + 1).join("").length));
+/** 글을 어절 단위로 most 줄 남짓까지 앉힌다. 빈 줄은 반 줄만 띄운다. */
+function seat(ctx: CanvasRenderingContext2D, text: string, room: number, most: number): Row[] {
+  const rows: Row[] = [{ gap: false, pieces: [] }];
+  let x = 0;
+  const turn = (gap = false) => {
+    rows.push({ gap, pieces: [] });
+    x = 0;
+  };
+  for (const { 0: said, index } of text.matchAll(/\n\s*|[^\S\n]+|\S+/g)) {
+    if (rows.length > most) break;
+    if (said[0] === "\n") turn(said.indexOf("\n", 1) > 0);
+    else if (!said.trim()) x += x && ctx.measureText(said).width;
+    else for (let from = index; from < index + said.length && rows.length <= most;) {
+      // 가장 작은 글자로도 한 줄에 200자가 들지 않는다. 그 뒤까지 재면 긴 주소에서 화면이 멈춘다.
+      let to = Math.min(index + said.length, from + 200);
+      const wide = () => ctx.measureText(text.slice(from, to)).width;
+      if (x && x + wide() > room) turn();
+      if (x + wide() > room) {
+        // 인터넷 주소처럼 한 줄보다 긴 말은 들어가는 데까지 잘라 앉힌다.
+        const ends = stops(text.slice(from, to));
+        let [fit, over] = [0, ends.length];
+        while (over - fit > 1) {
+          const mid = (fit + over) >> 1;
+          to = from + ends[mid];
+          if (x + wide() > room) over = mid;
+          else fit = mid;
+        }
+        to = from + ends[fit];
+      }
+      rows.at(-1)!.pieces.push({ from, to, x });
+      x += wide();
+      from = to;
+    }
+  }
+  return rows;
+}
+/** 물결 줄과 곧은 줄. size 는 글자 크기다. */
+function rule(ctx: CanvasRenderingContext2D, wavy: boolean, x: number, end: number, y: number, size: number) {
+  ctx.strokeStyle = PEN;
+  ctx.lineCap = "round";
+  ctx.lineWidth = size * (wavy ? 0.055 : 0.075);
+  ctx.beginPath();
+  if (wavy) {
+    const step = size * 0.3;
+    ctx.moveTo(x, y + size * 0.27);
+    for (let i = 0; x < end; i++, x += step) ctx.quadraticCurveTo(x + step / 2, y + size * (i % 2 ? 0.4 : 0.14), Math.min(end, x + step), y + size * 0.27);
+  } else {
+    ctx.moveTo(x - size * 0.06, y - size * 0.3);
+    ctx.bezierCurveTo(x + (end - x) * 0.3, y - size * 0.38, x + (end - x) * 0.6, y - size * 0.28, end + size * 0.06, y - size * 0.38);
+  }
+  ctx.stroke();
+}
+/** 글이 앉을 자리의 위와 아래 */
+const [TOP, BOTTOM] = [540, 1282];
+/** 대 본 종이를 화면에 보이는 대로 그린다. 글이 길면 글자를 줄이고, 그래도 넘치면 앞부분만 싣는다. */
+async function drawSheet({ title: [first, kind], held: { thing, words, same, gone }, text, marks }: Sheet): Promise<HTMLCanvasElement> {
+  const foot = `출처: GenRank.com ‘${thing.name}’ 업종의 질문 ${thing.questions.length}개, ${day(thing.week)} 주`;
+  const [canvas, ctx] = await blank(first + kind + thing.name + foot + "어절 가운데 추천한 답 편에도 나온다. 글은 앞부분만 실었다. ‘’", text);
+  ctx.font = `900 92px ${SERIF}`;
+  ctx.fillText(`${first} ${kind}`, EDGE - 3, 340);
+  rule(ctx, false, EDGE, EDGE + ctx.measureText(first).width, 340, 92);
+  ctx.save();
+  ctx.translate(EDGE + 6, 252);
+  ctx.rotate(-0.035);
+  ctx.fillStyle = PEN;
+  ctx.font = `400 116px ${HAND}`;
+  ctx.fillText(thing.name, 0, 0);
+  ctx.restore();
+  ctx.font = `600 38px ${SANS}`;
+  write(ctx, [[`${words}어절 가운데 `, INK], [`${same}어절`, PEN], ["이", INK]], EDGE, 416);
+  write(ctx, [[`${thing.name}${josa(thing.name, "을")} 추천한 AI 답 ${thing.answers}편에도 나온다.`, INK]], EDGE, 470);
+
+  let rows: Row[] = [];
+  let [size, line] = [0, 0];
+  const tall = () => rows.reduce((sum, row) => sum + line * (row.gap ? 1.5 : 1), 0);
+  for (size of [42, 37, 33, 29, 26]) {
+    ctx.font = `450 ${size}px ${SERIF}`;
+    line = Math.round(size * 1.95);
+    rows = seat(ctx, text.trimEnd(), W - EDGE * 2, Math.ceil((BOTTOM - TOP) / line));
+    if (tall() <= BOTTOM - TOP) break;
+  }
+  const whole = rows.length;
+  while (tall() > BOTTOM - TOP) rows.pop();
+
+  const cuts = marks.filter((m) => m.red).flatMap((m) => m.parts.map(([from, to]) => ({ from, to, wavy: m.how === "ask" })));
+  let y = TOP - line * 0.35;
+  for (const { gap, pieces } of rows) {
+    y += line * (gap ? 1.5 : 1);
+    for (const { from, to, x } of pieces) {
+      ctx.fillStyle = gone.some(([a, b]) => a <= from && from < b) ? FAINT : INK;
+      ctx.fillText(text.slice(from, to), EDGE + x, y);
+    }
+    for (const { from, to, wavy } of cuts) {
+      const under = pieces.filter((p) => p.from < to && from < p.to);
+      if (!under.length) continue;
+      const [a, b] = [under[0], under.at(-1)!];
+      const at = (p: Piece, spot: number) => EDGE + p.x + ctx.measureText(text.slice(p.from, Math.min(p.to, Math.max(p.from, spot)))).width;
+      rule(ctx, wavy, at(a, from), at(b, to), y, size);
+    }
+  }
+  ctx.font = `400 27px ${SANS}`;
+  ctx.fillStyle = PENCIL;
+  if (rows.length < whole) ctx.fillText("글은 앞부분만 실었다.", EDGE, H - 124);
+  ctx.fillText(foot, EDGE, H - 80);
+  ctx.textAlign = "right";
+  ctx.fillStyle = INK;
+  ctx.fillText(location.host + HERE, W - EDGE, H - 124);
+  return canvas;
+}
+
+const HOME = () => `${location.origin}${import.meta.env.BASE_URL}`;
+/** 뱃길 그림을 만들어 준다. */
+export const save = async (start: Voyage, end: Port) =>
+  hand(await draw(start, end), `${start.red > end.red ? `내 글에서 AI 말투 ${start.red - end.red}곳을 지웠다.` : `내 글에 AI 말투가 ${end.red}곳 있다.`} ${HOME()}`, "글은 싣지 않고 지도와 숫자만 그렸다.");
+/** 대 본 종이를 그림으로 만들어 준다. */
+export const saveSheet = async (sheet: Sheet) => {
+  const { thing, words, same } = sheet.held;
+  return hand(await drawSheet(sheet), `${sheet.title.join(" ")} ${words}어절 가운데 ${same}어절이 ${thing.name}${josa(thing.name, "을")} 추천한 AI 답에도 나온다. ${HOME()}`, "종이에 적힌 글이 함께 담겼다.");
+};
+
+/** 휴대폰에서는 보내기 창을 열고, 컴퓨터에서는 파일로 내려 준다. note 는 그림에 무엇이 담겼는지다. */
+async function hand(canvas: HTMLCanvasElement, words: string, note: string): Promise<string> {
   const blob = await new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error("빈 그림"))), "image/png"));
   const file = new File([blob], "ai-saturi.png", { type: "image/png" });
   if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
     try {
-      const what = start.red > end.red ? `내 글에서 AI 말투 ${start.red - end.red}곳을 지웠다.` : `내 글에 AI 말투가 ${end.red}곳 있다.`;
-      await navigator.share({ files: [file], text: `${what} ${location.origin}${import.meta.env.BASE_URL}` });
-      return "그림을 보냈다. 글은 싣지 않았다.";
+      await navigator.share({ files: [file], text: words });
+      return `그림을 보냈다. ${note}`;
     } catch (error) {
       if ((error as Error).name === "AbortError") return "";
     }
@@ -152,5 +294,5 @@ export async function save(start: Voyage, end: Port): Promise<string> {
   const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "ai-saturi.png" });
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-  return "그림을 저장했다. 글은 싣지 않고 지도와 숫자만 그렸다.";
+  return `그림을 저장했다. ${note}`;
 }

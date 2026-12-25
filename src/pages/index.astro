@@ -2,17 +2,24 @@
 import Count from "../components/Count.astro";
 import SeaChart from "../components/SeaChart.astro";
 import Source from "../components/Source.astro";
+import counted from "../../data/stats/against.json";
 import Page from "../layouts/Page.astro";
-import { ledger, pageOf } from "../lib/ledger";
+import { head, hold, pack, proof, shelf, unpack, type Counted } from "../lib/against";
+import { examples, ledger } from "../lib/ledger";
+import { AGAIN, EARLY, LAST, LATE, LOST, SLOW } from "../lib/notices.mjs";
 import { SAMPLES } from "../lib/samples";
-import { card, evidence, paint, rareness, read, spared, STEPS, tally, whereabouts } from "../lib/sheet";
-import { cards, drawn, GENRANK, human, humanShare, j, landOf, lands, latest, monthDay, moves, mute, num, per, questionUrl, quiz, quotes, seenAt, to, trials, wordOf } from "../lib/site";
+import { barTally, card, evidence, paint, rareness, read, spared, STEPS, tally, whereabouts } from "../lib/sheet";
+import { josa } from "../../engine/index.mjs";
+import { cards, categoryUrl, day, drawn, exam, fields, GENRANK, human, humanShare, j, landOf, lands, latest, loop, monthDay, moves, mute, num, per, questionUrl, quiz, quotes, seenAt, to, trials, wordOf } from "../lib/site";
 
 const sample = SAMPLES[0];
 const r = read(sample.text);
 const active = r.marks.findIndex((m) => m.red);
 const answer = sample.answers.find((a) => r.marks[active].text.includes(a.ask));
-const examples = SAMPLES.map(pageOf);
+/** 보기 글을 엉뚱한 것을 물은 답에 대 본 채로 연다. */
+const things = unpack(pack(counted as unknown as Counted));
+const held = hold(sample.text, r.hits, things);
+const [first] = held;
 
 /** 지도에 놓인 여섯 섬이 모두 대답한 질문 */
 const heard = cards.find((c) => lands.every((l) => c.now[l.id]))!;
@@ -20,40 +27,90 @@ const heard = cards.find((c) => lands.every((l) => c.now[l.id]))!;
 const wronged = trials.find((t) => t.id === "ttohan" && t.side === "free") ?? trials.find((t) => t.side === "free")!;
 const [turn] = moves.turns;
 const weeksApart = turn ? Math.round((Date.parse(turn.to) - Date.parse(turn.from)) / 6048e5) : 0;
-/** 한 AI 가 달고 사는데 사람은 안 쓰는 말 */
+const [was, is] = turn?.length ?? [1, 1];
+/** 한 AI 만 달고 사는 말. 사람도, 둘째로 많이 쓰는 AI 도 거의 안 쓸수록 앞에 온다. */
 const tic = drawn
-  .filter((w) => !["짜임", "기호"].includes(w.kind))
-  .flatMap((w) => lands.map((l) => ({ w, l, share: latest.entries[w.id].share[l.id], saram: humanShare(w.id) ?? 0 })))
+  .filter((w) => /^[가-힣 ]+$/.test(w.head) && !["짜임", "기호"].includes(w.kind))
+  .flatMap((w) => lands.map((l) => ({ w, l, share: latest.entries[w.id].share[l.id], next: Math.max(...lands.filter((x) => x !== l).map((x) => latest.entries[w.id].share[x.id])), saram: humanShare(w.id) ?? 0 })))
   .filter((t) => t.share >= 10)
-  .map((t) => ({ ...t, score: t.share * Math.log2(t.share / Math.max(t.saram, 0.01)) }))
+  .map((t) => ({ ...t, score: t.share * Math.log2(t.share / Math.max(t.saram, t.next, 0.01)) }))
   .sort((a, b) => b.score - a.score)[0];
-/** 사람은 흔히 쓰는데 여섯 AI 가 안 쓰는 말 */
-const hush = mute.find((w) => /^[가-힣]+$/.test(w.head) && w.share < 1);
-const found = [
-  { page: "억울한 말", href: "/innocent/", line: `${j(`‘${wronged.head}’`, "는")} AI 말투가 아니다`, note: `사람이 ${per(wronged.ratio)}배 더 쓴다` },
-  turn && { page: "말투 소식", href: `/news/#${turn.land}-${turn.to}`, line: `${j(landOf(turn.land).name, "가")} ${weeksApart}주 만에 말투를 바꿨다`, note: `이름은 그대로, 말투는 ${turn.ri}리` },
-  { page: "사전", href: `/word/${tic.w.id}/`, line: `${j(tic.l.name, "는")} ${j(`‘${tic.w.head}’`, "를")} 달고 산다`, note: `답 100편에 ${per(tic.share)}편` },
-  hush && { page: "사람 말", href: `/saram/#${hush.id}`, line: `여섯 AI는 ${j(`‘${hush.head}’`, "를")} 안 쓴다`, note: `답 100편에 ${per(hush.share)}편, 사람은 ${per(hush.human)}편` },
-].filter((f) => f);
+/** 겪은 사람만 하는 말. 여섯 AI 는 좀처럼 안 쓴다. */
+const hush = mute.find((w) => w.id === "deorago" && w.share < 1) ?? mute.find((w) => w.share < 1);
+const brief = loop.weeks[loop.week]["naver-brief"];
+const again = loop.same["naver-brief"];
+/** 100에 n 이면 몇에 하나꼴인지. 32 → 셋 */
+const oneIn = (n: number) => ["둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열"][Math.min(8, Math.max(0, Math.round(100 / n) - 2))];
+/** at 은 그 숫자를 세는 데 쓴 GenRank.com 의 질문 하나다. */
+const found: { page: string; href: string; line: string; note: string; how: string; at: { slug: string; question: string } | null }[] = [
+  {
+    page: "대 보기",
+    href: "/method/#against",
+    line: `엉뚱한 것을 물어도 AI 답은 어절 ${oneIn(things.ai)}에 하나가 겹친다`,
+    note: `사람 글은 ${oneIn(things.saram)}에 하나`,
+    how: `${j(things.things.map((t) => t.name).join(", "), "를")} 물은 답에 나머지 AI 답과 사람 글을 대 보았다. 가운데값은 100어절에 AI 답 ${things.ai}어절, 사람 글 ${things.saram}어절이다.`,
+    at: { slug: first.thing.questions.at(-2)!.slug, question: first.thing.questions.at(-2)!.text },
+  },
+  ...(turn ? [{
+    page: "말투 소식",
+    href: `/news/#${turn.land}-${turn.to}`,
+    line: is / was > 0.4 && is / was < 0.6 ? `${landOf(turn.land).name}의 답이 ${weeksApart}주 만에 반으로 짧아졌다` : `${j(landOf(turn.land).name, "가")} ${weeksApart}주 만에 말투를 바꿨다`,
+    note: is / was < 0.7 ? `이름은 그대로, ${was}어절에서 ${is}어절로` : `이름은 그대로, 말투는 ${turn.ri}리`,
+    how: `${monthDay(turn.from)} 주와 ${monthDay(turn.to)} 주에 모두 답이 있는 질문 ${turn.asked}개로 쟀다.`,
+    at: turn.pairs[0],
+  }] : []),
+  {
+    page: "근거로 단 곳",
+    href: "/news/#genrank",
+    line: "네이버 AI는 GenRank.com을 근거로 단다",
+    note: `네이버 AI 브리핑의 답 ${num(brief.answers)}편 가운데 ${num(brief.cited)}편`,
+    how: `같은 질문 ${again.asked}개로 재니 ${again.weeks.map(([week, cited]) => `${monthDay(week)} 주 ${cited}편`).join(", ")}이다.`,
+    at: loop.last.examples.find((e) => e.slug === "books-comics-best-general") ?? loop.last.examples[0],
+  },
+  {
+    page: "억울한 말",
+    href: "/innocent/",
+    line: `${j(`‘${wronged.head}’`, "는")} AI 말투가 아니다`,
+    note: `사람이 ${per(wronged.ratio)}배 더 쓴다`,
+    how: sample.text.includes(wronged.head) ? `위의 보기 글에 있는 ‘${wronged.head}’에도 줄을 긋지 않았다.` : "",
+    at: seenAt(wronged.id, wronged.top),
+  },
+  {
+    page: "사전",
+    href: `/word/${tic.w.id}/`,
+    line: `${j(tic.l.name, "는")} ${oneIn(tic.share)}에 한 번 ${j(`‘${tic.w.head}’`, "를")} 꺼낸다`,
+    note: `답 100편에 ${per(tic.share)}편`,
+    how: `다른 다섯 AI는 많아야 ${per(tic.next)}편이다.`,
+    at: seenAt(tic.w.id, tic.l.id),
+  },
+  ...(hush ? [{
+    page: "사람 말",
+    href: `/saram/#${hush.id}`,
+    line: `여섯 AI는 ${j(`‘${hush.head}’`, "를")} 좀처럼 안 쓴다`,
+    note: `답 ${num(hush.e.of)}편에 ${num(hush.e.answers)}편, 사람은 100편에 ${per(hush.human)}편`,
+    how: "겪은 일은 AI가 대신 써 주지 못한다. 그래서 이 교정지는 묻는다.",
+    at: seenAt(hush.id, hush.top.id),
+  }] : []),
+];
 
 /** 같은 자리에서 AI 와 사람이 고르는 말. 숫자는 답 100편, 사람 글 100편 가운데 몇 편. */
 const share = (id: string, land?: string) => (land ? latest.entries[id].share[land as "claude"] : humanShare(id)!);
+/** 그 말이 가장 잦은 업종 */
+const loudest = (id: string) => fields.filter((f) => f.week === latest.week).flatMap((f) => [...f.special, ...f.common].filter((x) => x.id === id).map((x) => ({ ...f, share: x.share }))).sort((a, b) => b.share - a.share)[0];
 const seats = [
-  { when: "말을 꺾을 때", ai: "daman", land: "claude", saram: "hajiman" },
+  { when: "단서를 달 때", ai: "daman", land: "claude", saram: "hajiman" },
   { when: "좋았다고 할 때", ai: "gi-joeun", land: "google", saram: "neyo" },
   { when: "들은 말을 옮길 때", ai: "kkophimnida", land: "claude", saram: "deorago" },
   { when: "자신이 없을 때", ai: "hwakin-haseyo", land: "claude", saram: "geot-gatda" },
-];
-/** 맛보기 문제. 세 줄을 넘지 않는 문장으로 고른다. */
-const ear = quiz.find((q) => q.land === "claude" && q.text.length <= 40) ?? quiz[0];
-const habits: [string, string[]][] = [
-  ["chatgpt", ["jul-pyo", "daman", "hanaman"]],
-  ["claude", ["daman", "jophyeo", "pyeongga"]],
-  ["gemini", ["geurim-geulja", "teukjing", "daepyojeogin"]],
-  ["google", ["teukjing", "label", "ttak-matneun"]],
-  ["naver-tab", ["doemutgi", "pyeoni", "jal-matneun"]],
-  ["naver-brief", ["juyo", "eongeup", "goryeo"]],
-];
+].map((s) => ({ ...s, loud: loudest(s.ai) }));
+/** 맛보기 문제. 세 줄을 넘지 않는 문장 가운데 답을 가르는 말이 그 AI 에게 가장 유난한 것을 고른다. */
+const telling = ({ tell, land, others }: (typeof quiz)[number]) => {
+  const { share } = latest.entries[tell];
+  return share[land] * Math.log2(share[land] / Math.max(0.5, ...others.map((l) => share[l])));
+};
+const [ear] = quiz.filter((q) => q.text.length <= 40).sort((a, b) => telling(b) - telling(a));
+const choices = [ear.others[0], ear.land, ear.others[1]];
+const taste = JSON.stringify({ item: exam(ear), names: Object.fromEntries(choices.map((l) => [l, landOf(l).name])) }).replace(/</g, "\\u003c");
 ---
 
 <Page
@@ -62,39 +119,57 @@ const habits: [string, string[]][] = [
   title="AI 사투리: AI 말투에 빨간 줄을 긋는 교정지"
   description={`AI로 다듬은 글을 붙이면 AI 말투만 골라 빨간 줄을 긋고, 그 자리에서 내 말로 고친다. GenRank.com이 모은 여섯 AI의 답 ${num(latest.answers)}편과 사람 글 ${num(human.pieces)}토막을 견주어 만든 말투 사전.`}
 >
-  <div class="mx-auto max-w-[76rem] px-5 md:px-8" data-desk>
+  <div class="mx-auto max-w-[76rem] px-5 md:px-8" data-desk data-against="on">
     <div class="desk:grid desk:grid-cols-[minmax(0,1fr)_25.5rem] desk:gap-x-14 print:block">
-      <section class="desk:pt-11 pt-7">
-        <h1 class="font-serif desk:text-[2.85rem] print:hidden text-[1.95rem] leading-[1.3] font-black tracking-[-0.02em]">AI로 다듬은 글에서 <br class="max-sm:hidden" />AI 말투만 골라 빨간 줄을 긋는다</h1>
-        <p class="desk:mt-4 desk:text-lg mt-3 print:hidden">후기, 공지, 메일을 내 이름으로 올리기 직전에 펼친다. 줄을 누르면 왜 그었는지와 고칠 말이 나오고, 글은 이 기기를 떠나지 않는다.</p>
+      <section class="desk:pt-11 flex min-w-0 flex-wrap items-center gap-x-6 pt-7 print:block">
+        <h1 class="font-serif desk:text-[2.85rem] print:hidden w-full text-[1.95rem] leading-[1.3] font-black tracking-[-0.02em]">AI로 다듬은 글에서 <br class="max-sm:hidden" />AI 말투만 골라 빨간 줄을 긋는다</h1>
+        <p class="desk:mt-4 desk:text-lg mt-3 w-full print:hidden">후기, 공지, 메일을 내 이름으로 올리기 직전에 펼친다. GenRank.com이 모은 AI 답 {num(latest.answers)}편에서 사람보다 훨씬 자주 나온 말에 줄을 긋는다. 줄을 누르면 고칠 말이 나온다. 가입 없이 쓰고, 글은 이 기기를 떠나지 않는다.</p>
 
-        <div class="desk:mt-8 mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 print:hidden">
-          <button type="button" data-do="paste" class="bg-ink text-paper hover:bg-pen min-h-11 px-5 font-semibold transition-colors">내 글 붙이기</button>
-          <span class="text-pencil text-[0.95rem]">보기로 지은 글</span>
-          <div class="flex flex-wrap items-center gap-x-4 text-[0.95rem]" role="group" aria-label="보기로 지은 글">
-            {SAMPLES.map((s, i) => (
-              <button type="button" data-do="sample" data-sample={s.id} aria-pressed={i === 0 ? "true" : "false"} class="aria-pressed:border-pen hover:border-ink min-h-11 border-b-2 border-transparent">{s.name}</button>
-            ))}
-          </div>
+        <button type="button" data-do="paste" class="bg-ink text-paper hover:bg-pen desk:mt-7 mt-5 min-h-11 px-5 font-semibold transition-colors print:hidden">내 글 붙이기</button>
+        <div class="max-desk:order-1 max-desk:mt-3 max-desk:w-full desk:mt-7 flex flex-wrap items-center gap-x-4 text-[0.95rem] print:hidden" role="group" aria-label="보기 글">
+          <span class="text-pencil max-desk:w-full">보기로 지은 글</span>
+          {SAMPLES.map((s, i) => <>
+            {s.by !== SAMPLES[0].by && <span class="bg-pencil max-desk:hidden h-4 w-px" aria-hidden="true"></span>}
+            <button type="button" data-do="sample" data-sample={s.id} aria-pressed={i === 0 ? "true" : "false"} class="aria-pressed:border-pen hover:border-ink min-h-11 border-b-2 border-transparent">{s.name}</button>
+          </>)}
         </div>
+        <p data-wait role="status" class="text-pen mt-2 w-full empty:hidden print:hidden"></p>
+        <p data-again class="mt-2 w-full text-[0.95rem] leading-7 empty:hidden print:hidden"></p>
+        <noscript><p class="text-pen mt-2 w-full print:hidden">자바스크립트를 켜야 글을 고칠 수 있다. 사전과 말투 지도는 켜지 않아도 읽을 수 있다.</p></noscript>
 
-        <div data-sheet class="crop-marks desk:px-11 desk:py-9 mt-3 px-5 py-6">
+        <div data-sheet class="crop-marks desk:px-11 desk:py-9 mt-4 w-full px-5 pt-8 pb-6">
+          <div class="desk:mb-5 mb-4">
+            <div data-title set:html={head(sample.title, first, { by: sample.by })} />
+            <p data-words role="status" class="text-pen text-[0.95rem] empty:hidden print:hidden"></p>
+          </div>
           <div class="relative">
-            <div data-mirror class="manuscript drawing" set:html={paint(sample.text, r.marks, active)} />
+            <div data-mirror class="manuscript drawing laid:[--wait:0.8s]" set:html={paint(sample.text, r.marks, active, { gone: first.gone })} />
             <textarea data-input aria-label="고칠 글" spellcheck="false" placeholder="여기에 글을 붙인다" class="manuscript caret-pen selection:bg-pen/20 placeholder:text-pencil print:hidden pointer-events-none absolute inset-0 size-full resize-none overflow-hidden bg-transparent text-transparent outline-none selection:text-transparent focus:pointer-events-auto">{sample.text}</textarea>
           </div>
         </div>
 
-        <div data-row class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <p data-tally class="mr-auto" set:html={tally(r)} />
-          <button type="button" data-do="undo" data-undo disabled class="print:hidden hover:text-pen min-h-11 underline underline-offset-4 disabled:opacity-35">되돌리기</button>
-          <button type="button" data-do="bulk" data-bulk class="print:hidden border-ink hover:bg-blot min-h-11 border px-4 transition-colors">바로 고칠 {r.ready}곳 한꺼번에 고치기</button>
-          <button type="button" data-do="copy" data-copy disabled class="print:hidden border-ink hover:bg-blot min-h-11 border px-4 transition-colors disabled:pointer-events-none disabled:opacity-35">고친 글 복사</button>
+        <div class="w-full">
+          <div data-row class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <p data-tally class="mr-auto" set:html={tally(r)} />
+            <button type="button" data-do="undo" data-undo disabled class="print:hidden hover:text-pen min-h-11 underline underline-offset-4 disabled:opacity-35">되돌리기</button>
+            <button type="button" data-do="bulk" data-bulk class="print:hidden border-ink hover:bg-blot min-h-11 border px-4 transition-colors">바로 고칠 {r.ready}곳 한꺼번에 고치기</button>
+            <button type="button" data-do="copy" data-copy disabled class="print:hidden border-ink hover:bg-blot min-h-11 border px-4 transition-colors disabled:pointer-events-none disabled:opacity-35">고친 글 복사</button>
+          </div>
+          <p data-spared class="text-pencil mt-1 text-[0.95rem] empty:hidden" set:html={spared(r)} />
+          <p data-trail class="mt-1 text-[0.95rem] empty:hidden print:hidden"></p>
+          <p data-say role="status" class="text-pen min-h-7 print:hidden"></p>
         </div>
-        <p data-spared class="text-pencil mt-1 text-[0.95rem] empty:hidden" set:html={spared(r)} />
-        <p data-trail class="mt-1 text-[0.95rem] empty:hidden print:hidden"></p>
-        <p data-say role="status" class="text-pen min-h-7 print:hidden"><noscript>자바스크립트를 켜야 글을 고칠 수 있다. 사전과 말투 지도는 켜지 않아도 읽을 수 있다.</noscript></p>
-        <div class="print:hidden"><section data-why class="border-ink @container mt-5 border-t pt-4" set:html={evidence(r, active)} /></div>
+        <section class="border-ink @container max-desk:order-2 mt-4 w-full border-t pt-4 print:hidden">
+          <h2 class="font-semibold">엉뚱한 답에 대 보면 AI 말투만 남는다</h2>
+          <div data-shelf role="group" aria-label="대 볼 답" class="mt-1 flex flex-wrap items-center gap-x-5 text-[0.95rem]" set:html={shelf(held, first.thing.key)} />
+          <div data-held class="whole:hidden mt-4" set:html={proof(first, r)} />
+          <p data-keep-sheet class="whole:hidden mt-5 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <button type="button" data-do="sheet" class="border-ink hover:bg-blot min-h-11 border px-4 transition-colors">이 장면을 그림으로 저장</button>
+            <span class="text-pencil text-sm">그림에는 종이에 적힌 글이 담긴다. 그림도 이 기기 안에서 만든다.</span>
+          </p>
+          <p class="text-pencil mt-3 text-sm">이름 옆 숫자는 그 답에도 나온 어절 수다. 출처: GenRank.com {things.things.map((t, i) => <>{i > 0 && ", "}<a class="text-ink hover:text-pen whitespace-nowrap underline underline-offset-4" href={categoryUrl(t.of)}>{t.name}</a>{t.week !== things.week && `(${monthDay(t.week)} 주)`}</>)} 업종의 질문에 여섯 AI가 한 답, {day(things.week)} 주. <a class="text-ink hover:text-pen whitespace-nowrap underline underline-offset-4" href={to("/method/#against")}>어떻게 셌나</a></p>
+        </section>
+        <div class="max-desk:order-3 w-full print:hidden"><section data-why class="border-ink laid:hidden @container mt-5 border-t pt-4" set:html={evidence(r, active)} /></div>
       </section>
 
       <div class="desk:pt-3 mt-6">
@@ -123,7 +198,7 @@ const habits: [string, string[]][] = [
               <span class="absolute inset-x-0 bottom-1.5 h-px bg-[repeating-linear-gradient(90deg,var(--color-pen)_0_2px,transparent_2px_8px)]"></span>
               <svg data-voyage viewBox="-22 -32 44 52" class="absolute bottom-0.5 left-0 h-7 w-6 transition-[left] duration-1000 ease-[cubic-bezier(.3,.7,.2,1)]" fill="var(--color-paper)" stroke="var(--color-pen)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M-19 5C-8 8 8 8 20 4L12 17H-11Z" /><path d="M0 5V-29" fill="none" /><path d="M3-27C12-20 17-11 18-1H3Z" /><path d="M-3-20C-9-14-13-7-14-1H-3Z" /></svg>
             </span>
-            <span data-left class="whitespace-nowrap tabular-nums">뭍까지 {r.ri}리</span>
+            <span data-left class="whitespace-nowrap tabular-nums">사람 말까지 {r.ri}리</span>
             <span class="flex"><span class="flex group-data-[done=true]/card:hidden" set:html={STEPS} /><button type="button" data-do="close" aria-label="낱말 카드 닫기" class="hover:text-pen grid size-10 place-items-center text-lg">✕</button></span>
           </div>
           <p data-heard class="text-pen desk:group-data-[far=false]/card:hidden mb-3 text-[0.95rem] empty:hidden"></p>
@@ -134,8 +209,8 @@ const habits: [string, string[]][] = [
   </div>
 
   <div data-bar data-open="true" class="print:hidden desk:hidden border-ink bg-paper fixed inset-x-0 bottom-0 z-30 flex translate-y-full items-center gap-2 border-t px-5 py-2.5 transition-transform duration-300 data-[open=true]:translate-y-0">
-    <p data-bar-tally class="mr-auto whitespace-nowrap"><span class="max-[22rem]:hidden">빨간 줄 </span><b class="text-pen text-xl font-semibold tabular-nums">{r.red}</b>곳</p>
-    <button type="button" data-do="bulk" data-bar-bulk class="border-ink min-h-11 border px-3 whitespace-nowrap">{r.ready}곳 한꺼번에</button>
+    <p data-bar-tally class="mr-auto whitespace-nowrap" set:html={barTally(r)} />
+    <button type="button" data-do="bulk" data-bar-bulk class="border-ink min-h-11 border px-3 whitespace-nowrap">{r.ready}곳 바로 고치기</button>
     <button type="button" data-do="copy" data-bar-copy hidden class="border-ink min-h-11 border px-3 whitespace-nowrap">복사</button>
     <button type="button" data-do="paste" data-bar-paste hidden class="bg-ink text-paper min-h-11 px-5 font-semibold whitespace-nowrap">내 글 붙이기</button>
     <button type="button" data-do="start" data-bar-start class="bg-pen text-paper min-h-11 px-4.5 font-semibold whitespace-nowrap">하나씩</button>
@@ -146,22 +221,21 @@ const habits: [string, string[]][] = [
     <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">{monthDay(latest.week)} 주에 알아낸 것</h2>
     <ul class="border-ink mt-6 border-t-2 md:mt-8">
       {found.map((f) => (
-        <li class="border-hair border-b">
-          <a href={to(f.href)} class="hover:text-pen grid items-baseline gap-x-6 py-4 md:grid-cols-[7rem_1fr_auto] md:py-5">
-            <span class="text-pencil text-[0.95rem] max-md:text-sm">{f.page}</span>
-            <span class="font-serif text-xl font-black md:text-2xl">{f.line}</span>
-            <span class="text-pen font-semibold tabular-nums">{f.note}</span>
-          </a>
+        <li class="border-hair grid items-baseline gap-x-6 border-b py-4 md:grid-cols-[7rem_1fr] md:py-5 desk:grid-cols-[7rem_1fr_auto]">
+          <span class="text-pencil text-[0.95rem] max-md:text-sm">{f.page}</span>
+          <a href={to(f.href)} class="hover:text-pen font-serif text-xl font-black md:text-2xl">{f.line}</a>
+          <span class="text-pen max-desk:md:col-start-2 font-semibold tabular-nums">{f.note}</span>
+          <p class="text-pencil text-sm leading-6 md:col-span-2 md:col-start-2 max-md:mt-1">{f.how}{f.at && <> 보기: <a href={questionUrl(f.at.slug)} class="text-ink hover:text-pen underline underline-offset-4">GenRank.com ‘{f.at.question}’</a></>}</p>
         </li>
       ))}
     </ul>
-    <Source class="mt-3" what={`여섯 AI의 답 ${num(latest.answers)}편과 사람 글 ${num(human.pieces)}토막을 견주었다.`} from={quotes[tic.w.id]?.find((q) => q.land === tic.l.id)} />
+    <p class="text-pencil mt-3 text-sm leading-6">GenRank API로 받은 여섯 AI의 답 {num(latest.answers)}편과 사람 글 {num(human.pieces)}토막을 견주었다. {day(latest.week)} 주.</p>
   </section>
 
   <section id="ledger" class="mx-auto mt-24 max-w-[76rem] scroll-mt-6 px-5 md:px-8">
     <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">자꾸 묻어 오는 말은 장부에 남는다</h2>
     <p class="mt-3 max-w-[40rem]">내 글을 붙일 때마다 붙인 때와 길이, 그어진 말을 이 기기에 적어 둔다. 글은 적지 않는다. 몇 편이 쌓이면 AI에게 미리 빼 달라고 할 말이 보인다.</p>
-    <div data-ledger set:html={ledger(examples, false)} />
+    <div data-ledger set:html={ledger(examples(), false)} />
   </section>
 
   <section class="mx-auto mt-24 max-w-[76rem] px-5 md:px-8">
@@ -179,34 +253,23 @@ const habits: [string, string[]][] = [
             <a href={to(`/saram/#${s.saram}`)} class="font-serif hover:text-pen text-2xl font-black">{wordOf(s.saram).head}</a>
             <span class="text-[0.95rem]"><Count id={s.saram} land={s.land} />, 사람 {per(share(s.saram))}</span>
           </p>
+          {s.loud && <p class="text-pencil text-sm md:col-span-2 md:col-start-2">‘{wordOf(s.ai).head}’{josa(wordOf(s.ai).head, "는")} <a href={categoryUrl(s.loud.key)} class="text-ink hover:text-pen underline underline-offset-4">{s.loud.name}</a> 업종에서 가장 잦다. 답 100편에 {per(s.loud.share)}편이다.</p>}
         </li>
       ))}
     </ul>
-    <Source class="mt-3" what="숫자는 100편 가운데 몇 편에 나오는지다. AI 숫자를 누르면 그렇게 답한 질문이 GenRank.com에서 열린다. 사람 글은 2013~2020년에 쓴 누리집 글이고, AI 답은" from={quotes[seats[0].ai][0]} />
-  </section>
-
-  <section class="mx-auto mt-24 max-w-[76rem] px-5 md:px-8">
-    <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">섬마다 입버릇이 있다</h2>
-    <ol class="border-ink mt-8 border-t-2 md:columns-2 md:gap-x-14">
-      {habits.map(([id, list]) => (
-        <li class="border-hair grid break-inside-avoid grid-cols-[7.5rem_1fr] items-baseline gap-x-3 border-b py-3.5 md:grid-cols-[9.5rem_1fr]">
-          <h3><a href={to(`/ai/${id}/`)} class="hover:text-pen font-serif text-lg font-black md:text-xl">{landOf(id).name}</a></h3>
-          <p class="flex flex-wrap gap-x-4">
-            {list.map((w) => <span class="whitespace-nowrap max-md:nth-3:hidden"><a href={to(`/word/${w}/`)} class="hover:text-pen underline-offset-4 hover:underline">{wordOf(w).head}</a> <span class="text-pencil tabular-nums"><Count id={w} land={id} named={false} /></span></span>)}
-          </p>
-        </li>
-      ))}
-    </ol>
-    <Source class="mt-3" what="그 섬의 답 100편 가운데 몇 편." from={seenAt(...([habits[0][1][0], habits[0][0]] as const))!} />
+    <p class="mt-5">AI마다 입버릇도 따로 있다: {lands.map((l, i) => <>{i > 0 && ", "}<a href={to(`/ai/${l.id}/`)} class="hover:text-pen whitespace-nowrap underline underline-offset-4">{l.name}</a></>)}.</p>
+    <Source class="mt-3" what="숫자는 100편 가운데 몇 편에 나오는지다. AI 숫자를 누르면 그렇게 답한 질문이 GenRank.com에서 열린다. 사람 글은 2013~2020년에 모은 누리집 글이고, AI 답은" from={quotes[seats[0].ai][0]} />
   </section>
 
   <section class="mx-auto mt-24 max-w-[76rem] px-5 md:px-8">
     <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">듣기평가 한 문제</h2>
-    <div class="border-ink desk:grid-cols-[1fr_25.5rem] mt-6 grid gap-x-14 gap-y-4 border-t-2 pt-7">
-      <p class="font-serif text-2xl leading-[2.9rem] md:text-3xl md:leading-[3.4rem]">“{ear.text}”</p>
+    <div data-taste class="border-ink desk:grid-cols-[1fr_25.5rem] mt-6 grid gap-x-14 gap-y-4 border-t-2 pt-7">
+      <p class="font-serif text-2xl leading-[3.1rem] md:text-3xl md:leading-[3.8rem]">“<span data-line>{ear.text}</span>”</p>
       <div>
         <p>이 말을 한 AI는?</p>
-        <ol class="mt-2">{[ear.others[0], ear.land, ear.others[1]].map((l, i) => <li><a href={to("/quiz/")} class="border-hair hover:border-ink flex min-h-13 items-center gap-3 border-b text-lg">{"①②③"[i]} {landOf(l).name}</a></li>)}</ol>
+        <ol class="mt-2">{choices.map((l, i) => <li><a href={to("/quiz/")} data-pick={l} class="border-hair [&[href]]:hover:border-ink flex min-h-13 items-center gap-3 border-b text-lg"><span class="relative" aria-hidden="true">{"①②③"[i]}</span> <span>{landOf(l).name}</span></a></li>)}</ol>
+        <div data-verdict role="status" class="mt-5 empty:hidden"></div>
+        <script type="application/json" data-item set:html={taste} />
         <p class="mt-5"><a href={to("/quiz/")} class="bg-ink text-paper hover:bg-pen inline-flex min-h-11 items-center px-5 font-semibold transition-colors">여덟 문제 풀러 가기</a></p>
       </div>
     </div>
@@ -215,16 +278,25 @@ const habits: [string, string[]][] = [
   </div>
 </Page>
 
-<script is:inline>
-  // 교정기가 아직 오지 않았거나 오지 못했을 때 그 사실을 알린다. 교정기가 오면 data-desk-ready 가 붙는다.
-  (() => {
-    const tell = (text) => {
-      if (!("deskReady" in document.documentElement.dataset)) document.querySelector("[data-say]").textContent = text;
-    };
-    document.addEventListener("click", (e) => e.target.closest("[data-do]") && tell("교정기를 불러오는 중이다. 잠깐 뒤에 다시 누른다."));
-    addEventListener("load", () => setTimeout(tell, 1500, "교정기를 불러오지 못했다. 새로 고치면 다시 불러온다."));
-  })();
+<script is:inline define:vars={{ AGAIN, EARLY, LAST, LATE, LOST, SLOW }}>
+  // 교정기(아래 스크립트)가 늦거나 오지 못하면 단추 바로 밑에 알린다. 교정기가 오면 data-desk-ready 를 붙이고 이 줄을 비운다.
+  const wait = document.querySelector("[data-wait]");
+  let lost = false;
+  const tell = (text) => {
+    if (!lost && !("deskReady" in document.documentElement.dataset)) wait.textContent = text;
+  };
+  const lose = () => {
+    tell(`${LOST} `);
+    if (lost || !wait.textContent) return;
+    lost = true;
+    wait.append(Object.assign(document.createElement("button"), { type: "button", className: "underline underline-offset-4 min-h-11", textContent: AGAIN, onclick: () => location.reload() }));
+  };
+  setTimeout(tell, SLOW, LATE);
+  setTimeout(lose, LAST);
+  addEventListener("error", (e) => e.target.tagName === "SCRIPT" && lose(), true);
+  document.addEventListener("click", (e) => e.target.closest("[data-do],[data-i]") && tell(EARLY));
 </script>
 <script>
   import "../scripts/desk";
+  import "../scripts/taste";
 </script>

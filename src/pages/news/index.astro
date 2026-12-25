@@ -2,10 +2,10 @@
 import Moves from "../../components/Moves.astro";
 import Source from "../../components/Source.astro";
 import Page from "../../layouts/Page.astro";
-import { crosscheck, day, headline, j, JUMP, landOf, latest, monthDay, moves, panelSize, per, questionUrl, retired, to, weeks, wordOf, type LandId, type Turn } from "../../lib/site";
+import { crosscheck, day, headline, j, JUMP, landOf, latest, loop, monthDay, moves, num, panelSize, per, questionUrl, retired, to, weeks, wordOf, type LandId, type Turn } from "../../lib/site";
 
 const { turns } = moves;
-const nameOf = (id: string) => (id === "google-mode" ? "구글의 대화형 검색 AI 모드" : retired.find((r) => r.id === id)?.name ?? landOf(id).name);
+const nameOf = (id: string) => (id === "google-mode" ? "구글 AI 모드" : retired.find((r) => r.id === id)?.name ?? landOf(id).name);
 /** 견줄 자 둘. 모델을 새것으로 갈 때 옮겨 간 거리와, 이름이 그대로인 나머지 때에 가장 멀리 간 거리 */
 const swaps = (["claude", "chatgpt", "gemini"] as LandId[]).flatMap((id) => {
   const far = moves.steps[id].filter((s) => s.was !== s.now && s.ri !== null).map((s) => s.ri!);
@@ -28,6 +28,14 @@ const marked = ({ text, marks }: Turn["pairs"][number]["before"]) => {
   }
   return [...parts, { text: text.slice(at), on: false }];
 };
+/** 근거로 GenRank.com 을 단 답 */
+const now = loop.weeks[loop.week];
+const { kinds, hosts, said } = loop.last.lands["naver-brief"];
+const [brief, tab] = [now["naver-brief"], now["naver-tab"]];
+const others = Object.keys(now).filter((id) => !id.startsWith("naver-"));
+const rest = others.reduce((s, id) => s + now[id].cited, 0);
+const of100 = ([n, all]: [number, number]) => Math.round((n / all) * 100);
+const naver = (["naver-brief", "naver-tab"] as const).map((id) => ({ id, ...loop.same[id] }));
 ---
 
 <Page
@@ -39,6 +47,7 @@ const marked = ({ text, marks }: Turn["pairs"][number]["before"]) => {
   <div class="mx-auto max-w-[76rem] px-5 md:px-8">
     <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">이름은 그대로인데 말투가 바뀌었다</h1>
     <p class="mt-4 max-w-[42rem] text-lg leading-8">{turns.map((t) => `${j(nameOf(t.land), "는")} ${monthDay(t.from)}과 ${monthDay(t.to)} 사이에 ${t.ri}리`).join(", ")}를 옮겨 갔다. 이름을 그대로 둔 다른 때는 많아야 {calm}리였다. 모델을 새것으로 갈 때는 {swaps.join(", ")}였다.</p>
+    <p class="mt-3 max-w-[42rem]"><a href="#genrank" class="hover:text-pen underline underline-offset-4">네이버 AI 브리핑이 GenRank.com을 근거로 단 답</a>도 아래에 세어 두었다.</p>
 
     <figure class="mt-10">
       <h2 class="border-ink border-t-2 pt-3 text-xl font-semibold">주와 주 사이에 몇 리를 옮겨 갔나</h2>
@@ -50,7 +59,7 @@ const marked = ({ text, marks }: Turn["pairs"][number]["before"]) => {
       <article class="mt-20" id={`${t.land}-${t.to}`}>
         <p class="text-pencil">{day(t.from)}과 {t.from.slice(0, 4) === t.to.slice(0, 4) ? monthDay(t.to) : day(t.to)} 사이, {t.ri}리</p>
         <h2 class="font-serif mt-1 text-3xl leading-snug font-black md:text-4xl"><a href={to(`/ai/${t.land}/`)} class="hover:text-pen">{nameOf(t.land)}</a>, {headline(t).map((part) => <><span class="inline-block">{part}</span>{" "}</>)}</h2>
-        <p class="mt-3 max-w-[42rem]">두 주에 다 답한 질문 {t.asked}개를 견주었다. 가장 닮았던 {j(nameOf(t.near.id), "와")} {t.near.before}리 떨어져 있었는데 {t.near.after}리로 벌어졌다.</p>
+        <p class="mt-3 max-w-[42rem]">두 주에 다 답한 질문 {t.asked}개를 견주었다. 가장 닮았던 {j(nameOf(t.near.id), "와")} {t.near.before}리 떨어져 있었는데 {t.near.after}리로 벌어졌다.{t.near.id === "google-mode" && " 구글 AI 모드는 구글의 대화형 검색이다. 그때 함께 재 보았을 뿐 이 사전의 여섯 AI에는 들지 않는다."}</p>
         <div class="mt-7 grid gap-x-16 gap-y-8 md:grid-cols-2">
           {([["부쩍 는 말", t.up], ["줄어든 말", t.down]] as const).map(([name, list]) => (
             <section>
@@ -105,6 +114,70 @@ const marked = ({ text, marks }: Turn["pairs"][number]["before"]) => {
       {held && <p>거리는 사전에 실린 말로 재므로 사전에 치우칠 수 있다. 그래서 사전을 덮고, 사람 글에 흔한 어절 끝 두 글자 {crosscheck.take.toLocaleString("ko-KR")}가지로 다시 재었다. 이름이 그대로인 {same.length}구간을 많이 움직인 차례로 세우니 이번에도 위의 {agree.length}구간이 맨 앞에 왔다.</p>}
       <p>왜 바뀌었는지는 답만 보아서는 알 수 없다. 안에서 모델을 바꾸었을 수도 있고 답하는 틀을 고쳤을 수도 있다.</p>
       <p>말투가 바뀌면 빨간 줄도 바뀌어야 한다. 이 사전은 {day(latest.week)} 주의 답으로 세었고, 새 주의 답을 받으면 다시 센다.</p>
+    </section>
+
+    <section class="mt-20" id="genrank">
+      <p class="text-pencil">{day(loop.week)} 주, 답에 붙은 근거</p>
+      <h2 class="font-serif mt-1 text-3xl leading-snug font-black md:text-4xl"><span class="inline-block">네이버 AI 브리핑은</span> <span class="inline-block">GenRank.com을</span> <span class="inline-block">근거로 단다</span></h2>
+      <div class="max-w-[42rem] [&_p]:mt-3">
+        <p>네이버 AI 브리핑의 답 {num(brief.answers)}편 가운데 {num(brief.cited)}편에 GenRank.com 주소가 근거로 붙어 있었다. 그 가운데 {num(kinds.own)}편은 바로 그 질문의 쪽을 달았고, {num(kinds.entity)}편은 질문 쪽 없이 브랜드나 인물, 작품 하나를 다룬 쪽을 달았다. 네이버 AI탭은 {num(tab.answers)}편 가운데 {num(tab.cited)}편이다. 말투를 잴 때 뺀 짧은 답까지 센 수다. {j(others.map(nameOf).join(", "), "는")} 모두 더해 {rest}편이다.</p>
+        <p>물은 말은 GenRank.com에 실린 질문 그대로다. 그래서 그 질문의 쪽이 근거로 더 잘 걸렸을 수 있다. 다른 질문에도 이만큼 다는지는 재지 않았다.</p>
+      </div>
+      <div class="mt-7 grid gap-x-16 gap-y-8 md:grid-cols-2">
+        <section>
+          <h3 class="border-ink border-t-2 pt-3 text-lg font-semibold">같은 질문으로 견주면</h3>
+          <table class="mt-1 w-full tabular-nums">
+            <thead class="text-pencil align-bottom text-sm">
+              <tr>
+                <th scope="col" class="py-1 text-left font-normal">GenRank.com을 단 답</th>
+                {naver.map((n) => <th scope="col" class="py-1 pl-3 text-right font-normal"><span class="inline-block">{landOf(n.id).name}</span> <span class="inline-block">{n.asked}편에서</span></th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {naver[0].weeks.map(([week, n]) => (
+                <tr class="border-hair border-b">
+                  <th scope="row" class="py-2.5 text-left font-normal">{monthDay(week)} 주</th>
+                  <td class="text-right text-lg font-semibold">{n}</td>
+                  <td class="text-right text-lg font-semibold">{naver[1].weeks.find(([w]) => w === week)?.[1]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+        <section>
+          <h3 class="border-ink border-t-2 pt-3 text-lg font-semibold">네이버 AI 브리핑이 근거로 많이 단 곳</h3>
+          <table class="mt-1 w-full tabular-nums">
+            <thead class="text-pencil align-bottom text-sm">
+              <tr>
+                <th scope="col" class="py-1 text-left font-normal">누리집</th>
+                <th scope="col" class="py-1 pl-3 text-right font-normal whitespace-nowrap">답 {num(brief.answers)}편에서</th>
+              </tr>
+            </thead>
+            <tbody>
+              {hosts.slice(0, 5).map(([host, n]) => (
+                <tr class="border-hair border-b">
+                  <th scope="row" class:list={["py-2.5 text-left", host === "genrank.com" ? "font-semibold" : "font-normal"]}>{host}</th>
+                  <td class="text-right text-lg font-semibold">{num(n)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      </div>
+      <section class="mt-10">
+        <h3 class="border-ink border-t-2 pt-3 text-lg font-semibold">그 질문의 쪽을 단 답</h3>
+        <ul>
+          {loop.last.examples.map((e) => (
+            <li class="border-hair flex flex-wrap items-baseline justify-between gap-x-6 border-b py-2.5">
+              <a href={questionUrl(e.slug)} class="hover:text-pen underline underline-offset-4">{e.question}</a>
+              <span class="text-pencil text-sm">{landOf(e.land).name}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="text-pencil mt-3 text-sm">질문을 누르면 답이 근거로 단 GenRank.com의 그 질문 쪽이 열린다.</p>
+      </section>
+      <p class="mt-8 max-w-[42rem]">말투도 달랐다. GenRank.com을 단 브리핑 답은 100편에 {of100(said.cited)}편꼴로 <a href={to(`/word/${said.id}/`)} class="hover:text-pen underline underline-offset-4">‘{wordOf(said.id).head}’</a> 같은 말을 썼고, 달지 않은 답은 {of100(said.rest)}편꼴이었다. 왜 그런지는 이 숫자로 알 수 없다.</p>
+      <Source class="mt-4" what="답에 붙은 근거 주소를 세었다. 한 답에 같은 곳이 여러 번 나와도 한 편으로 친다." week={loop.week} from={loop.last.examples[0]} />
     </section>
   </div>
 </Page>

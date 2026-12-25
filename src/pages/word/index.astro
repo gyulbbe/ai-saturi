@@ -2,7 +2,7 @@
 import Count from "../../components/Count.astro";
 import Source from "../../components/Source.astro";
 import Page from "../../layouts/Page.astro";
-import { drawn, humanShare, landOf, lands, latest, missingUrl, num, per, seenAt, to, words } from "../../lib/site";
+import { drawn, humanShare, landOf, lands, latest, missingUrl, num, per, seenAt, tics, to, words } from "../../lib/site";
 
 const kinds = [
   ["맺음말", "문장을 닫는 말"], ["첫마디", "글을 여는 말"], ["끝인사", "글을 접는 말"], ["이음말", "문장을 잇는 말"],
@@ -19,13 +19,14 @@ const strongest = [...rows].sort((a, b) => b.share - a.share)[0];
 
 <Page
   path="/word/"
+  og="word"
   data={{ "@type": "DefinedTermSet", name: "AI 사투리 사전" }}
   title={`AI 사투리 사전: AI가 입에 달고 사는 말 ${rows.length}가지`}
-  description={`‘다만’, ‘-기 좋은’, ‘알려주시면’. 여섯 AI의 답 ${num(latest.answers)}편에서 사람보다 세 배 넘게 자주 나온 말을 모아 뜻풀이와 고칠 말을 달았다.`}
+  description={`‘다만’, ‘-기 좋은’, ‘알려주시면’. 답 ${num(latest.answers)}편을 세어 여섯 AI 가운데 하나라도 사람보다 세 배 넘게 자주 쓰는 말을 모으고 뜻풀이와 고칠 말을 달았다.`}
 >
   <div class="mx-auto max-w-[76rem] px-5 md:px-8">
     <h1 class="font-serif pt-10 text-[2.1rem] leading-[1.25] font-black tracking-[-0.02em] md:pt-14 md:text-5xl">AI가 입에 달고 사는 말 {rows.length}가지</h1>
-    <p class="mt-4 max-w-[42rem]">여섯 AI의 답에서 사람 글보다 세 배 넘게 자주 나온 말만 실었다. 다섯 배가 넘으면 빨간 줄이고, 그 아래이거나 사람도 흔히 쓰는 말이면 연필 줄이다. 첫 숫자는 그 말을 가장 자주 하는 AI가 답 100편 가운데 몇 편에서 썼는지, 뒤 숫자는 사람 글에서 센 것이다. 숫자를 누르면 그렇게 답한 질문이 GenRank.com에서 열린다.</p>
+    <p class="mt-4 max-w-[42rem]">여섯 AI 가운데 하나라도 사람 글보다 세 배 넘게 자주 쓰는 말을 실었다. 굵게, 제목, 글머리표, 번호는 사람 글에서 셀 수 없어 AI 숫자만 적었다. 다섯 배가 넘으면 빨간 줄이고, 그 아래이거나 사람도 흔히 쓰는 말이면 연필 줄이다. 첫 숫자는 그 말을 가장 자주 하는 AI가 답 100편 가운데 몇 편에서 썼는지, 뒤 숫자는 사람 글에서 센 것이다. 숫자를 누르면 그렇게 답한 질문이 GenRank.com에서 열린다.</p>
     <Source class="mt-2" what={`${num(latest.answers)}편을 세었다.`} from={seenAt(strongest.id, strongest.top.id)!} />
 
     <form class="border-ink mt-8 flex max-w-[30rem] items-end border-b-2" role="search" data-find>
@@ -34,6 +35,20 @@ const strongest = [...rows].sort((a, b) => b.share - a.share)[0];
     </form>
     <p data-none hidden class="mt-6">사전에 없는 말이다. 사람도 흔히 쓰거나, AI가 생각보다 덜 쓰는 말일 수 있다. <a class="hover:text-pen underline underline-offset-4" href={to("/innocent/")}>억울한 말</a>도 찾아본다. 그래도 AI가 달고 사는 말 같으면 <a data-missing class="hover:text-pen underline underline-offset-4" href={missingUrl()}>GitHub에 알린다</a>.</p>
 
+    <section class="mt-14" data-tics>
+      <h2 class="flex flex-wrap items-baseline gap-x-3"><span class="font-serif text-2xl font-black md:text-3xl">AI마다 다른 입버릇</span><span class="text-pencil">다른 다섯보다 유난히 자주 하는 말</span></h2>
+      <ul class="border-ink mt-3 border-t md:columns-2 md:gap-x-14">
+        {lands.map((l) => (
+          <li class="border-hair grid break-inside-avoid items-baseline gap-x-3 border-b py-3 md:grid-cols-[9rem_1fr]">
+            <h3><a href={to(`/ai/${l.id}/`)} class="hover:text-pen font-serif text-lg font-black">{l.name}</a></h3>
+            <p class="flex flex-wrap gap-x-4">
+              {tics(l.id).map(({ word }) => <span class="whitespace-nowrap"><a href={to(`/word/${word.id}/`)} class="hover:text-pen underline-offset-4 hover:underline">{word.head}</a> <span class="text-pencil tabular-nums"><Count id={word.id} land={l.id} named={false} /></span></span>)}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
     {kinds.map(([kind, note]) => {
       const list = rows.filter((w) => w.kind === kind).sort((a, b) => b.share - a.share);
       return (
@@ -41,7 +56,7 @@ const strongest = [...rows].sort((a, b) => b.share - a.share)[0];
           <h2 class="flex items-baseline gap-3"><span class="font-serif text-2xl font-black md:text-3xl">{kind}</span><span class="text-pencil">{note}</span></h2>
           <ul class="border-ink mt-3 border-t md:columns-2 md:gap-x-14">
             {list.map((w) => (
-              <li class="border-hair break-inside-avoid border-b" data-word={`${w.head} ${w.mean} ${w.find.source}`}>
+              <li class="border-hair break-inside-avoid border-b" data-word={w.id} data-head={w.head} data-mean={w.mean}>
                 <p class="flex flex-wrap items-baseline gap-x-2">
                   <a href={to(`/word/${w.id}/`)} class:list={["font-serif hover:text-pen py-3 text-xl font-bold whitespace-nowrap", w.grade === "pencil" && "text-pencil"]}>{w.head}</a>
                   <span class="leader" aria-hidden="true"></span>
@@ -63,17 +78,28 @@ const strongest = [...rows].sort((a, b) => b.share - a.share)[0];
   const none = document.querySelector<HTMLElement>("[data-none]")!;
   const words = [...document.querySelectorAll<HTMLElement>("[data-word]")];
   const kinds = [...document.querySelectorAll<HTMLElement>("[data-kind]")];
+  const tics = document.querySelector<HTMLElement>("[data-tics]")!;
+  /** ‘추천해요’가 ‘추천합니다’에 실려 있다는 것은 교정기가 안다. 찾기 칸을 누를 때 받고, 받을 때까지는 없는 말이라고 하지 않는다. */
+  let scan: ((text: string) => { id: string }[]) | null | undefined;
   const find = () => {
     const want = input.value.trim().replace(/^-/, "");
+    // 앞뒤 말을 보고 긋는 규칙도 있어서 낱말만으로 한 번, 문장 가운데에 넣어 한 번 본다.
+    const caught = new Set(want && scan ? [want, `이것은 다르다. ${want} 이것은`].flatMap((text) => scan!(text).map((hit) => hit.id)) : []);
     let shown = 0;
     for (const w of words) {
-      w.hidden = want !== "" && !w.dataset.word!.includes(want);
+      const { word, head, mean } = w.dataset as Record<string, string>;
+      w.hidden = want !== "" && !head.includes(want) && !(want.length > 1 && mean.includes(want)) && !caught.has(word);
       if (!w.hidden) shown++;
     }
     for (const k of kinds) k.hidden = !k.querySelector("[data-word]:not([hidden])");
-    none.hidden = shown > 0;
+    tics.hidden = want !== "";
+    none.hidden = shown > 0 || scan === undefined;
     none.querySelector<HTMLAnchorElement>("[data-missing]")!.href = missingUrl(want);
   };
   input.addEventListener("input", find);
+  input.addEventListener("focus", async () => {
+    scan = await import("../../../engine/index.mjs").then((engine) => engine.scan, () => null);
+    find();
+  }, { once: true });
   input.form!.addEventListener("submit", (e) => e.preventDefault());
 </script>

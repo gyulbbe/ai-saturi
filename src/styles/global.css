@@ -38,16 +38,21 @@
   --font-sans: "IBM Plex Sans KR", "Malgun Fit", "Apple SD Gothic Neo", sans-serif;
   --font-pen: "Nanum Pen Script", cursive;
 
-  /* 종이, 잉크, 빨간 펜, 연필. 색은 이 넷뿐이다. */
+  /* 종이, 잉크, 빨간 펜, 연필. 색은 이 넷뿐이다. faint 는 대 볼 때 물러나는 잉크다. */
   --color-paper: #ffffff;
   --color-ink: #171614;
   --color-pen: #cf2418;
   --color-pencil: #6f6e69;
+  --color-faint: #767570;
   --color-hair: #d8d7d1;
   --color-blot: #fbe9e6;
 
   --breakpoint-desk: 64rem;
 }
+
+/* 교정지를 대 보는 동안(laid)과 다 보는 동안(whole)에만 쓰는 모양 */
+@custom-variant laid (&:is([data-against="on"] *));
+@custom-variant whole (&:is([data-against="off"] *));
 
 @layer base {
   html {
@@ -168,11 +173,25 @@
 }
 @utility drawing {
   & [data-i] {
-    --at: calc(var(--n) * var(--step, 90ms) + 0.3s);
+    --at: calc(var(--n) * var(--step, 90ms) + var(--wait, 0s) + 0.3s);
     animation: ink 0.32s ease-out var(--at) both;
     &::before { animation: jot 0.3s ease-out calc(var(--at) + 0.18s) both; }
     &::after { animation: jot 0.2s ease-out calc(var(--at) + 0.26s) both; }
   }
+}
+/* 대 보기. 종이 머리의 제목에 줄을 긋고, 그 위에 물건 이름을 적고, 이 글에만 있는 말을 흐린다. */
+@utility animate-ink {
+  animation: ink 0.3s ease-out both;
+}
+@utility animate-jot {
+  animation: jot 0.35s ease-out 0.2s both;
+}
+@keyframes gone {
+  from { color: var(--color-ink); }
+}
+@utility gone {
+  color: var(--color-faint);
+  animation: gone 0.7s ease-out 0.45s both;
 }
 /* 교정지 네 귀퉁이의 재단 표시 */
 @utility crop-marks {

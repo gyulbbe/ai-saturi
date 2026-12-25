@@ -55,9 +55,9 @@ const big = "font-serif font-black leading-[1.22] tracking-[-0.025em]";
         </div>
       )}
       {kind === "map" && (
-        <div class="grid h-full grid-cols-[466px_1fr] gap-x-16 [&>h1]:self-center">
+        <div class="grid h-full grid-cols-[466px_1fr] gap-x-16">
           <SeaChart label="말투 지도" />
-          <h1 class={`${big} text-[64px]`}>여섯 AI는 섬이고<br />사람 말은 뭍이다</h1>
+          <h1 class={`${big} self-center text-[64px]`}>여섯 AI는 섬이고<br />사람 말은 뭍이다</h1>
         </div>
       )}
       {kind === "news" && (
@@ -100,7 +100,7 @@ const big = "font-serif font-black leading-[1.22] tracking-[-0.025em]";
           <ul class="border-ink mt-10 border-t-2 text-[32px]">
             <li class={row}>GenRank.com이 매주 여섯 AI에게 묻고 받은 답<span class="leader"></span><b class="font-semibold">{num(latest.answers)}편</b></li>
             <li class={row}>챗GPT가 나오기 전 사람이 쓴 글<span class="leader"></span><b class="font-semibold">{num(human.pieces)}토막</b></li>
-            <li class={row}>사람보다 다섯 배 넘게 잦으면<span class="leader"></span><b class="text-pen font-semibold">빨간 줄</b></li>
+            <li class={row}>여섯 AI 가운데 하나라도 사람보다 다섯 배 넘게 잦으면<span class="leader"></span><b class="text-pen font-semibold">빨간 줄</b></li>
           </ul>
         </>
       )}

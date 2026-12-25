@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright-core";
 import { DIST, serve } from "../../scripts/lib/serve.mjs";
+import { cases } from "../../src/lib/notices.mjs";
 
 let browser, site;
 before(async () => {
@@ -55,14 +56,26 @@ const paste = async (page, text) => {
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await press(page, "paste");
 };
+/** 종이의 글을 모두 골라(Ctrl+A) 갈아 치운다. how 는 붙였는지 손으로 쳤는지다. 진짜 클립보드는 건드리지 않는다. */
+const replace = (page, text, how) => page.locator("[data-input]").evaluate((box, [text, inputType]) => {
+  box.focus();
+  box.select();
+  box.setRangeText(text, 0, box.value.length, "end");
+  box.dispatchEvent(new InputEvent("input", { bubbles: true, inputType }));
+}, [text, how]);
 const reds = (page) => page.locator("[data-mirror] [data-i]").count();
 const text = (page) => page.locator("[data-input]").inputValue();
-const far = async (page) => Number((await page.locator("[data-where]").textContent()).match(/뭍까지 (\d+)리/)?.[1] ?? 0);
+/** 대 볼 답들의 낱말은 화면이 뜬 뒤 한가할 때 받는다. 그림 코드도 그때 함께 받는다. */
+const settled = (page) => page.waitForFunction(() => ["/against.json", "/picture."].every((name) => performance.getEntriesByType("resource").some((r) => r.name.includes(name) && r.responseEnd)));
+/** 지금 화면에 보이는 자리인지. 접히거나 화면 밖에 있으면 아니다. */
+const seen = (place) => place.evaluate((n) => { const b = n.getBoundingClientRect(); return b.width > 0 && b.top >= 0 && b.bottom <= innerHeight; });
+const flat = (s) => s.replace(/\s+/g, " ").trim();
+const far = async (page) => Number((await page.locator("[data-where]").textContent()).match(/사람 말까지 (\d+)리/)?.[1] ?? 0);
 
 for (const [name, size] of [["휴대폰", PHONE], ["컴퓨터", DESK]]) {
   test(`${name}: 보기 글을 하나씩 고치면 배가 뭍으로 가고 마침내 닿는다`, async (t) => {
     const page = await visit(t, "", size);
-    for (const id of ["cafe", "notice", "product", "mail"]) {
+    for (const id of ["cafe", "notice", "product", "mail", "claude"]) {
       await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
       await page.click(`[data-sample=${id}]`);
       let before = await far(page);
@@ -76,6 +89,66 @@ for (const [name, size] of [["휴대폰", PHONE], ["컴퓨터", DESK]]) {
       }
       assert.match(await page.locator("[data-where]").textContent(), /뭍에 닿았다/);
     }
+  });
+
+  test(`${name}: 엉뚱한 답에 대 보고, 고친 뒤에 다시 대 본다`, async (t) => {
+    const page = await visit(t, "", size);
+    const [desk, title] = [page.locator("[data-desk]"), page.locator("[data-title]")];
+    const laid = () => desk.getAttribute("data-against");
+    assert.equal(await laid(), "on", "처음 펼치면 이미 대 보고 있다");
+    assert.match(flat(await title.innerText()), /모바일 게임 .*카페 후기인데 43어절 가운데 \d+어절이 모바일 게임을 추천한 AI 답 \d+편에도 나온다/);
+    await settled(page);
+    await page.locator("[data-title] [data-do=turn]").click();
+    assert.match(flat(await title.innerText()), /트로트 가수를 추천한 AI 답/);
+    await page.locator("[data-shelf] [data-thing=sofa]").click();
+    assert.match(flat(await title.innerText()), /가구를 추천한 AI 답/);
+    assert.equal(await page.locator("[data-held] blockquote").count(), 3);
+    await page.locator("[data-title] [data-do=against]").click();
+    assert.equal(await laid(), "off");
+    // 줄을 누르거나 내 글을 붙이면 고치는 화면으로 돌아온다.
+    await page.locator("[data-title] [data-do=against]").click();
+    assert.equal(await laid(), "on");
+    await page.locator("[data-mirror] [data-i]").nth(1).click();
+    assert.equal(await laid(), "off");
+    if (size === PHONE) await press(page, "close");
+    await paste(page, REVIEW);
+    assert.equal(await laid(), "off");
+    if (size === PHONE) await press(page, "start");
+    // 고칠 말이 없는 물음은 그대로 두고 넘어간다.
+    for (let i = 0; i < 20 && (await page.locator("[data-body] [data-do=keep]").count()); i++) await page.locator("[data-body] [data-do=fix], [data-body] [data-do=keep]").first().click();
+    const [, before, after] = flat(await page.locator("[data-body]").innerText()).match(/겹치는 말이 (\d+)어절에서 (\d+)어절로 줄었다/) ?? [];
+    assert.ok(Number(after) < Number(before), `${before}어절에서 ${after}어절`);
+    await page.locator("[data-body] [data-do=against]").click();
+    assert.equal(await laid(), "on");
+  });
+
+  test(`${name}: 글감이 같은 답에는 대 보지 않는다`, async (t) => {
+    const page = await visit(t, "", size);
+    await settled(page);
+    const shelf = page.locator("[data-shelf]");
+    await paste(page, `주말에 새로 나온 모바일 게임을 했습니다. ${REVIEW}`);
+    assert.doesNotMatch(await shelf.innerText(), /모바일 게임/);
+    assert.match(await shelf.innerText(), /트로트 가수/);
+    await paste(page, `게임도 하고 가수 노래도 듣고 골프도 치고 소파에서 쉬다가 등산도 했습니다. 밴드 음악도 좋았습니다. ${REVIEW}`);
+    assert.equal(await shelf.isVisible(), false, "대 볼 답이 하나도 없으면 접는다");
+    assert.ok((await reds(page)) >= 7);
+  });
+
+  test(`${name}: 안 될 때마다 그때의 말이 화면 안에 뜬다`, async (t) => {
+    const { week } = JSON.parse(readFileSync(new URL("../../data/stats/latest.json", import.meta.url), "utf8"));
+    const todo = cases(JSON.parse(readFileSync(new URL("../../data/status.json", import.meta.url), "utf8")), week);
+    // 한꺼번에 다 열면 한가할 때 하는 일이 밀려서 늦게 뜬다.
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      for (let one = todo.shift(); one; one = todo.shift()) {
+        const page = await browser.newPage({ viewport: size });
+        await page.goto(`${site.origin}?try=${one.id}`);
+        const place = page.locator({ "쪽 맨 위": "[data-alarm]", "단추 아래": "[data-wait]", "교정지 아래": "[data-tally]", "종이 머리": "[data-title], [data-words]" }[one.where]).filter({ hasText: one.said.replace(/\.$/, "") }).first();
+        await place.waitFor({ timeout: 12000 });
+        await page.waitForTimeout(300);
+        assert.ok(await seen(place), `${one.id}: 뜨기는 했으나 화면 밖이다`);
+        await page.close();
+      }
+    }));
   });
 
   test(`${name}: 붙이고, 한꺼번에 고치고, 되돌리고, 복사한다`, async (t) => {
@@ -176,7 +249,7 @@ for (const [name, size] of [["휴대폰", PHONE], ["컴퓨터", DESK]]) {
     };
     await paste(page, "커피가 매우 좋습니다.");
     assert.match(await page.locator("[data-where]").innerText(), /20어절이 넘어야 띄운다/);
-    assert.match(await finish(), /교정을 마쳤다/);
+    assert.match(await finish(), /사전에 있는 말은 다 봤다/);
     for (const place of ["[data-body]", "[data-say]", "[data-heard]"]) assert.doesNotMatch(await page.locator(place).textContent(), /뭍/, `${place}: 띄우지 않은 배가 뭍에 닿았다고 한다`);
     if (size === PHONE) await press(page, "close");
     await paste(page, NOTICE);
@@ -207,7 +280,7 @@ for (const [name, size] of [["휴대폰", PHONE], ["컴퓨터", DESK]]) {
     const page = await visit(t, "", size);
     const book = () => page.evaluate(() => localStorage.getItem("ai-saturi:ledger") ?? "[]");
     const ledger = page.locator("#ledger");
-    assert.match(await ledger.innerText(), /보기 글 4편/);
+    assert.match(await ledger.innerText(), /보기로 지은 글 4편/);
     await paste(page, REVIEW);
     await paste(page, NOTICE);
     await paste(page, REVIEW);
@@ -216,9 +289,18 @@ for (const [name, size] of [["휴대폰", PHONE], ["컴퓨터", DESK]]) {
     assert.match(await ledger.innerText(), /2편 가운데 2편/);
     await ledger.locator("[data-do=ask]").click();
     assert.match(await held(page), /^내 글을 다듬을 때 아래 말은 쓰지 마[\s\S]*내 글 2편[\s\S]*"다만" \(2편\)/);
+    // 다시 오면 자꾸 묻어 온 말이 단추 밑에 먼저 보인다.
+    const again = page.locator("[data-again]");
+    assert.equal(await again.innerText(), "", "붙이는 동안에는 교정지를 밀지 않는다");
+    await page.reload();
+    await page.waitForSelector("html[data-desk-ready]");
+    assert.match(flat(await again.innerText()), /^그동안 붙인 글 2편 가운데 2편에 ‘.+’[이가] 묻어 왔다/);
+    await again.locator("[data-do=ask]").click();
+    assert.match(await held(page), /^내 글을 다듬을 때/);
     await ledger.locator("[data-do=burn]").click();
     await ledger.locator("[data-do=burn]").click();
     assert.equal(await book(), "[]");
+    assert.equal(await again.innerText(), "");
   });
 
   test(`${name}: 듣기평가를 끝까지 푼다`, async (t) => {
@@ -259,8 +341,7 @@ test("인터넷이 끊겨도 줄을 긋고, 글은 어디로도 보내지 않는
   t.after(() => context.close());
   const page = await context.newPage();
   await page.goto(site.origin, { waitUntil: "networkidle" });
-  // 한가할 때 미리 받는 그림 코드까지 받은 뒤에 끊는다.
-  await page.waitForFunction(() => performance.getEntriesByType("resource").some((r) => /\/picture\./.test(r.name)));
+  await settled(page);
   const sent = [];
   page.on("request", (r) => sent.push(`${r.method()} ${r.url()} ${r.postData() ?? ""}`));
   await context.setOffline(true);
@@ -269,6 +350,8 @@ test("인터넷이 끊겨도 줄을 긋고, 글은 어디로도 보내지 않는
     box.dispatchEvent(new InputEvent("input", { bubbles: true }));
   }, REVIEW);
   assert.ok((await reds(page)) >= 7);
+  await page.locator("[data-shelf] [data-thing=golf]").click();
+  assert.match(await page.locator("[data-title]").innerText(), /골프장/, "대 보는 것도 그대로 된다");
   assert.deepEqual(sent.filter((r) => !/^GET \S+\.woff2 $/.test(r)), []);
 });
 
@@ -293,7 +376,9 @@ test("자바스크립트를 꺼도 줄 그은 글과 숫자를 읽는다", async
   const page = await visit(t, "", DESK, { javaScriptEnabled: false });
   assert.ok((await reds(page)) > 5);
   const words = await page.locator("body").innerText();
-  for (const need of ["AI 말투만 골라", "제미나이", "출처: GenRank.com"]) assert.ok(words.includes(need), need);
+  for (const need of ["AI 말투만 골라", "모바일 게임을 추천한 AI 답", "제미나이", "출처: GenRank.com"]) assert.ok(words.includes(need), need);
+  const doors = await page.locator("main a[href*='genrank.com/ko-kr/q/'], main a[href*='genrank.com/ko-kr/c/']").count();
+  assert.ok(doors >= 30, `숫자 옆에서 질문과 업종 쪽으로 가는 링크 ${doors}개`);
 });
 
 test("새 방식의 복사를 막은 브라우저에서도 복사가 된다", async (t) => {
@@ -321,6 +406,145 @@ test("종이에는 줄 그은 글과 지도와 출처만 찍힌다", async (t) =
   assert.equal(await page.locator("button:visible, nav:visible, [data-body]:visible, [data-why]:visible, #ledger:visible, a[href='#main']:visible").count(), 0);
 });
 
+test("대 본 종이와 지도를 그림으로 저장하고, 글은 어디로도 보내지 않는다", async (t) => {
+  const page = await visit(t, "", DESK, { acceptDownloads: true });
+  await settled(page);
+  const sent = [];
+  page.on("request", (r) => !r.url().startsWith("blob:") && sent.push(r.url()));
+  for (const what of ["sheet", "picture"]) {
+    const [file] = await Promise.all([page.waitForEvent("download"), press(page, what)]);
+    const bytes = readFileSync(await file.path());
+    assert.match(file.suggestedFilename(), /\.png$/);
+    // PNG 머리에 적힌 폭과 높이. 빈 그림은 훨씬 가볍다.
+    assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [1080, 1440], what);
+    assert.ok(bytes.length > 60_000, `${what}: ${bytes.length}바이트`);
+  }
+  assert.deepEqual(sent.filter((url) => !/\.woff2?$/.test(new URL(url).pathname)), []);
+});
+
+test("첫 화면의 듣기평가 문제를 그 자리에서 매긴다", async (t) => {
+  for (const [size, right] of [[DESK, true], [PHONE, false]]) {
+    const page = await visit(t, "", size);
+    const box = page.locator("[data-taste]");
+    const { item } = JSON.parse(await box.locator("[data-item]").textContent());
+    const land = right ? item.land : item.others[0];
+    await box.locator(`[data-pick="${land}"]`).click();
+    const said = flat(await box.locator("[data-verdict]").innerText());
+    assert.match(said, right ? /^맞았다/ : /의 말이다/);
+    assert.match(said, /답 100편 가운데 \d+편에서 쓴다/);
+    assert.equal(await box.locator("[data-verdict] a[href*='genrank.com/ko-kr/q/']").count(), 1);
+    assert.equal(await box.locator("[data-pick]:enabled").count(), 0);
+  }
+});
+
+test("종이를 모두 골라 내 글로 갈아 치우면 보기 글이 아니라 내 글로 다룬다", async (t) => {
+  const page = await visit(t, "");
+  const book = () => page.evaluate(() => JSON.parse(localStorage.getItem("ai-saturi:ledger") ?? "[]").length);
+  const chosen = page.locator("[data-sample][aria-pressed=true]");
+  await paste(page, REVIEW);
+  // 앞 글에서 그대로 두기로 한 말이 새 글로 넘어가면 안 된다.
+  const daman = page.locator("[data-mirror] [data-i]", { hasText: "다만" });
+  await daman.click();
+  await page.locator("[data-body] [data-do=keep]").click();
+  assert.equal(await daman.count(), 0);
+  await replace(page, NOTICE, "insertFromPaste");
+  assert.equal(await daman.count(), 1);
+  assert.equal(await book(), 2, "붙인 글은 장부에 적는다");
+
+  await page.click("[data-sample=cafe]");
+  assert.equal(await chosen.count(), 1);
+  for (const how of ["insertFromPaste", "insertText"]) {
+    await page.click("[data-sample=cafe]");
+    await replace(page, NOTICE, how);
+    assert.equal(await chosen.count(), 0, how);
+    assert.doesNotMatch(await page.locator("[data-title]").innerText(), /카페/, how);
+    await page.reload();
+    await page.waitForSelector("html[data-desk-ready]");
+    assert.equal(await text(page), NOTICE, "새로 고쳐도 내 글이 남는다");
+  }
+  // 되돌리면 갈아 치우기 앞의 글로 간다.
+  await page.click("[data-sample=cafe]");
+  const cafe = await text(page);
+  await replace(page, NOTICE, "insertFromPaste");
+  await press(page, "undo");
+  assert.equal(await text(page), cafe);
+});
+
+test("장부를 지운 뒤 고친 글을 복사해도 지운 기록이 되살아나지 않는다", async (t) => {
+  const page = await visit(t, "");
+  await paste(page, REVIEW);
+  const fix = page.locator("[data-body] [data-do=fix]").first();
+  for (let i = 0; i < 9 && !(await fix.isVisible()); i++) await press(page, "keep");
+  await fix.click();
+  for (let i = 0; i < 2; i++) await page.locator("#ledger [data-do=burn]").click();
+  await press(page, "copy");
+  assert.notEqual(await held(page), REVIEW);
+  assert.equal(await page.evaluate(() => localStorage.getItem("ai-saturi:ledger") ?? "[]"), "[]");
+});
+
+test("대 볼 답의 낱말이 늦게 와도 쓰던 문장을 지우지 않는다", async (t) => {
+  const context = await browser.newContext({ viewport: DESK });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  let release;
+  const gate = new Promise((ok) => (release = ok));
+  await page.route(/\/against\.json$/, async (r) => { await gate; await r.continue(); });
+  await page.goto(site.origin);
+  await page.waitForSelector("html[data-desk-ready]");
+  await page.click("[data-sample=mail]");
+  const own = page.locator("#own");
+  for (let i = 0; i < 9 && !(await own.isVisible()); i++) await press(page, "keep");
+  await own.fill("제가 직접 쓴 말입니다");
+  release();
+  await page.locator("[data-shelf] [data-thing]").first().waitFor();
+  assert.equal(await own.inputValue(), "제가 직접 쓴 말입니다");
+  assert.equal(await own.evaluate((box) => box === document.activeElement), true, "자판도 그 칸에 있다");
+});
+
+test("망이 끊겨도, 긴 주소와 이모지가 있어도 그림을 만든다", async (t) => {
+  const context = await browser.newContext({ viewport: DESK, acceptDownloads: true });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await page.goto(site.origin, { waitUntil: "networkidle" });
+  await settled(page);
+  await context.setOffline(true);
+  await replace(page, `${REVIEW} 뼛국물과 툇마루와 꿩만두. https://shop.example/item?track=${"a1B2c3D4".repeat(250)} ${"😀".repeat(70)}`, "insertFromPaste");
+  await page.locator("[data-shelf] [data-thing=golf]").click();
+  const began = Date.now();
+  const [file] = await Promise.all([page.waitForEvent("download"), press(page, "sheet")]);
+  assert.ok(readFileSync(await file.path()).length > 60_000);
+  // 줄마다 남은 글을 통째로 재면 15초가 넘는다. 느린 기계에서도 몇 초면 된다.
+  assert.ok(Date.now() - began < 6000, `${Date.now() - began}ms`);
+});
+
+test("사전에서는 끝을 달리 적어도 찾고, 없는 말만 없다고 한다", async (t) => {
+  const page = await visit(t, "word/");
+  const [box, none, shown] = [page.locator("input[type=search]"), page.locator("[data-none]"), page.locator("[data-word]:visible")];
+  await box.focus();
+  await box.fill("깻잎");
+  await none.waitFor();
+  for (const [want, head] of [["추천해요", "추천"], ["다양하게", "다양"], ["합리적으로", "합리적"], ["꼽힙니다", "꼽힙니다"], ["뛰어납니다", "뛰어난"], ["다만", "다만"]]) {
+    await box.fill(want);
+    assert.equal(await none.isVisible(), false, want);
+    assert.ok((await shown.allInnerTexts()).some((line) => line.includes(head)), `${want}: ${await shown.allInnerTexts()}`);
+  }
+  // 한 글자나 기호로 찾아도 엉뚱한 말이 쏟아지지 않는다.
+  for (const want of ["가", "("]) {
+    await box.fill(want);
+    assert.ok((await shown.count()) < 40, `${want}: ${await shown.count()}가지`);
+  }
+});
+
+test("사전에서 찾기를 시작하면 AI마다의 입버릇은 비킨다", async (t) => {
+  const page = await visit(t, "word/");
+  const tics = page.locator("[data-tics]");
+  assert.equal(await tics.locator("a[href*='/word/']").count(), 18);
+  await page.locator("input[type=search]").fill("다만");
+  assert.equal(await tics.isVisible(), false);
+  await page.locator("input[type=search]").fill("");
+  assert.equal(await tics.isVisible(), true);
+});
+
 test("그림 그리는 코드를 받지 못하면 그렇다고 알린다", async (t) => {
   const context = await browser.newContext({ viewport: DESK });
   t.after(() => context.close());
@@ -332,13 +556,52 @@ test("그림 그리는 코드를 받지 못하면 그렇다고 알린다", async
   await page.locator("[data-say]", { hasText: "받지 못했다" }).waitFor();
 });
 
-test("교정기를 받지 못하면 그렇다고 알린다", async (t) => {
-  const context = await browser.newContext({ viewport: DESK });
+test("교정기를 정말 받지 못하면 누른 자리에 알리고, 다시 받을 수 있다", async (t) => {
+  const context = await browser.newContext({ viewport: PHONE });
   t.after(() => context.close());
   const page = await context.newPage();
   await page.route(/_astro\/.*\.js$/, (r) => r.abort());
   await page.goto(site.origin);
-  await page.locator("[data-say]", { hasText: "불러오지 못했다" }).waitFor({ timeout: 15000 });
+  const wait = page.locator("[data-wait]", { hasText: "교정기를 받지 못했다" });
+  await wait.waitFor();
+  await page.locator("[data-do=paste]:visible").first().click();
+  assert.ok((await seen(wait)) && (await wait.isVisible()), "단추를 눌러도 말이 바뀌지 않는다");
+  await page.unroute(/_astro\/.*\.js$/);
+  await wait.locator("button").click();
+  await page.waitForSelector("html[data-desk-ready]");
+  assert.equal(await page.locator("[data-wait]").innerText(), "");
+});
+
+test("교정기가 늦게 오면 느리다고 했다가, 오면 그 말을 지운다", async (t) => {
+  const context = await browser.newContext({ viewport: PHONE });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await page.route(/_astro\/.*\.js$/, async (r) => { await new Promise((ok) => setTimeout(ok, 4500)); await r.continue(); });
+  await page.goto(site.origin, { waitUntil: "commit" });
+  const wait = page.locator("[data-wait]");
+  await wait.filter({ hasText: "연결이 느리다" }).waitFor();
+  assert.ok(await seen(wait));
+  await page.waitForSelector("html[data-desk-ready]", { timeout: 20000 });
+  assert.equal(await wait.innerText(), "");
+});
+
+test("대 볼 답의 낱말을 못 받아도 고칠 수 있고, 다시 받으면 대 본다", async (t) => {
+  const context = await browser.newContext({ viewport: DESK });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await page.route(/\/against\.json$/, (r) => r.abort());
+  await page.goto(site.origin);
+  const words = page.locator("[data-words]");
+  await words.filter({ hasText: "받지 못했다" }).waitFor();
+  const first = await reds(page);
+  await page.locator("[data-mirror] [data-i]").first().click();
+  await page.locator("[data-body] [data-do=answer], [data-body] [data-do=fix]").first().click();
+  assert.equal(await reds(page), first - 1);
+  await page.unroute(/\/against\.json$/);
+  await words.locator("button").click();
+  await page.locator("[data-shelf] [data-thing=rock]").click();
+  assert.match(await page.locator("[data-title]").innerText(), /록 밴드/);
+  assert.equal(await words.innerText(), "");
 });
 
 test("어느 폭에서도 가로로 넘치거나 오류가 나는 쪽이 없다", async () => {

@@ -1,7 +1,6 @@
 // 내 교정 장부. 글은 남기지 않고 붙인 때와 길이, 그어진 말만 이 기기에 적는다.
 
-import { askFrom, leafOf, ledger, pageOf, type Page } from "../lib/ledger";
-import { SAMPLES } from "../lib/samples";
+import { askFrom, examples, leafOf, ledger, reminder, type Page } from "../lib/ledger";
 import type { Reading } from "../lib/sheet";
 
 /** signs 는 처음 붙인 글과 지금 글의 번호다. 고치던 글이나 고친 글을 다시 붙여도 같은 쪽에 적는다. */
@@ -12,6 +11,7 @@ const MOST = 50;
 const LEAST = 20;
 
 const place = document.querySelector<HTMLElement>("[data-ledger]")!;
+const greeting = document.querySelector<HTMLElement>("[data-again]")!;
 const example = place.innerHTML;
 let leaves: Leaf[] = [];
 
@@ -72,11 +72,14 @@ export function again(id: string): string {
   const pages = leaves.filter((l) => l.ids.includes(id)).length;
   return pages > 1 ? `그동안 붙인 내 글 ${leaves.length}편 가운데 ${pages}편에 나왔다.` : "";
 }
-export const request = () => askFrom(leaves.length ? leaves : SAMPLES.map(pageOf));
+export const request = () => askFrom(leaves.length ? leaves : examples());
 export function burn() {
   leaves = [];
+  greeting.replaceChildren();
   push();
 }
 
 pull();
 if (leaves.length) show();
+// 글을 붙이는 동안 교정지가 밀리지 않게 쪽을 열 때만 적는다.
+greeting.innerHTML = reminder(leaves);
