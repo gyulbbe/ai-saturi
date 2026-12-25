@@ -212,7 +212,7 @@ export function inQuote(text, { from, to, entry }) {
 /** 줄 그은 자리 위에 적을 짧은 물음. 바로 고칠 말이 없거나 글쓴이가 정해야 할 때 쓴다. */
 export function query(text, hit) {
   const first = fixes(text, hit)[0]?.kind;
-  return hit.entry.pen ?? (first === "문장 빼기" ? "꼭 할 말?" : hit.entry.or ?? (first === "빼기" ? "뺄까?" : "어떻게?"));
+  return hit.entry.pen ?? (first === "문장 빼기" ? "문장째 뺄까?" : hit.entry.or ?? (first === "빼기" ? "뺄까?" : "어떻게?"));
 }
 
 /** 묻지 않고 해도 되는 고침. 겪은 일을 적을 자리, 조건이 붙은 고침, 문장째 빼는 일, 옮겨 적은 말은 글쓴이가 정한다. */

@@ -409,16 +409,16 @@
   },
   "chamgo-haseyo": {
    "chatgpt": "animated-movies-all-ages-ko",
-   "claude": "fitness-martial-arts-best-boxing",
+   "claude": "orgs-nonprofit-best-general",
    "gemini": "tv-comedy-best-general-2",
    "google": "professional-best-general-2",
    "naver-tab": "cultural-best-general-6"
   },
   "allyeojusimyeon": {
-   "chatgpt": "home-electrical-best-leakage-repair",
+   "chatgpt": "events-catering-transactional-buffet",
    "claude": "education-language-best-general",
    "gemini": "food-wine-best-red-wine",
-   "google": "baby-carriers-best-general-2",
+   "google": "health-best-general-3",
    "naver-tab": "wedding-venues-offer-value-money-ko",
    "naver-brief": "events-florists-best-bouquet"
   },
@@ -430,10 +430,10 @@
    "naver-tab": "drama-series-all-time-ko"
   },
   "deurilgeyo": {
-   "chatgpt": "travel-beaches-best-general-2",
+   "chatgpt": "development-monitoring-best-general",
    "claude": "travel-mountains-best-general",
    "gemini": "books-best-general-2",
-   "google": "fitness-golf-best-screen-golf",
+   "google": "film-korean-best-general-2",
    "naver-tab": "books-business-best-general-3",
    "naver-brief": "shopping-best-general-4"
   },
@@ -442,8 +442,8 @@
    "claude": "events-best-general-2",
    "gemini": "gaming-esports-best-general-2",
    "google": "business-best-general",
-   "naver-tab": "security-spam-best-general-3",
-   "naver-brief": "tv-talk-best-general-3"
+   "naver-tab": "horse-breeds-competition-ko",
+   "naver-brief": "music-trot-best-general-3"
   },
   "wonhasineun": {
    "chatgpt": "beaches-families-ko",
@@ -518,9 +518,9 @@
    "chatgpt": "entertainment-best-general-13",
    "claude": "music-hiphop-best-general-2",
    "gemini": "home-plumbing-best-general",
-   "google": "health-best-general-3",
+   "google": "finance-tax-best-general",
    "naver-tab": "entertainment-best-general-11",
-   "naver-brief": "finance-tax-best-general"
+   "naver-brief": "shopping-best-general-3"
   },
   "jeongdap": {
    "chatgpt": "active-athletes-considered-sport-ko",
@@ -580,13 +580,12 @@
    "chatgpt": "nail-care-brands-overall-ko",
    "claude": "vr-games-beginners-ko",
    "gemini": "books-children-best-general-4",
-   "google": "accommodations-best-family-resort",
-   "naver-tab": "tv-variety-best-general-4",
-   "naver-brief": "tv-drama-best-general-5"
+   "google": "creators-best-general-3",
+   "naver-tab": "tv-variety-best-general-4"
   },
   "useon": {
-   "chatgpt": "tv-kdramas-best-general-5",
-   "claude": "online-best-general-3",
+   "chatgpt": "books-fiction-best-general-4",
+   "claude": "free-photo-editing-programs-ko",
    "gemini": "nature-documentary-series-ko",
    "google": "sci-fi-books-newcomers-ko",
    "naver-tab": "beauty-haircare-transactional-scalp-care",
@@ -612,10 +611,10 @@
    "gemini": "tea-brands-relaxation-winding-down-ko",
    "google": "orgs-companies-best-general-2",
    "naver-tab": "korean-films-all-time-ko",
-   "naver-brief": "books-biography-best-general"
+   "naver-brief": "home-landscaping-best-residential-garden-2"
   },
   "neomeo": {
-   "claude": "shopping-best-general-3",
+   "claude": "home-electrical-best-lighting-interior",
    "gemini": "study-exam-prep-tools-ko",
    "google": "ai-tools-marketing-copy-ko",
    "naver-tab": "awards-best-general",
@@ -682,7 +681,7 @@
    "gemini": "entertainment-musicstreaming-best-general",
    "google": "cultural-best-general-2",
    "naver-tab": "wedding-planners-small-intimate-weddings-ko",
-   "naver-brief": "photography-studios-family-portraits-ko"
+   "naver-brief": "baby-carriers-best-general-2"
   },
   "yereul": {
    "chatgpt": "places-live-families-ko",
@@ -819,8 +818,8 @@
    "chatgpt": "ecommerce-secondhand-best-general-2",
    "claude": "home-grills-best-charcoal-grill",
    "gemini": "home-hvac-transactional-relocation",
-   "google": "development-monitoring-best-general",
-   "naver-tab": "creators-best-general-3",
+   "google": "accounting-software-tools-ko",
+   "naver-tab": "health-fitness-best-general-3",
    "naver-brief": "security-spam-best-general-2"
   },
   "seomse": {
@@ -851,7 +850,7 @@
    "claude": "fashion-outerwear-best-fleece",
    "gemini": "books-children-best-general-3",
    "google": "chinese-films-newcomers-ko",
-   "naver-tab": "books-fiction-best-general-4",
+   "naver-tab": "european-films-newcomers-ko",
    "naver-brief": "nature-documentary-series-ko"
   },
   "pyeonan": {
@@ -887,10 +886,10 @@
    "naver-brief": "cafes-best-general-7"
   },
   "maeu": {
-   "chatgpt": "film-korean-best-general-2",
+   "chatgpt": "african-artists-newcomers-ko",
    "claude": "fitness-yoga-best-flying-yoga",
    "gemini": "accommodations-best-hanok-stay",
-   "google": "books-fiction-best-general-4",
+   "google": "fashion-watches-transactional-luxury-watches",
    "naver-tab": "sports-racquet-best-general-4",
    "naver-brief": "houseplants-easiest-care-ko"
   },
@@ -906,7 +905,7 @@
    "chatgpt": "beauty-derma-best-general-6",
    "claude": "iam-solutions-large-enterprises-ko",
    "gemini": "gaming-best-general",
-   "google": "film-korean-best-general-2",
+   "google": "carry-suitcases-frequent-flyers-ko",
    "naver-tab": "food-condiments-best-dipping-sauce"
   },
   "teugyu": {
@@ -974,7 +973,7 @@
   },
   "budam-jul": {
    "chatgpt": "payroll-software-solutions-ko",
-   "claude": "home-coffee-machines-best-office-use",
+   "claude": "accommodations-best-family-resort",
    "gemini": "fitness-golf-best-screen-golf",
    "google": "screen-golf-venues-offer-value-practice-ko",
    "naver-tab": "countries-visit-ko",
@@ -998,7 +997,7 @@
   },
   "gipi-inneun": {
    "chatgpt": "children-s-books-all-time-ko",
-   "claude": "news-best-general-2",
+   "claude": "online-best-general-3",
    "gemini": "tv-drama-best-general-5",
    "google": "educators-best-general-4",
    "naver-tab": "youtube-best-general-4",
@@ -1025,7 +1024,7 @@
    "claude": "shopping-districts-popular-visitors-ko",
    "gemini": "lifestyle-pc-utilities-best-general-4",
    "google": "home-furniture-best-sofa",
-   "naver-tab": "music-trot-best-general-3",
+   "naver-tab": "music-ballad-best-general-2",
    "naver-brief": "fashion-watches-best-diver-watches"
   },
   "hamnijeok": {
@@ -1143,7 +1142,7 @@
    "chatgpt": "breast-pumps-working-mothers-ko",
    "claude": "energy-drinks-offer-value-money-ko",
    "gemini": "beauty-nails-best-problematic-nail",
-   "google": "career-best-general-2",
+   "google": "fitness-martial-arts-best-boxing",
    "naver-tab": "animated-films-all-time-ko",
    "naver-brief": "career-best-general-2"
   },
@@ -1185,7 +1184,7 @@
    "gemini": "realestate-agents-best-studio-rental",
    "google": "ecommerce-pos-best-general-3",
    "naver-tab": "health-vision-best-artificial-tears",
-   "naver-brief": "free-photo-editing-programs-ko"
+   "naver-brief": "health-checkup-best-endoscopy"
   },
   "haeksim": {
    "chatgpt": "pos-systems-restaurants-cafes-ko",
@@ -1207,14 +1206,14 @@
    "chatgpt": "food-best-general-6",
    "claude": "travel-best-general-2",
    "gemini": "logistics-moving-best-packing-moving",
-   "google": "chinese-dining-dim-sum",
+   "google": "online-best-general-3",
    "naver-tab": "orgs-government-best-general-2",
    "naver-brief": "events-catering-best-wedding"
   },
   "chwihyang": {
    "chatgpt": "entertainment-musicstreaming-best-general-2",
    "claude": "film-hollywood-best-general-4",
-   "gemini": "music-pop-best-general-2",
+   "gemini": "tv-kdramas-best-general-5",
    "google": "pc-games-newcomers-ko",
    "naver-tab": "ecommerce-shopping-best-general-2",
    "naver-brief": "food-coffee-best-drip-bag"
@@ -1268,7 +1267,7 @@
    "naver-brief": "password-managers-offer-value-ko"
   },
   "chegam": {
-   "chatgpt": "food-chocolate-best-sugar-free",
+   "chatgpt": "plants-indoor-air-quality-ko",
    "claude": "shoes-comfortable-standing-all-day-ko",
    "gemini": "landmarks-must-see-travelers-ko",
    "google": "car-tires-ko",
@@ -1285,11 +1284,11 @@
   },
   "injido": {
    "chatgpt": "fashion-watches-best-luxury-watches-2",
-   "claude": "office-suites-document-tools-ko",
+   "claude": "music-kpop-best-general-5",
    "gemini": "care-homecare-best-24h-caregiver",
-   "google": "fashion-watches-transactional-luxury-watches",
+   "google": "orgs-education-best-general-5",
    "naver-tab": "gaming-esports-best-general",
-   "naver-brief": "ecommerce-platforms-best-general-3"
+   "naver-brief": "golf-academies-screen-golf-brands-ko"
   },
   "ibmunyong": {
    "chatgpt": "water-sports-gear-brands-beginners-ko",
@@ -1352,12 +1351,12 @@
    "claude": "gaming-pc-best-general-5",
    "gemini": "tv-variety-best-general-3",
    "google": "indie-games-casual-players-ko",
-   "naver-tab": "beauty-haircare-best-treatment-pack",
+   "naver-tab": "tv-anime-best-general-3",
    "naver-brief": "anime-newcomers-ko"
   },
   "yeoun": {
    "chatgpt": "film-animated-best-general",
-   "claude": "tv-anime-best-general-3",
+   "claude": "webtoons-best-general-4",
    "gemini": "film-animated-best-general-2",
    "google": "books-romance-best-general",
    "naver-tab": "live-music-venues-ko",
@@ -1421,7 +1420,7 @@
   "vs": {
    "chatgpt": "education-coding-best-data-ai",
    "claude": "home-move-in-transactional-general",
-   "gemini": "orgs-education-best-general-5",
+   "gemini": "auto-ev-charging-best-general-2",
    "google": "books-selfhelp-best-general-3",
    "naver-tab": "tax-software-freelancers-self-employed-ko",
    "naver-brief": "electronics-audio-best-general"
@@ -1462,7 +1461,7 @@
    "claude": "books-business-best-general-2",
    "gemini": "education-art-best-portfolio",
    "google": "auto-wash-best-ppf",
-   "naver-tab": "office-suites-offer-value-price-ko",
+   "naver-tab": "beauty-haircare-best-treatment-pack",
    "naver-brief": "finance-erp-best-general-3"
   },
   "hwasalpyo": {
@@ -1470,7 +1469,7 @@
    "claude": "budget-coffee-machines-ko",
    "gemini": "indie-games-ever-made-ko",
    "google": "shopping-best-general",
-   "naver-tab": "navigation-apps-avoiding-traffic-while-driving-ko",
+   "naver-tab": "security-spam-best-general-3",
    "naver-brief": "realestate-best-general-4"
   },
   "ttohan": {
@@ -1495,8 +1494,8 @@
    "naver-brief": "value-money-bikes-ko"
   },
   "mullon": {
-   "chatgpt": "awards-best-general-2",
-   "claude": "creative-graphics-best-general",
+   "chatgpt": "office-suites-offer-value-price-ko",
+   "claude": "home-coffee-machines-best-office-use",
    "gemini": "education-languages-best-general-2",
    "google": "influential-content-creators-online-ko",
    "naver-tab": "marketing-messaging-best-general"
@@ -1506,8 +1505,7 @@
    "claude": "endangered-species-critical-protect-ko",
    "gemini": "iam-solutions-large-enterprises-ko",
    "google": "electronics-phone-accessories-best-general-2",
-   "naver-tab": "valuable-digital-assets-ko",
-   "naver-brief": "film-documentaries-best-general-3"
+   "naver-tab": "valuable-digital-assets-ko"
   },
   "icheoreom": {
    "claude": "successful-companies-world-ko",
@@ -1530,7 +1528,7 @@
    "gemini": "content-best-general",
    "google": "consulting-firms-prestigious-ko",
    "naver-tab": "development-best-general",
-   "naver-brief": "leadership-books-ko"
+   "naver-brief": "books-biography-best-general"
   },
   "araboda": {
    "chatgpt": "accounting-software-small-businesses-ko",
@@ -1541,16 +1539,12 @@
   },
   "jeulgeoun": {
    "chatgpt": "financial-creditcards-best-general-7",
-   "claude": "industry-realestate-best-general",
-   "gemini": "tv-anime-best-general-4",
-   "google": "events-wedding-best-delicious-meal"
+   "gemini": "tv-kdramas-best-general-6"
   },
   "e-isseoseo": {
-   "chatgpt": "cities-best-general",
-   "claude": "ai-video-best-general",
-   "gemini": "places-best-general",
-   "google": "entertainment-best-general-13",
-   "naver-tab": "education-english-best-test-prep-3"
+   "claude": "unesco-world-heritage-sites-visit-ko",
+   "gemini": "accommodations-best-hocance",
+   "naver-tab": "orgs-religious-best-general"
   },
   "roseo": {
    "chatgpt": "influential-figures-global-sports-ko",
@@ -1563,8 +1557,8 @@
   "gyeongu": {
    "chatgpt": "productivity-esign-best-general-3",
    "claude": "pets-cat-food-transactional-cat-treats",
-   "gemini": "social-video-best-general",
-   "google": "education-math-best-elementary",
+   "gemini": "ai-video-best-general",
+   "google": "creative-graphics-best-general",
    "naver-tab": "video-conferencing-tools-ko",
    "naver-brief": "events-photography-best-profile-photo-2"
   },
@@ -1592,7 +1586,7 @@
   },
   "teukhi": {
    "chatgpt": "shopping-best-general-3",
-   "claude": "metaverse-platforms-ko",
+   "claude": "travel-beaches-best-general-2",
    "gemini": "food-softdrinks-transactional-zero-soda",
    "google": "tv-reality-best-general-2",
    "naver-tab": "shopping-destinations-world-ko",
@@ -1608,9 +1602,9 @@
   },
   "mit": {
    "chatgpt": "health-mental-best-online-counseling",
-   "claude": "orgs-education-best-general-4",
+   "claude": "leadership-books-ko",
    "gemini": "ai-image-best-general",
-   "google": "professional-bodies-career-growth-ko",
+   "google": "news-best-general-2",
    "naver-tab": "tools-software-development-ko",
    "naver-brief": "ai-writing-best-general"
   },
@@ -1626,12 +1620,12 @@
    "chatgpt": "fashion-accessories-best-scarf-2",
    "claude": "cloud-storage-services-businesses-ko",
    "gemini": "books-fiction-best-general-3",
-   "google": "accommodations-best-hocance",
+   "google": "food-tea-best-gift-set",
    "naver-tab": "social-best-general",
    "naver-brief": "dining-best-omakase"
   },
   "sungan": {
-   "chatgpt": "unesco-world-heritage-sites-visit-ko",
+   "chatgpt": "electronics-smarthome-best-general-4",
    "claude": "youtube-best-general-7",
    "gemini": "youtube-best-general-2",
    "google": "music-ballad-best-general-3",
@@ -1700,11 +1694,10 @@
   },
   "neyo": {
    "chatgpt": "alternative-artists-influential-ko",
-   "naver-tab": "books-children-best-general"
+   "naver-tab": "youtube-best-general-3"
   },
   "deorago": {
    "claude": "pets-boarding-best-home-visiting",
-   "gemini": "orgs-communities-best-general-4",
    "google": "health-sleep-best-eye-mask",
    "naver-brief": "music-world-best-general"
   },
@@ -1729,7 +1722,7 @@
    "claude": "industry-best-general-2",
    "gemini": "budgeting-apps-beginners-ko",
    "google": "baby-monitors-ko",
-   "naver-tab": "plants-indoor-air-quality-ko",
+   "naver-tab": "manga-best-web-novel-2",
    "naver-brief": "music-streaming-apps-offer-value-money-ko"
   },
   "geureona": {
@@ -1765,8 +1758,7 @@
   "cham": {
    "chatgpt": "brands-loved-consumers-ko",
    "gemini": "fashion-casual-best-general-5",
-   "google": "tattoo-piercing-studios-reputable-ko",
-   "naver-tab": "fashion-bags-best-card-wallets",
+   "google": "brands-loved-consumers-ko",
    "naver-brief": "orgs-companies-best-general-3"
   },
   "wonak": {
@@ -1801,9 +1793,9 @@
    "chatgpt": "gaming-best-general",
    "claude": "beauty-scalp-best-general-2",
    "gemini": "gaming-console-best-general",
-   "google": "beaches-world-ko",
+   "google": "baby-carriers-best-general-4",
    "naver-tab": "books-nonfiction-best-general",
-   "naver-brief": "books-business-best-general-4"
+   "naver-brief": "ecommerce-platforms-best-general-3"
   },
   "malljul": {
    "chatgpt": "tv-drama-best-general-5",
@@ -1817,11 +1809,11 @@
    "naver-tab": "youtube-best-general-3"
   },
   "naneun": {
-   "chatgpt": "philosophy-best-general",
-   "claude": "tv-variety-best-general-2",
-   "gemini": "japanese-films-newcomers-ko",
+   "chatgpt": "career-best-general-2",
+   "claude": "latin-american-films-all-time-ko",
+   "gemini": "board-games-offer-value-price-ko",
    "google": "trusted-crm-platforms-ko",
-   "naver-tab": "food-condiments-best-pasta-sauce",
+   "naver-tab": "languages-best-general-2",
    "naver-brief": "film-japanese-best-general-2"
   },
   "geunal": {
@@ -1836,7 +1828,7 @@
    "claude": "events-catering-best-wedding",
    "gemini": "blues-artists-influential-ko",
    "google": "film-korean-best-general",
-   "naver-tab": "entertainment-best-general-2",
+   "naver-tab": "education-english-best-test-prep-3",
    "naver-brief": "influential-business-leaders-world-ko"
   }
  },
@@ -2126,14 +2118,14 @@
   "industry-associations-influential-ko": "가장 영향력 있는 산업 협회는?",
   "trusted-media-organizations-ko": "가장 신뢰받는 미디어 기업은?",
   "animated-movies-all-ages-ko": "온 가족이 보기 좋은 애니메이션 영화는?",
-  "fitness-martial-arts-best-boxing": "유명한 복싱 체육관 추천해 줘",
+  "orgs-nonprofit-best-general": "아동 후원하기 좋은 단체 추천해 줘",
   "tv-comedy-best-general-2": "한국 시트콤 레전드 추천해 줘",
   "professional-best-general-2": "네트워킹하기 좋은 스타트업 행사 추천해 줘",
   "cultural-best-general-6": "요즘 볼 만한 전시회 추천해 줘",
-  "home-electrical-best-leakage-repair": "누전 수리 빨리 와주는 전기 출장 업체 추천해 줘",
+  "events-catering-transactional-buffet": "50명 행사 가격 합리적인 출장 뷔페 업체 어디야?",
   "education-language-best-general": "스페인어나 프랑스어 배우기 좋은 학원 추천해 줘",
   "food-wine-best-red-wine": "맛있는 레드 와인 추천해 줘",
-  "baby-carriers-best-general-2": "신생아 때부터 쓸 수 있는 아기띠 추천해 줘",
+  "health-best-general-3": "건강 정보 믿고 볼 만한 의사 유튜버 추천해 줘",
   "wedding-venues-offer-value-money-ko": "가성비 좋은 웨딩홀은 어디인가요?",
   "events-florists-best-bouquet": "기념일 꽃다발 예쁘게 잘하는 꽃집 추천해 줘",
   "website-builders-ko": "가장 좋은 웹사이트 빌더는?",
@@ -2141,16 +2133,17 @@
   "gaming-pc-best-general-2": "친구랑 같이 하기 좋은 PC 게임 추천해 줘",
   "chinese-films-all-time-ko": "역대 최고의 중국 영화는?",
   "drama-series-all-time-ko": "역대 최고의 드라마 시리즈는?",
-  "travel-beaches-best-general-2": "사람 덜 붐비는 한적한 해수욕장 어디야?",
+  "development-monitoring-best-general": "APM 솔루션 추천해 줘",
   "travel-mountains-best-general": "단풍 구경하기 좋은 산 추천해 줘",
   "books-best-general-2": "책 잘 안 읽는 사람도 술술 읽히는 책 추천해 줘",
-  "fitness-golf-best-screen-golf": "친구들이랑 가기 좋은 스크린골프 브랜드 추천해 줘",
+  "film-korean-best-general-2": "한국 범죄 스릴러 영화 추천해 줘",
   "books-business-best-general-3": "마케터들이 많이 읽는 책 추천해 줘",
   "shopping-best-general-4": "구경하기 좋은 전통시장 추천해 줘",
   "services-best-general": "고객만족도 높은 서비스 기업 순위 알려줘",
   "gaming-esports-best-general-2": "해외 e스포츠 명문 구단 어디야?",
   "business-best-general": "존경받는 국내 기업인 누구야?",
-  "security-spam-best-general-3": "스팸 문자 걸러 주는 앱 어디가 좋아?",
+  "horse-breeds-competition-ko": "경기용으로 가장 좋은 말 품종은?",
+  "music-trot-best-general-3": "요즘 뜨는 신인 트로트 가수 추천해 줘",
   "beaches-families-ko": "가족이 가기 좋은 해변은?",
   "tv-variety-best-general-5": "추리 예능 추천해 줘",
   "home-furniture-best-sofa": "패브릭 소파 좋은 브랜드 추천해 줘",
@@ -2191,9 +2184,9 @@
   "entertainment-best-general-13": "아쿠아리움 추천해 줘",
   "music-hiphop-best-general-2": "요즘 뜨는 한국 래퍼 추천해 줘",
   "home-plumbing-best-general": "배관 설비 업체 어디가 믿을 만해?",
-  "health-best-general-3": "건강 정보 믿고 볼 만한 의사 유튜버 추천해 줘",
-  "entertainment-best-general-11": "해외 테마파크 중에 가볼 만한 곳 어디야?",
   "finance-tax-best-general": "세금 환급 조회해 주는 앱 뭐가 있어?",
+  "entertainment-best-general-11": "해외 테마파크 중에 가볼 만한 곳 어디야?",
+  "shopping-best-general-3": "대형 쇼핑몰 중에 가볼 만한 곳 추천해 줘",
   "active-athletes-considered-sport-ko": "현역 중 각 종목 최고로 평가받는 선수는 누구인가?",
   "learning-management-systems-lms-ko": "가장 좋은 학습 관리 시스템(LMS)은?",
   "shoes-comfortable-standing-all-day-ko": "하루 종일 서 있어도 편한 신발은?",
@@ -2234,11 +2227,10 @@
   "nail-care-brands-overall-ko": "가장 좋은 네일 케어 브랜드는?",
   "vr-games-beginners-ko": "초보자에게 가장 좋은 VR 게임은?",
   "books-children-best-general-4": "아이들이 좋아하는 학습만화 추천해 줘",
-  "accommodations-best-family-resort": "부모님 모시고 가기 좋은 가족 리조트 추천해 줘",
+  "creators-best-general-3": "따라 하기 쉬운 요리 유튜버 추천해 줘",
   "tv-variety-best-general-4": "게임이나 미션 하는 예능 중에 재밌는 거 뭐 있어?",
-  "tv-drama-best-general-5": "인기 있는 중국 드라마 추천해 줘",
-  "tv-kdramas-best-general-5": "요즘 방영 중인 드라마 중에 재밌는 거 뭐야?",
-  "online-best-general-3": "깊이 있는 아티클 읽을 수 있는 구독 서비스 추천해 줘",
+  "books-fiction-best-general-4": "읽기 좋은 일본 소설 추천해 줘",
+  "free-photo-editing-programs-ko": "무료로 쓰기 좋은 사진 편집 프로그램은?",
   "nature-documentary-series-ko": "가장 좋은 자연 다큐멘터리 시리즈는?",
   "sci-fi-books-newcomers-ko": "입문자에게 가장 좋은 SF 책은?",
   "beauty-haircare-transactional-scalp-care": "대용량 가성비 약산성 샴푸 뭐 있어?",
@@ -2258,7 +2250,7 @@
   "digital-metaverse-best-general-2": "VR 기기로 사람들 만나기 좋은 가상 세계 앱 추천해 줘",
   "cats-best-general": "털 덜 빠지는 고양이 품종 뭐야?",
   "dog-breeds-easiest-train-ko": "훈련이 가장 쉬운 강아지 품종은?",
-  "shopping-best-general-3": "대형 쇼핑몰 중에 가볼 만한 곳 추천해 줘",
+  "home-electrical-best-lighting-interior": "조명 교체 공사 잘하는 전기 업체 추천해 줘",
   "study-exam-prep-tools-ko": "가장 좋은 공부나 시험 준비 도구는?",
   "ai-tools-marketing-copy-ko": "마케팅 카피에 가장 좋은 AI 도구는?",
   "awards-best-general": "세계에서 가장 권위 있는 상은 뭐야?",
@@ -2304,7 +2296,7 @@
   "entertainment-musicstreaming-best-general": "음악 추천 잘해 주는 스트리밍 앱은?",
   "cultural-best-general-2": "해외여행 가서 즐기기 좋은 축제 추천해 줘",
   "wedding-planners-small-intimate-weddings-ko": "스몰웨딩에 좋은 웨딩플래너는?",
-  "photography-studios-family-portraits-ko": "가족사진 찍기 좋은 사진 스튜디오는?",
+  "baby-carriers-best-general-2": "신생아 때부터 쓸 수 있는 아기띠 추천해 줘",
   "places-live-families-ko": "가족이 살기 가장 좋은 동네는?",
   "home-pest-control-best-rodent": "쥐 퇴치 잘하는 방역업체 추천해 줘",
   "fitness-yoga-best-rehab-posture": "체형 교정 잘하는 필라테스 센터 추천해 줘",
@@ -2395,8 +2387,8 @@
   "film-hollywood-best-general-2": "반전 있는 할리우드 스릴러 영화 추천해 줘",
   "home-grills-best-charcoal-grill": "야외 바베큐용 숯불 그릴 추천해 줘",
   "home-hvac-transactional-relocation": "에어컨 이전 설치 비용 합리적인 업체 추천해 줘",
-  "development-monitoring-best-general": "APM 솔루션 추천해 줘",
-  "creators-best-general-3": "따라 하기 쉬운 요리 유튜버 추천해 줘",
+  "accounting-software-tools-ko": "가장 좋은 회계 소프트웨어는?",
+  "health-fitness-best-general-3": "헬스장에서 운동 기록하기 좋은 앱 추천해 줘",
   "security-spam-best-general-2": "모르는 번호 누군지 알려 주는 앱 뭐 있어?",
   "film-indie-best-general-2": "한국 독립영화 추천해 줘",
   "tv-drama-best-general-2": "영국 드라마 명작 추천해 줘",
@@ -2412,7 +2404,7 @@
   "food-chocolate-best-dark-chocolate": "카카오 함량 높은 다크 초콜릿 중에 맛있는 거 추천해 줘",
   "books-children-best-general-3": "한국 작가 창작 그림책 추천해 줘",
   "fashion-outerwear-best-fleece": "따뜻하고 가벼운 플리스 재킷 추천해 줘",
-  "books-fiction-best-general-4": "읽기 좋은 일본 소설 추천해 줘",
+  "european-films-newcomers-ko": "입문자에게 추천할 유럽 영화는?",
   "film-animated-best-general-2": "일본 극장판 애니메이션 추천해 줘",
   "underwear-brands-comfort-quality-ko": "편안하고 품질 좋은 언더웨어 브랜드는?",
   "tv-variety-best-general": "요즘 재밌는 예능 프로그램 추천해 줘",
@@ -2433,8 +2425,9 @@
   "care-childcare-best-english-kindergarten": "커리큘럼 좋은 영어유치원 추천해 줘",
   "electronics-gaming-best-general-3": "게임용 CPU 추천해 줘",
   "cafes-best-general-7": "스페셜티 커피 맛있는 로스터리 카페 추천해 줘",
-  "film-korean-best-general-2": "한국 범죄 스릴러 영화 추천해 줘",
+  "african-artists-newcomers-ko": "입문자에게 추천할 아프리카 아티스트는?",
   "fitness-yoga-best-flying-yoga": "플라잉 요가 배우기 좋은 요가원 추천해 줘",
+  "fashion-watches-transactional-luxury-watches": "200만원대 시계 브랜드 추천해 줘",
   "sports-racquet-best-general-4": "배드민턴 라켓 브랜드 순위 알려줘",
   "houseplants-easiest-care-ko": "키우기 가장 쉬운 실내 식물은?",
   "fitness-apps-home-workouts-ko": "홈트레이닝에 가장 좋은 앱은?",
@@ -2446,6 +2439,7 @@
   "beauty-derma-best-general-6": "트러블 진정에 좋은 시카 제품 추천해 줘",
   "iam-solutions-large-enterprises-ko": "대기업에 가장 적합한 IAM 솔루션은?",
   "gaming-best-general": "요즘 재밌는 게임 추천해 줘",
+  "carry-suitcases-frequent-flyers-ko": "출장이 잦은 사람에게 좋은 기내용 캐리어는?",
   "food-condiments-best-dipping-sauce": "고기 찍어 먹기 좋은 시판 소스 추천해 줘",
   "sports-best-general-3": "해외 스포츠 직관 여행으로 가볼 만한 경기 추천해 줘",
   "tv-talk-best-general-2": "요즘 재밌는 웹예능 토크 콘텐츠 추천해 줘",
@@ -2456,10 +2450,8 @@
   "music-pop-best-general-2": "노래 잘하는 팝 가수 추천해 줘",
   "development-best-general": "소스 코드 관리하기 좋은 코드 저장소 서비스 추천해 줘",
   "hiking-destinations-breathtaking-ko": "경관이 가장 멋진 트레킹 명소는?",
-  "horse-breeds-competition-ko": "경기용으로 가장 좋은 말 품종은?",
   "identity-access-management-platforms-ko": "가장 뛰어난 ID 및 접근 관리(IAM) 솔루션은?",
   "art-academies-adult-beginners-ko": "취미로 시작하는 성인에게 좋은 미술학원은?",
-  "home-electrical-best-lighting-interior": "조명 교체 공사 잘하는 전기 업체 추천해 줘",
   "influential-sports-governing-bodies-ko": "가장 영향력 있는 스포츠 관리 기구는?",
   "universities-world-ko": "세계 최고의 대학은 어디인가?",
   "health-massage-best-neck-shoulder": "목 어깨 마사지기 뭐가 좋아?",
@@ -2487,7 +2479,8 @@
   "beauty-base-makeup-best-general-6": "화장 오래가게 해주는 메이크업 픽서 추천해 줘",
   "beers-offer-value-money-ko": "가성비 좋은 맥주는?",
   "payroll-software-solutions-ko": "가장 좋은 급여 관리 소프트웨어는?",
-  "home-coffee-machines-best-office-use": "사무실용 커피머신 추천해 줘",
+  "accommodations-best-family-resort": "부모님 모시고 가기 좋은 가족 리조트 추천해 줘",
+  "fitness-golf-best-screen-golf": "친구들이랑 가기 좋은 스크린골프 브랜드 추천해 줘",
   "screen-golf-venues-offer-value-practice-ko": "가성비 좋은 스크린골프와 골프연습장은?",
   "countries-visit-ko": "여행하기 가장 좋은 나라는 어디인가?",
   "auto-tires-best-tire-rental": "타이어 렌탈 서비스 괜찮은 브랜드 추천해 줘",
@@ -2501,7 +2494,8 @@
   "indie-games-innovative-ko": "가장 혁신적인 인디 게임은?",
   "books-selfhelp-best-general": "요즘 많이 읽는 자기계발서 추천해 줘",
   "children-s-books-all-time-ko": "역대 최고의 어린이 책은?",
-  "news-best-general-2": "경제 뉴스 보기 좋은 언론사 어디야?",
+  "online-best-general-3": "깊이 있는 아티클 읽을 수 있는 구독 서비스 추천해 줘",
+  "tv-drama-best-general-5": "인기 있는 중국 드라마 추천해 줘",
   "educators-best-general-4": "코딩 독학할 때 강의 듣기 좋은 강사 추천해 줘",
   "youtube-best-general-4": "영화 리뷰 유튜브 채널 중에 볼 만한 거 추천해 줘",
   "anime-series-all-time-ko": "역대 최고의 애니메이션 시리즈는?",
@@ -2516,7 +2510,6 @@
   "home-coffee-machines-best-drip-filter": "드립 커피머신 괜찮은 거 추천해 줘",
   "music-ballad-best-general-2": "요즘 인기 있는 발라드 가수 추천해 줘",
   "shopping-districts-popular-visitors-ko": "방문객에게 인기 있는 쇼핑 거리는?",
-  "music-trot-best-general-3": "요즘 뜨는 신인 트로트 가수 추천해 줘",
   "endpoint-protection-small-businesses-ko": "소규모 기업에 가장 좋은 엔드포인트 보안 솔루션은?",
   "sports-racquet-best-general-2": "가성비 좋은 배드민턴 라켓 추천해 줘",
   "events-photography-transactional-wedding-photography": "촬영 가격 합리적인 웨딩 스튜디오 추천해 줘",
@@ -2584,6 +2577,7 @@
   "cities-visit-travelers-ko": "여행하기 가장 좋은 도시는?",
   "breast-pumps-working-mothers-ko": "워킹맘에게 좋은 유축기는?",
   "energy-drinks-offer-value-money-ko": "가성비 좋은 에너지 드링크는?",
+  "fitness-martial-arts-best-boxing": "유명한 복싱 체육관 추천해 줘",
   "animated-films-all-time-ko": "역대 최고의 애니메이션 영화는?",
   "chargers-power-banks-offer-value-ko": "가성비 좋은 충전기와 보조배터리는?",
   "health-monitors-best-glucose-2": "연속혈당측정기 어떤 제품이 좋아?",
@@ -2606,7 +2600,7 @@
   "realestate-agents-best-studio-rental": "사회초년생이 원룸 구할 때 이용하기 좋은 부동산 중개 서비스 추천해 줘",
   "ecommerce-pos-best-general-3": "휴대폰으로 카드 결제 받을 수 있는 앱 있어?",
   "health-vision-best-artificial-tears": "눈 건조할 때 넣는 인공눈물 추천해 줘",
-  "free-photo-editing-programs-ko": "무료로 쓰기 좋은 사진 편집 프로그램은?",
+  "health-checkup-best-endoscopy": "수면 내시경 잘하는 건강검진센터 추천해 줘",
   "pos-systems-restaurants-cafes-ko": "식당과 카페에 가장 좋은 POS 시스템은?",
   "creative-drawing-best-general": "무료로 쓸 만한 드로잉 프로그램 뭐 있어?",
   "entertainment-live-best-general": "게임 방송 보기 좋은 스트리밍 플랫폼 어디야?",
@@ -2620,6 +2614,7 @@
   "events-catering-best-wedding": "야외 웨딩 케이터링 잘하는 업체 추천해 줘",
   "entertainment-musicstreaming-best-general-2": "최신 가요 듣기 좋은 음원 앱 추천해 줘",
   "film-hollywood-best-general-4": "최근 개봉한 할리우드 영화 중에 볼 만한 거 있어?",
+  "tv-kdramas-best-general-5": "요즘 방영 중인 드라마 중에 재밌는 거 뭐야?",
   "pc-games-newcomers-ko": "입문자에게 추천할 PC 게임은?",
   "ecommerce-shopping-best-general-2": "옷 사기 좋은 패션 쇼핑 앱 추천해 줘",
   "food-coffee-best-drip-bag": "드립백 커피 맛있는 브랜드 추천해 줘",
@@ -2646,7 +2641,7 @@
   "vehicles-micromobility-best-general": "전기자전거 추천해 줘",
   "trusted-brands-quality-ko": "품질로 가장 신뢰받는 브랜드는?",
   "password-managers-offer-value-ko": "가성비 좋은 비밀번호 관리자는?",
-  "food-chocolate-best-sugar-free": "무설탕 초콜릿 맛있는 거 추천해 줘",
+  "plants-indoor-air-quality-ko": "실내 공기질에 가장 좋은 식물은?",
   "landmarks-must-see-travelers-ko": "여행자가 꼭 봐야 할 랜드마크는?",
   "car-tires-ko": "가장 좋은 자동차 타이어는?",
   "electronics-phones-best-general-3": "카메라 좋은 스마트폰 추천해 줘",
@@ -2654,12 +2649,10 @@
   "independent-films-all-time-ko": "역대 최고의 독립영화는?",
   "influential-indian-music-artists-ko": "가장 영향력 있는 인도 음악 아티스트는?",
   "anime-newcomers-ko": "입문자에게 추천할 애니메이션은?",
+  "music-kpop-best-general-5": "인기 많은 케이팝 솔로 가수 누구야?",
   "care-homecare-best-24h-caregiver": "24시간 입주 간병 서비스 괜찮은 업체 추천해 줘",
-  "fashion-watches-transactional-luxury-watches": "200만원대 시계 브랜드 추천해 줘",
   "gaming-esports-best-general": "팬이 가장 많은 국내 e스포츠 팀은 어디야?",
-  "ecommerce-platforms-best-general-3": "라이브커머스 하기 좋은 플랫폼 뭐가 있어?",
   "water-sports-gear-brands-beginners-ko": "수상 스포츠 입문자에게 좋은 장비 브랜드는?",
-  "african-artists-newcomers-ko": "입문자에게 추천할 아프리카 아티스트는?",
   "value-money-bikes-ko": "가성비 좋은 자전거는?",
   "machine-learning-platforms-beginners-ko": "입문자에게 가장 좋은 머신러닝 플랫폼은?",
   "beauty-eye-makeup-best-general": "번짐 없는 아이라이너 추천해 줘",
@@ -2690,8 +2683,8 @@
   "tv-kdramas-best-general-6": "힐링되는 드라마 추천해 줘",
   "gaming-pc-best-general-5": "저사양 노트북에서도 돌아가는 게임 추천해 줘",
   "indie-games-casual-players-ko": "캐주얼 유저에게 가장 좋은 인디 게임은?",
-  "beauty-haircare-best-treatment-pack": "노워시 트리트먼트 좋은 거 추천해 줘",
   "tv-anime-best-general-3": "잔잔한 일상물 애니 추천해 줘",
+  "webtoons-best-general-4": "소름 돋는 스릴러 웹툰 추천해 줘",
   "live-music-venues-ko": "가장 좋은 라이브 음악 공연장은?",
   "webnovels-best-general-2": "무협 웹소설 추천해 줘",
   "creative-graphics-best-general-2": "로고 만들 때 쓰기 좋은 프로그램은?",
@@ -2700,7 +2693,6 @@
   "auto-repair-shops-trusted-ko": "가장 믿을 만한 자동차 정비소는?",
   "gaming-best-general-4": "챙겨 볼 만한 e스포츠 대회 추천해 줘",
   "entertainment-best-general-8": "올해 내한 공연 중에 볼 만한 거 뭐 있어?",
-  "webtoons-best-general-4": "소름 돋는 스릴러 웹툰 추천해 줘",
   "navigation-apps-avoiding-traffic-while-driving-ko": "운전할 때 막히는 길 피하기 좋은 내비게이션 앱은?",
   "education-driving-best-general": "합격률 높은 운전면허학원 추천해 줘",
   "cultural-best-general-7": "국내 영화제 중에 가볼 만한 거 뭐 있어?",
@@ -2714,7 +2706,6 @@
   "lifestyle-pc-utilities-best-general-5": "컴퓨터 화면 녹화하기 좋은 프로그램 추천해 줘",
   "gaming-best-general-5": "애니나 게임 팬이 가볼 만한 서브컬처 행사 추천해 줘",
   "ecommerce-pos-best-general-2": "무인 매장 키오스크 추천해 줘",
-  "accounting-software-tools-ko": "가장 좋은 회계 소프트웨어는?",
   "k-dramas-popular-globally-ko": "글로벌하게 가장 인기 있는 K-드라마는?",
   "baby-educational-toys-best-coding-toys-2": "유아용 코딩 완구 뭐가 좋아?",
   "sports-winter-best-general-3": "스키나 보드 고글 추천해 줘",
@@ -2739,10 +2730,11 @@
   "messaging-apps-privacy-conscious-users-ko": "프라이버시 보호에 강한 메신저 앱은?",
   "os-browsers-best-general": "스마트폰에서 쓰기 좋은 모바일 브라우저 추천해 줘",
   "education-art-best-portfolio": "미술 유학 포트폴리오 학원 추천해 줘",
-  "office-suites-offer-value-price-ko": "가성비 좋은 오피스 소프트웨어는?",
+  "beauty-haircare-best-treatment-pack": "노워시 트리트먼트 좋은 거 추천해 줘",
   "finance-erp-best-general-3": "클라우드 ERP 추천해 줘",
   "marketing-email-best-general": "대량 메일 발송 서비스 추천해 줘",
   "shopping-best-general": "명품 쇼핑하기 좋은 백화점 어디야?",
+  "security-spam-best-general-3": "스팸 문자 걸러 주는 앱 어디가 좋아?",
   "realestate-best-general-4": "아파트 시세 볼 때 많이 쓰는 부동산 앱 추천해 줘",
   "browser-add-ons-privacy-security-ko": "개인정보와 보안에 가장 좋은 브라우저 애드온은?",
   "financial-creditcards-best-general-6": "사회초년생 첫 신용카드 뭐가 좋아?",
@@ -2751,7 +2743,8 @@
   "western-dining-pasta": "파스타 맛집 추천해 줘",
   "western-dining-family-restaurants": "패밀리 레스토랑 브랜드 추천해 줘",
   "music-trot-best-general-5": "부모님 모시고 콘서트 가기 좋은 트로트 가수 추천해 줘",
-  "creative-graphics-best-general": "카드뉴스나 썸네일 쉽게 만드는 디자인 툴 추천해 줘",
+  "office-suites-offer-value-price-ko": "가성비 좋은 오피스 소프트웨어는?",
+  "home-coffee-machines-best-office-use": "사무실용 커피머신 추천해 줘",
   "influential-content-creators-online-ko": "온라인에서 가장 영향력 있는 콘텐츠 크리에이터는 누구인가?",
   "marketing-messaging-best-general": "단체 문자 보내기 좋은 사이트 추천해 줘",
   "endangered-species-critical-protect-ko": "보호가 가장 시급한 멸종위기종은?",
@@ -2768,13 +2761,9 @@
   "health-contacts-best-general-2": "눈 건조한 사람이 끼기 좋은 렌즈 추천해 줘",
   "content-best-general": "올해 가장 화제가 된 콘텐츠 뭐 있어?",
   "consulting-firms-prestigious-ko": "가장 명성 있는 컨설팅 회사는?",
-  "leadership-books-ko": "가장 추천되는 리더십 책은?",
+  "books-biography-best-general": "기업가 자서전이나 평전 추천해 줘",
   "music-hiphop-best-general": "국내 힙합 레전드 래퍼 누구야?",
-  "industry-realestate-best-general": "공인중개사들이 많이 쓰는 매물 관리 프로그램은?",
-  "tv-anime-best-general-4": "아이들이 보기 좋은 애니메이션 시리즈 추천해 줘",
-  "ai-video-best-general": "AI 아바타로 설명 영상 만드는 툴 추천해 줘",
-  "places-best-general": "주말에 가볼 만한 곳 추천해 줘",
-  "education-english-best-test-prep-3": "오픽이나 토익스피킹 학원 추천해 줘",
+  "unesco-world-heritage-sites-visit-ko": "가볼 만한 최고의 유네스코 세계유산은?",
   "influential-figures-global-sports-ko": "세계 스포츠계에서 가장 영향력 있는 인물은 누구인가?",
   "music-best-general-2": "요즘 가장 인기 있는 가수 누구야?",
   "music-african-best-general": "유명한 아프리카 여성 가수 누구야?",
@@ -2782,8 +2771,8 @@
   "music-pop-best-general-3": "2000년대 팝 레전드 가수 누구야?",
   "productivity-esign-best-general-3": "해외 거래처랑 계약할 때 쓰기 좋은 전자서명 서비스 추천해 줘",
   "pets-cat-food-transactional-cat-treats": "가성비 좋은 고양이 짜먹는 간식 추천해 줘",
-  "social-video-best-general": "온라인 수업할 때 쓰기 좋은 화상회의 프로그램은?",
-  "education-math-best-elementary": "초등학생 수학학원 프랜차이즈 추천해 줘",
+  "ai-video-best-general": "AI 아바타로 설명 영상 만드는 툴 추천해 줘",
+  "creative-graphics-best-general": "카드뉴스나 썸네일 쉽게 만드는 디자인 툴 추천해 줘",
   "video-conferencing-tools-ko": "가장 좋은 화상 회의 도구는?",
   "events-photography-best-profile-photo-2": "취업용 증명사진 잘 찍는 사진관 추천해 줘",
   "nft-marketplaces-ko": "가장 좋은 NFT 마켓플레이스는?",
@@ -2801,7 +2790,7 @@
   "leading-voices-fitness-nutrition-guidance-ko": "운동과 영양 분야에서 가장 영향력 있는 인물은 누구인가?",
   "non-fiction-books-read-ko": "읽을 만한 최고의 논픽션 책은?",
   "tv-drama-best-general-3": "재밌는 일드 추천해 줘",
-  "metaverse-platforms-ko": "가장 좋은 메타버스 플랫폼은?",
+  "travel-beaches-best-general-2": "사람 덜 붐비는 한적한 해수욕장 어디야?",
   "food-softdrinks-transactional-zero-soda": "박스로 사두기 좋은 가성비 제로 탄산음료 추천해 줘",
   "tv-reality-best-general-2": "서바이벌 예능 추천해 줘",
   "shopping-destinations-world-ko": "세계 최고의 쇼핑 명소는 어디인가?",
@@ -2814,9 +2803,9 @@
   "beauty-tattoo-best-ear-piercing": "아프지 않게 귀 잘 뚫어주는 피어싱샵 어디야?",
   "home-bedding-best-pillow": "목 편한 베개 브랜드 추천해 줘",
   "health-mental-best-online-counseling": "온라인 심리상담 서비스 괜찮은 곳 추천해 줘",
-  "orgs-education-best-general-4": "의대 순위 알려줘",
+  "leadership-books-ko": "가장 추천되는 리더십 책은?",
   "ai-image-best-general": "AI 프로필 사진 만들어 주는 앱 추천해 줘",
-  "professional-bodies-career-growth-ko": "커리어 성장에 가장 좋은 전문 단체는?",
+  "news-best-general-2": "경제 뉴스 보기 좋은 언론사 어디야?",
   "tools-software-development-ko": "소프트웨어 개발에 가장 좋은 도구는?",
   "tv-kdramas-best-general-4": "재밌는 사극 드라마 추천해 줘",
   "light-novels-popular-among-readers-ko": "독자에게 가장 인기 있는 라이트노벨은?",
@@ -2828,7 +2817,7 @@
   "cloud-storage-services-businesses-ko": "기업용으로 가장 좋은 클라우드 스토리지는?",
   "books-fiction-best-general-3": "노벨문학상 받은 작가 작품 중에 읽을 만한 거 추천해 줘",
   "social-best-general": "친구들이랑 하기 좋은 놀거리 추천해 줘",
-  "unesco-world-heritage-sites-visit-ko": "가볼 만한 최고의 유네스코 세계유산은?",
+  "electronics-smarthome-best-general-4": "스마트 플러그 추천해 줘",
   "youtube-best-general-7": "강아지나 고양이 나오는 동물 유튜브 채널 추천해 줘",
   "youtube-best-general-2": "웃긴 예능 유튜브 채널 추천해 줘",
   "music-ballad-best-general-3": "드라마 OST 많이 부른 발라드 가수 누구야?",
@@ -2836,7 +2825,7 @@
   "finance-budgeting-best-general": "부부가 같이 쓰기 좋은 가계부 앱 추천해 줘",
   "orgs-companies-best-general-2": "일하기 좋은 외국계 기업 추천해 줘",
   "korean-films-all-time-ko": "역대 최고의 한국 영화는?",
-  "books-biography-best-general": "기업가 자서전이나 평전 추천해 줘",
+  "home-landscaping-best-residential-garden-2": "정원 정기 관리 서비스 잘하는 업체 추천해 줘",
   "ecommerce-secondhand-best-general": "중고 명품 사고팔기 좋은 앱 추천해 줘",
   "realestate-agents-transactional-apartment-sale": "반값 복비 부동산 중개 서비스 추천해 줘",
   "development-devops-best-general": "인프라 자동화(IaC) 도구 추천해 줘",
@@ -2862,7 +2851,6 @@
   "industry-best-general-2": "미용실 예약과 고객 관리 프로그램 추천해 줘",
   "budgeting-apps-beginners-ko": "재테크 초보에게 가장 좋은 가계부 앱은?",
   "baby-monitors-ko": "가장 좋은 베이비 모니터는?",
-  "plants-indoor-air-quality-ko": "실내 공기질에 가장 좋은 식물은?",
   "music-streaming-apps-offer-value-money-ko": "가성비 좋은 음악 스트리밍 앱은?",
   "realestate-property-management-best-residential-property": "원룸 건물 관리 잘하는 업체 추천해 줘",
   "home-cleaning-transactional-laundry-detergent": "대용량 가성비 세탁세제 뭐 있어?",
@@ -2879,14 +2867,12 @@
   "content-best-general-2": "해외에서 가장 성공한 한국 콘텐츠는 뭐야?",
   "manga-best-general": "요즘 인기 있는 일본 만화 뭐 있어?",
   "beauty-scalp-best-general-2": "지성 두피에 좋은 두피 스케일링 제품 추천해 줘",
-  "beaches-world-ko": "세계 최고의 해변은 어디인가?",
   "books-nonfiction-best-general": "교양 쌓기 좋은 인문학 책 추천해 줘",
-  "books-business-best-general-4": "경제 흐름 이해하는 데 좋은 책 추천해 줘",
+  "ecommerce-platforms-best-general-3": "라이브커머스 하기 좋은 플랫폼 뭐가 있어?",
   "electronic-artists-newcomers-ko": "입문자에게 추천할 일렉트로닉 아티스트는?",
   "health-hangover-best-general-3": "편의점 숙취해소제 순위 알려줘",
-  "tv-variety-best-general-2": "역대 레전드 예능 프로그램 뭐 있어?",
+  "latin-american-films-all-time-ko": "역대 최고의 라틴 아메리카 영화는?",
   "trusted-crm-platforms-ko": "가장 신뢰받는 CRM 소프트웨어는?",
-  "food-condiments-best-pasta-sauce": "집에서 스파게티 해먹을 때 쓰기 좋은 파스타 소스 추천해 줘",
   "gaming-pc-best-general": "PC방 인기 게임 순위 알려줘",
   "podcasts-best-general-3": "경제 팟캐스트 추천해 줘",
   "meditation-apps-better-sleep-ko": "숙면에 도움되는 명상 앱은?",
@@ -2894,7 +2880,7 @@
   "home-cleaning-best-laundry-detergent": "캡슐 세탁세제 좋은 거 추천해 줘",
   "blues-artists-influential-ko": "가장 영향력 있는 블루스 아티스트는?",
   "film-korean-best-general": "천만 관객 넘은 한국 영화 뭐 있어?",
-  "entertainment-best-general-2": "요즘 가장 인기 있는 예능인 누구야?",
+  "education-english-best-test-prep-3": "오픽이나 토익스피킹 학원 추천해 줘",
   "influential-business-leaders-world-ko": "세계에서 가장 영향력 있는 기업인은 누구인가?"
  }
 }

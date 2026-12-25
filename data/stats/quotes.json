@@ -1277,11 +1277,11 @@
   "chamgo-haseyo": [
    {
     "land": "claude",
-    "text": "복싱보다는 종합格闘기 위주라는 점을 참고하세요.",
-    "from": 20,
-    "to": 25,
-    "slug": "fitness-martial-arts-best-boxing",
-    "question": "유명한 복싱 체육관 추천해 줘"
+    "text": "기독교 기반 단체라는 점도 참고하세요(기독교 기반).",
+    "from": 15,
+    "to": 20,
+    "slug": "orgs-nonprofit-best-general",
+    "question": "아동 후원하기 좋은 단체 추천해 줘"
    }
   ],
   "allyeojusimyeon": [
@@ -1294,20 +1294,20 @@
     "question": "스페인어나 프랑스어 배우기 좋은 학원 추천해 줘"
    },
    {
+    "land": "google",
+    "text": "알려주시면 그에 딱 맞는 채널을 더 추려드릴게요.",
+    "from": 0,
+    "to": 5,
+    "slug": "health-best-general-3",
+    "question": "건강 정보 믿고 볼 만한 의사 유튜버 추천해 줘"
+   },
+   {
     "land": "naver-tab",
     "text": "지역을 알려주시면 가성비 좋은 곳으로 찾아볼게요.",
     "from": 4,
     "to": 9,
     "slug": "wedding-venues-offer-value-money-ko",
     "question": "가성비 좋은 웨딩홀은 어디인가요?"
-   },
-   {
-    "land": "chatgpt",
-    "text": "위치 알려주시면 가까운 전기 출장 업체를 찾아볼게요.",
-    "from": 3,
-    "to": 8,
-    "slug": "home-electrical-best-leakage-repair",
-    "question": "누전 수리 빨리 와주는 전기 출장 업체 추천해 줘"
    }
   ],
   "jophyeo": [
@@ -1346,20 +1346,20 @@
     "question": "마케터들이 많이 읽는 책 추천해 줘"
    },
    {
+    "land": "google",
+    "text": "취향에 딱 맞는 작품으로 다시 골라드릴 수 있습니다.",
+    "from": 17,
+    "to": 28,
+    "slug": "film-korean-best-general-2",
+    "question": "한국 범죄 스릴러 영화 추천해 줘"
+   },
+   {
     "land": "claude",
     "text": "원하시면 이동 수단이나 등산 난이도에 맞춘 코스도 골라드릴게요.",
     "from": 28,
     "to": 34,
     "slug": "travel-mountains-best-general",
     "question": "단풍 구경하기 좋은 산 추천해 줘"
-   },
-   {
-    "land": "chatgpt",
-    "text": "출발 지역이 어디인지 알려주면 가까운 곳으로 골라드릴게요.",
-    "from": 25,
-    "to": 31,
-    "slug": "travel-beaches-best-general-2",
-    "question": "사람 덜 붐비는 한적한 해수욕장 어디야?"
    }
   ],
   "jeongnihae-deurim": [
@@ -1619,11 +1619,11 @@
    },
    {
     "land": "google",
-    "text": "4. 가장 공신력 있는 공식 채널 (추천 대안)",
-    "from": 13,
-    "to": 18,
-    "slug": "health-best-general-3",
-    "question": "건강 정보 믿고 볼 만한 의사 유튜버 추천해 줘"
+    "text": "자동차세, 재산세 등 지방세 환급금을 전문으로 조회하고 신청하는 행정안전부 공식 앱입니다.",
+    "from": 42,
+    "to": 46,
+    "slug": "finance-tax-best-general",
+    "question": "세금 환급 조회해 주는 앱 뭐가 있어?"
    }
   ],
   "jeongdap": [
@@ -1829,19 +1829,19 @@
    },
    {
     "land": "chatgpt",
-    "text": "야구를 몰라도 팀이 성장하는 이야기를 좋아하면 추천!",
-    "from": 21,
-    "to": 25,
-    "slug": "tv-kdramas-best-general-5",
-    "question": "요즘 방영 중인 드라마 중에 재밌는 거 뭐야?"
+    "text": "잔잔하고 다정한 분위기의 책을 원한다면 추천해요.",
+    "from": 17,
+    "to": 21,
+    "slug": "books-fiction-best-general-4",
+    "question": "읽기 좋은 일본 소설 추천해 줘"
    },
    {
     "land": "claude",
-    "text": "국내에서 깊이 있는 시각을 원하면 함께 볼 만합니다.",
-    "from": 15,
-    "to": 18,
-    "slug": "online-best-general-3",
-    "question": "깊이 있는 아티클 읽을 수 있는 구독 서비스 추천해 줘"
+    "text": "전문가급 기능을 원한다면 가장 추천되는 선택입니다.",
+    "from": 9,
+    "to": 13,
+    "slug": "free-photo-editing-programs-ko",
+    "question": "무료로 쓰기 좋은 사진 편집 프로그램은?"
    }
   ],
   "deungi": [
@@ -2731,11 +2731,11 @@
    },
    {
     "land": "google",
-    "text": "등장인물들의 독백으로 이어져 흡입력이 매우 뛰어납니다.",
-    "from": 21,
-    "to": 23,
-    "slug": "books-fiction-best-general-4",
-    "question": "읽기 좋은 일본 소설 추천해 줘"
+    "text": "국내에서 대중적인 인지도가 매우 높은 명품 입문 브랜드입니다.",
+    "from": 15,
+    "to": 17,
+    "slug": "fashion-watches-transactional-luxury-watches",
+    "question": "200만원대 시계 브랜드 추천해 줘"
    },
    {
     "land": "claude",
@@ -2775,11 +2775,11 @@
   "ttak-matneun": [
    {
     "land": "google",
-    "text": "취향에 딱 맞는 작품으로 다시 골라드릴 수 있습니다.",
-    "from": 4,
-    "to": 8,
-    "slug": "film-korean-best-general-2",
-    "question": "한국 범죄 스릴러 영화 추천해 줘"
+    "text": "더 딱 맞는 모델로 좁히려면 아래를 알려주세요.",
+    "from": 0,
+    "to": 6,
+    "slug": "carry-suitcases-frequent-flyers-ko",
+    "question": "출장이 잦은 사람에게 좋은 기내용 캐리어는?"
    },
    {
     "land": "chatgpt",
@@ -3739,11 +3739,11 @@
   "manjokdo": [
    {
     "land": "google",
-    "text": "면·사이드 조합, 회전/웨이팅 대비 만족도",
+    "text": "어떤 분야를 파고드는지에 따라 체감 만족도가 꽤 다릅니다.",
     "from": 20,
     "to": 23,
-    "slug": "chinese-dining-dim-sum",
-    "question": "딤섬 맛집 추천해 줘"
+    "slug": "online-best-general-3",
+    "question": "깊이 있는 아티클 읽을 수 있는 구독 서비스 추천해 줘"
    },
    {
     "land": "gemini",
@@ -3781,11 +3781,11 @@
    },
    {
     "land": "gemini",
-    "text": "취향에 맞는 아티스트의 곡을 골라 들어보세요!",
+    "text": "취향을 알려주시면 더 알맞은 작품을 추천해 드릴게요!",
     "from": 0,
     "to": 3,
-    "slug": "music-pop-best-general-2",
-    "question": "노래 잘하는 팝 가수 추천해 줘"
+    "slug": "tv-kdramas-best-general-5",
+    "question": "요즘 방영 중인 드라마 중에 재밌는 거 뭐야?"
    }
   ],
   "seontaekji": [
@@ -4007,19 +4007,19 @@
    },
    {
     "land": "google",
-    "text": "국내에서 대중적인 인지도가 매우 높은 명품 입문 브랜드입니다.",
-    "from": 10,
-    "to": 13,
-    "slug": "fashion-watches-transactional-luxury-watches",
-    "question": "200만원대 시계 브랜드 추천해 줘"
+    "text": "브랜드 인지도 및 경영·사회계열.",
+    "from": 4,
+    "to": 7,
+    "slug": "orgs-education-best-general-5",
+    "question": "직장 다니면서 학위 따기 좋은 사이버대학 추천해 줘"
    },
    {
-    "land": "claude",
-    "text": "개인용인지, 회사·팀용인지도 함께 알려주시면 좋습니다.",
-    "from": 12,
-    "to": 15,
-    "slug": "office-suites-document-tools-ko",
-    "question": "가장 좋은 오피스 및 문서 도구는?"
+    "land": "naver-brief",
+    "text": "가성비 경쟁력, 독특한 게임 모드, 지방에서 인지도 높음",
+    "from": 25,
+    "to": 28,
+    "slug": "golf-academies-screen-golf-brands-ko",
+    "question": "가장 인기 있는 스크린골프나 골프연습장 브랜드는?"
    }
   ],
   "ibmunyong": [
@@ -4441,11 +4441,11 @@
    },
    {
     "land": "gemini",
-    "text": "3. 목적에 따른 학과 선택 (자격증 vs 승진/이직)",
-    "from": 21,
-    "to": 23,
-    "slug": "orgs-education-best-general-5",
-    "question": "직장 다니면서 학위 따기 좋은 사이버대학 추천해 줘"
+    "text": "1. 설치 방식 (무상 설치 vs 자체 투자/보조금)",
+    "from": 16,
+    "to": 18,
+    "slug": "auto-ev-charging-best-general-2",
+    "question": "아파트에 전기차 충전기 설치해 주는 업체 어디가 좋아?"
    },
    {
     "land": "claude",
@@ -4583,7 +4583,7 @@
     "land": "gemini",
     "text": "* 최고의 힐링과 여유를 원한다면 ➡️ 스타듀 밸리",
     "from": 19,
-    "to": 20,
+    "to": 21,
     "slug": "indie-games-ever-made-ko",
     "question": "역대 최고의 인디 게임은?"
    },
@@ -4678,11 +4678,11 @@
   "kkeunimeopsi": [
    {
     "land": "naver-brief",
-    "text": "조직이 평범함에서 위대함으로 나아가는 과정을 다룹니다.",
-    "from": 16,
-    "to": 19,
-    "slug": "leadership-books-ko",
-    "question": "가장 추천되는 리더십 책은?"
+    "text": "고객 만족을 위한 지속적인 변화와 확고한 목표 설정의 중요성을 다룹니다.",
+    "from": 10,
+    "to": 13,
+    "slug": "books-biography-best-general",
+    "question": "기업가 자서전이나 평전 추천해 줘"
    }
   ],
   "araboda": [
@@ -4707,22 +4707,22 @@
   ],
   "jeulgeoun": [
    {
-    "land": "claude",
-    "text": "도입 전에 약관과 고지문을 꼭 살펴보시기 바랍니다.",
-    "from": 23,
-    "to": 27,
-    "slug": "industry-realestate-best-general",
-    "question": "공인중개사들이 많이 쓰는 매물 관리 프로그램은?"
+    "land": "gemini",
+    "text": "오늘 밤은 마음에 드는 작품과 함께 편안한 시간 보내시길 바랍니다!",
+    "from": 27,
+    "to": 36,
+    "slug": "tv-kdramas-best-general-6",
+    "question": "힐링되는 드라마 추천해 줘"
    }
   ],
   "e-isseoseo": [
    {
-    "land": "naver-tab",
-    "text": "강남역 9번 출구 바로 앞에 있어 퇴근 후 들르기 편해요.",
+    "land": "gemini",
+    "text": "특징: 광화문 도심 한복판에 있어 접근성이 좋고, 최상급의 서비스와 쾌적한 객실 컨디션을 자랑합니다.",
     "from": 14,
     "to": 18,
-    "slug": "education-english-best-test-prep-3",
-    "question": "오픽이나 토익스피킹 학원 추천해 줘"
+    "slug": "accommodations-best-hocance",
+    "question": "호캉스로 인기 많은 호텔 추천해 줘"
    }
   ],
   "roseo": [
@@ -5022,16 +5022,7 @@
     "question": "재밌는 여행 예능 뭐 있어?"
    }
   ],
-  "cham": [
-   {
-    "land": "naver-tab",
-    "text": "소가죽에 꽃 모양 참 장식을 더한 카드지갑이에요.",
-    "from": 10,
-    "to": 11,
-    "slug": "fashion-bags-best-card-wallets",
-    "question": "여성 카드지갑 브랜드 추천해 줘"
-   }
-  ],
+  "cham": [],
   "wonak": [
    {
     "land": "gemini",
@@ -5105,11 +5096,11 @@
   "naneun": [
    {
     "land": "gemini",
-    "text": "처음부터 감성적이고 눈물 나는 클래식을 보고 싶다면?",
-    "from": 14,
-    "to": 16,
-    "slug": "japanese-films-newcomers-ko",
-    "question": "입문자에게 추천할 일본 영화는?"
+    "text": "룰이 1분 만에 설명 가능할 정도로 단순해 누구와 하든 대박 나는 가성비 최고의 파티 게임입니다.",
+    "from": 34,
+    "to": 36,
+    "slug": "board-games-offer-value-price-ko",
+    "question": "가성비 좋은 보드게임은?"
    }
   ],
   "geunal": [

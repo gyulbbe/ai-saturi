@@ -111,18 +111,6 @@
   },
   {
    "land": "chatgpt",
-   "text": "관심 업계나 직무, 경력 연차를 알려주면 후보를 더 좁혀 추천할게요.",
-   "slug": "orgs-companies-best-general-2",
-   "question": "일하기 좋은 외국계 기업 추천해 줘",
-   "tell": "hubo",
-   "others": [
-    "naver-brief",
-    "gemini",
-    "google"
-   ]
-  },
-  {
-   "land": "chatgpt",
    "text": "아이 나이와 예산을 모르는 상태에서 한국에서 구하기 쉬운 제품 중 하나씩만 고른다면, 이렇게 추천하겠습니다.",
    "slug": "strollers-car-seats-ko",
    "question": "가장 좋은 유모차와 카시트는?",
@@ -131,6 +119,18 @@
     "naver-brief",
     "claude",
     "gemini"
+   ]
+  },
+  {
+   "land": "chatgpt",
+   "text": "관심 업계나 직무, 경력 연차를 알려주면 후보를 더 좁혀 추천할게요.",
+   "slug": "orgs-companies-best-general-2",
+   "question": "일하기 좋은 외국계 기업 추천해 줘",
+   "tell": "hubo",
+   "others": [
+    "naver-brief",
+    "gemini",
+    "google"
    ]
   },
   {
@@ -219,18 +219,6 @@
   },
   {
    "land": "claude",
-   "text": "다만 규칙이 조금 길어서 고학년 위주로 추천돼요.",
-   "slug": "baby-boardgames-best-general",
-   "question": "초등학생이랑 하기 좋은 보드게임 추천해 줘",
-   "tell": "eongeup",
-   "others": [
-    "gemini",
-    "naver-brief",
-    "naver-tab"
-   ]
-  },
-  {
-   "land": "claude",
    "text": "최근 자료 기준으로 자주 거론되는 이름은 다음과 같습니다.",
    "slug": "music-trot-best-general-4",
    "question": "인기 많은 여자 트로트 가수 누구야?",
@@ -243,14 +231,14 @@
   },
   {
    "land": "claude",
-   "text": "여러 기기를 쓰는 분에게 가장 무난한 선택지로 평가됩니다.",
-   "slug": "apps-organizing-personal-life-ko",
-   "question": "개인 일정과 삶을 정리하기 좋은 앱은?",
-   "tell": "kkophimnida",
+   "text": "다만 규칙이 조금 길어서 고학년 위주로 추천돼요.",
+   "slug": "baby-boardgames-best-general",
+   "question": "초등학생이랑 하기 좋은 보드게임 추천해 줘",
+   "tell": "eongeup",
    "others": [
-    "naver-tab",
+    "gemini",
     "naver-brief",
-    "chatgpt"
+    "naver-tab"
    ]
   },
   {
@@ -263,6 +251,18 @@
     "gemini",
     "naver-brief",
     "google"
+   ]
+  },
+  {
+   "land": "claude",
+   "text": "여러 기기를 쓰는 분에게 가장 무난한 선택지로 평가됩니다.",
+   "slug": "apps-organizing-personal-life-ko",
+   "question": "개인 일정과 삶을 정리하기 좋은 앱은?",
+   "tell": "kkophimnida",
+   "others": [
+    "naver-tab",
+    "naver-brief",
+    "chatgpt"
    ]
   },
   {
@@ -351,18 +351,6 @@
   },
   {
    "land": "gemini",
-   "text": "국내 및 아시아 지역을 중심으로 대표적인 가성비 저비용 항공사들의 특징을 정리해 드립니다.",
-   "slug": "budget-airlines-offer-value-ko",
-   "question": "가성비 좋은 저비용 항공사는?",
-   "tell": "daepyojeogin",
-   "others": [
-    "chatgpt",
-    "naver-tab",
-    "claude"
-   ]
-  },
-  {
-   "land": "gemini",
    "text": "특징: 압도적인 동영상 촬영 성능과 강력한 생태계, 뛰어난 중고 방어율을 원한다면 최고의 선택입니다.",
    "slug": "smartphones-available-today-ko",
    "question": "현재 가장 좋은 스마트폰은?",
@@ -371,6 +359,18 @@
     "naver-tab",
     "claude",
     "chatgpt"
+   ]
+  },
+  {
+   "land": "gemini",
+   "text": "국내 및 아시아 지역을 중심으로 대표적인 가성비 저비용 항공사들의 특징을 정리해 드립니다.",
+   "slug": "budget-airlines-offer-value-ko",
+   "question": "가성비 좋은 저비용 항공사는?",
+   "tell": "daepyojeogin",
+   "others": [
+    "chatgpt",
+    "naver-tab",
+    "claude"
    ]
   },
   {
@@ -478,18 +478,30 @@
    "others": [
     "naver-brief",
     "chatgpt",
+    "naver-tab"
+   ]
+  },
+  {
+   "land": "google",
+   "text": "조건에 딱 맞는 검증된 에이전시 후보군을 추려드리겠습니다.",
+   "slug": "marketing-agencies-trusted-ko",
+   "question": "가장 신뢰받는 마케팅 대행사는 어디인가요?",
+   "tell": "ttak-matneun",
+   "others": [
+    "naver-brief",
+    "gemini",
     "claude"
    ]
   },
   {
    "land": "google",
-   "text": "원하시는 정보의 깊이와 소비 방식에 맞춰 활용하기 좋은 핵심 채널들을 유형별로 정리했습니다.",
-   "slug": "news-best-general-3",
-   "question": "IT와 테크 소식 빠르게 보는 매체 추천해 줘",
-   "tell": "haeksim",
+   "text": "상황에 딱 맞는 대학과 입학 전형, 장학 혜택까지 좁혀서 안내해 드릴 수 있습니다.",
+   "slug": "orgs-education-best-general-5",
+   "question": "직장 다니면서 학위 따기 좋은 사이버대학 추천해 줘",
+   "tell": "ttak-matneun",
    "others": [
     "naver-brief",
-    "chatgpt",
+    "naver-tab",
     "gemini"
    ]
   },
@@ -514,19 +526,19 @@
    "others": [
     "naver-brief",
     "naver-tab",
-    "claude"
+    "gemini"
    ]
   },
   {
    "land": "google",
-   "text": "알려주시면 환경에 딱 맞는 툴과 입문 팁을 안내해 드릴게요.",
-   "slug": "3d-modeling-software-offers-value-ko",
-   "question": "가성비 좋은 3D 모델링 소프트웨어는?",
-   "tell": "ttak-matneun",
+   "text": "원하시는 정보의 깊이와 소비 방식에 맞춰 활용하기 좋은 핵심 채널들을 유형별로 정리했습니다.",
+   "slug": "news-best-general-3",
+   "question": "IT와 테크 소식 빠르게 보는 매체 추천해 줘",
+   "tell": "haeksim",
    "others": [
     "naver-brief",
-    "naver-tab",
-    "claude"
+    "gemini",
+    "chatgpt"
    ]
   },
   {
@@ -543,38 +555,26 @@
   },
   {
    "land": "google",
-   "text": "상황에 딱 맞는 설정 방법이나 앱을 안내해 드리겠습니다.",
-   "slug": "security-antivirus-best-general-2",
-   "question": "스마트폰 백신 앱 뭐가 좋아?",
-   "tell": "ttak-matneun",
-   "others": [
-    "naver-brief",
-    "naver-tab",
-    "claude"
-   ]
-  },
-  {
-   "land": "google",
    "text": "리터당 정액 계산보다 체감이 직관적이고 차량 관련 부가혜택을 함께 챙기기 좋습니다.",
    "slug": "financial-creditcards-best-general-7",
    "question": "주유 할인 많이 되는 신용카드 추천해 줘",
    "tell": "chegam",
    "others": [
     "naver-tab",
-    "claude",
-    "chatgpt"
+    "chatgpt",
+    "claude"
    ]
   },
   {
    "land": "google",
-   "text": "음악적 성취와 상업적 영향력, 시대적 상징성을 기준으로 주요 아티스트들을 정리해 드립니다.",
-   "slug": "greatest-pop-artists-all-time-ko",
-   "question": "역대 최고의 팝 아티스트는 누구인가?",
-   "tell": "jeongnihae-deurim",
+   "text": "알려주시면 비교 기준과 체크리스트를 정리해 드릴게요.",
+   "slug": "pet-grooming-franchises-best",
+   "question": "가장 좋은 반려동물 미용 프랜차이즈는?",
+   "tell": "guide",
    "others": [
+    "naver-brief",
     "naver-tab",
-    "chatgpt",
-    "naver-brief"
+    "chatgpt"
    ]
   },
   {
@@ -711,14 +711,14 @@
   },
   {
    "land": "naver-tab",
-   "text": "순위권에 있는 앱들의 구체적인 사용 시간이나 특징을 비교해 드릴까요?",
-   "slug": "software-best-general",
-   "question": "요즘 사람들이 가장 많이 쓰는 앱 순위 알려줘",
-   "tell": "deurilgeyo",
+   "text": "(상대방의 연령대나 선호하는 조건) 구체적인 기준을 알려주시면 더 적합한 앱을 추천해 드릴 수 있어요.",
+   "slug": "dating-apps-finding-serious-relationship-ko",
+   "question": "진지한 만남에 가장 좋은 데이팅 앱은?",
+   "tell": "chucheon-deurim",
    "others": [
     "naver-brief",
-    "chatgpt",
-    "claude"
+    "gemini",
+    "chatgpt"
    ]
   },
   {

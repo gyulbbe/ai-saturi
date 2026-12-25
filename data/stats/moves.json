@@ -16,7 +16,7 @@
     "was": "gpt-5-4",
     "now": "gpt-5-6",
     "asked": 115,
-    "ri": 179
+    "ri": 177
    },
    {
     "from": "2026-09-27",
@@ -32,7 +32,7 @@
     "was": "chatgpt",
     "now": "chatgpt",
     "asked": 118,
-    "ri": 56
+    "ri": 57
    },
    {
     "from": "2026-11-29",
@@ -58,7 +58,7 @@
     "was": "claude-4-5",
     "now": "claude-5",
     "asked": 119,
-    "ri": 184
+    "ri": 185
    },
    {
     "from": "2026-09-27",
@@ -66,7 +66,7 @@
     "was": "claude-5",
     "now": "claude",
     "asked": 114,
-    "ri": 154
+    "ri": 153
    },
    {
     "from": "2026-10-25",
@@ -116,7 +116,7 @@
     "was": "gemini-3-6",
     "now": "gemini",
     "asked": 120,
-    "ri": 51
+    "ri": 50
    },
    {
     "from": "2026-11-29",
@@ -134,7 +134,7 @@
     "was": "google",
     "now": "google",
     "asked": 118,
-    "ri": 151
+    "ri": 150
    },
    {
     "from": "2026-11-29",
@@ -142,7 +142,7 @@
     "was": "google",
     "now": "google",
     "asked": 104,
-    "ri": 82
+    "ri": 81
    }
   ],
   "naver-tab": [
@@ -152,7 +152,7 @@
     "was": "naver-tab",
     "now": "naver-tab",
     "asked": 120,
-    "ri": 25
+    "ri": 26
    },
    {
     "from": "2026-11-29",
@@ -170,7 +170,7 @@
     "was": "naver-brief",
     "now": "naver-brief",
     "asked": 117,
-    "ri": 35
+    "ri": 34
    },
    {
     "from": "2026-11-29",
@@ -178,7 +178,7 @@
     "was": "naver-brief",
     "now": "naver-brief",
     "asked": 102,
-    "ri": 34
+    "ri": 35
    }
   ]
  },
@@ -196,7 +196,7 @@
    "near": {
     "id": "google",
     "before": 200,
-    "after": 243
+    "after": 242
    },
    "up": [
     {
@@ -346,15 +346,15 @@
    "from": "2026-10-25",
    "to": "2026-11-29",
    "asked": 118,
-   "ri": 151,
+   "ri": 150,
    "length": [
     199,
     194
    ],
    "near": {
     "id": "google-mode",
-    "before": 76,
-    "after": 160
+    "before": 73,
+    "after": 159
    },
    "up": [
     {
@@ -430,14 +430,14 @@
      "after": 3.3
     },
     {
+     "id": "ttwieonan",
+     "before": 15.9,
+     "after": 4.5
+    },
+    {
      "id": "choejeok",
      "before": 5.3,
      "after": 0.2
-    },
-    {
-     "id": "ganglyeok",
-     "before": 14.6,
-     "after": 4.1
     }
    ],
    "pairs": [
@@ -450,10 +450,6 @@
        [
         0,
         2
-       ],
-       [
-        5,
-        8
        ]
       ]
      },

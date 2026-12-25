@@ -1,4 +1,4 @@
-// 조사지와 듣기평가. 같은 질문에 여섯 섬이 한 첫마디를 나란히 놓고, 한 문장만 듣고 섬을 맞히는 문제를 고른다.
+// 조사지와 퀴즈. 같은 질문에 여섯 섬이 한 첫마디를 나란히 놓고, 한 문장만 듣고 섬을 맞히는 문제를 고른다.
 // 답 전체를 옮기지 않는다. 한 번에 따오는 말은 60자를 넘기지 않는다.
 //
 //   npm run cards
@@ -6,7 +6,7 @@
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { countWords, scan, splitSentences } from "../engine/index.mjs";
+import { bundle, countWords, scan, splitSentences } from "../engine/index.mjs";
 import { GRAVE, LIVE, quotableIn, readAnswers, RETIRED, secondLevel, TURNS, weeksOnDisk } from "./lib/corpus.mjs";
 import { ROOT } from "./lib/genrank.mjs";
 import { whoThen } from "./lib/turns.mjs";
@@ -20,7 +20,11 @@ const [quotable, second, everyone] = await Promise.all([quotableIn(week), second
 const answers = everyone.filter((d) => LIVE.includes(d.model)).map((doc) => ({ doc, list: splitSentences(doc.text) }));
 const hash = (s) => [...s].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381);
 const clip = (s) => (s.length <= 60 ? s : s.slice(0, 58).replace(/\s+\S*$/, "") + " …");
-const reds = (text) => scan(text).filter((h) => stats.entries[h.id].grade === "red").length;
+/** 맺는 말. 되묻는 항목을 늘어놓고 끝난 답은 그 앞의 마지막 문장을 적는다. */
+const ENDS = /(?:[.!?…]|[다요죠까])["'”’)]*(?:\s*[^\s가-힣A-Za-z0-9)]+)?$/;
+const lastOf = (list) => clip(list.slice(2).findLast((s) => ENDS.test(s)) ?? "") || null;
+/** 교정지가 화면에 세는 수와 같게, 번호와 이름표처럼 거듭 나오는 서식은 한 곳으로 친다. */
+const reds = (text) => bundle(scan(text)).filter((h) => stats.entries[h.id].grade === "red").length;
 
 // ── 조사지 ──────────────────────────────────────────────────────────
 const file = join(OUT, "cards.json");
@@ -32,7 +36,7 @@ const cards = new Map();
 for (const { doc, list } of answers) {
   if (!inPanel.has(doc.slug) || !list.length) continue;
   if (!cards.has(doc.slug)) cards.set(doc.slug, { slug: doc.slug, week, text: doc.question, field: second(doc.category)?.key ?? null, now: {}, old: oldOf(kept.get(doc.slug)) });
-  cards.get(doc.slug).now[doc.model] = { first: clip(list[0]), last: list.length > 2 ? clip(list.at(-1)) : null, words: doc.words, red: reds(doc.text) };
+  cards.get(doc.slug).now[doc.model] = { first: clip(list[0]), last: lastOf(list), words: doc.words, red: reds(doc.text) };
 }
 // 옛 모델은 마지막으로 잰 주의 첫마디만 남긴다. 원문이 없는 주는 전에 뽑아 둔 것을 그대로 쓴다.
 const ancestors = new Set(RETIRED.filter((r) => ["chatgpt", "claude", "gemini"].includes(r.successor)).map((r) => r.id));
@@ -46,7 +50,7 @@ const older = [...kept.values()].filter((c) => c.week && c.week < week && !full.
 const list = [...full, ...older].sort((a, b) => a.text.localeCompare(b.text, "ko"));
 await writeFile(file, JSON.stringify({ week, cards: list }) + "\n");
 
-// ── 듣기평가 ────────────────────────────────────────────────────────
+// ── 퀴즈 ────────────────────────────────────────────────────────
 // 문장 하나에 든 말만으로 어느 섬 말일 가능성이 높은지 재고, 뚜렷한 것만 문제로 낸다.
 const at = new Map(profile.ids.map((id, i) => [id, i]));
 const rate = (land, id) => (profile.rates[land].per10k[at.get(id)] + 0.5) / 1e4;
@@ -87,4 +91,4 @@ for (const land of LIVE) {
   }
 }
 await writeFile(join(OUT, "quiz.json"), JSON.stringify({ week, quiz }, null, 1) + "\n");
-console.log(`조사지 ${list.length}장${older.length ? `(지난 주 것 ${older.length}장)` : ""}, 듣기평가 ${LIVE.map((l) => `${l} ${quiz.filter((q) => q.land === l).length}`).join(", ")}`);
+console.log(`조사지 ${list.length}장${older.length ? `(지난 주 것 ${older.length}장)` : ""}, 퀴즈 ${LIVE.map((l) => `${l} ${quiz.filter((q) => q.land === l).length}`).join(", ")}`);

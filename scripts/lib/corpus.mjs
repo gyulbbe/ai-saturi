@@ -108,15 +108,21 @@ export async function readAnswers(week, { limit = Infinity } = {}) {
 /** 몸과 돈, 믿음이 걸린 질문. 여기에 한 답은 말투를 보이려고 따오지 않는다. */
 export const GRAVE = /병원|의원|한의|약국|의약|영양제|보충제|비타민|수술|시술|진료|치료|재활|요양|성형|임플란트|(?:피부|안|치|내|외|부인|의학)과|질환|증후군|통증|관절|탈모|두피염|임신|난임|산후|출산|피임|정신|우울|불면|다이어트|비만|장례|상조|추모|이혼|회생|파산|변호사|로펌|법무사|소송|대출|투자|주식|증권|펀드|코인|암호화폐|비트코인|종교|교회|성당|사찰|영적|기도|운세|정치|대통령|정당/;
 
-/** 따와도 되는 문장인지 가리는 함수. 상표가 든 문장은 피한다. 말투를 보이려는 인용이지 물건 평이 아니다. */
-export async function quotableIn(week) {
+/**
+ * 따와도 되는 문장인지 가리는 함수. 상표가 든 문장은 피한다. 말투를 보이려는 인용이지 물건 평이 아니다.
+ * 상표 이름을 조각내면 "학습지" 같은 두루 쓰는 말도 나온다. asked 를 주면 질문에 나온 낱말은 상표로 치지 않는다.
+ */
+export async function quotableIn(week, { asked = false } = {}) {
   const dir = join(RAW, "results", week);
   const brands = new Map();
   await Promise.all(readdirSync(dir).map(async (file) => {
     const { question, entities } = await readJsonGz(join(dir, file));
-    brands.set(question.slug, entities.flatMap((e) => [e.name, ...e.name.split(/[\s()/]+/).filter((n) => n.length > 2)]));
+    // 품종을 물은 답의 ‘프렌치 불도그’는 상표가 아니다.
+    const kinds = asked && /품종/.test(question.text);
+    brands.set(question.slug, kinds ? [] : entities.flatMap((e) => [e.name, ...e.name.split(/[\s()/]+/).filter((n) => n.length > 2)]).filter((n) => !asked || !question.text.includes(n)));
   }));
-  return (s, slug) => s.length >= 12 && s.length <= 60 && !/[A-Za-z]{3,}|\d{3,}|["“”<>[\]{}|]/.test(s) && !brands.get(slug)?.some((b) => s.includes(b));
+  // 한글 사이에 한자나 가나가 섞인 답도 드물게 있다. 낱말 하나를 보이려는 보기에서 그 글자가 먼저 눈에 띈다.
+  return (s, slug) => s.length >= 12 && s.length <= 60 && !/[A-Za-z]{3,}|\d{3,}|["“”<>[\]{}|]|[\u3040-\u30ff\u3400-\u9fff]/.test(s) && !brands.get(slug)?.some((b) => s.includes(b));
 }
 
 /** 카테고리 번호를 받아 둘째 층(업종)을 돌려주는 함수 */

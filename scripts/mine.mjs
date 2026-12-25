@@ -17,7 +17,7 @@ const { values } = parseArgs({
 const strip = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%]+$/gu, "").replace(/\d+/g, "0");
 
 /** 글 한 편에 나온 후보를 한 번씩만 모은다. */
-export function features(text) {
+function features(text) {
   const found = new Set();
   for (const sentence of splitSentences(text)) {
     const words = sentence.split(/\s+/).map(strip).filter(Boolean);

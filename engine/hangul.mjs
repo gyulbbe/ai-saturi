@@ -189,7 +189,10 @@ export function endFrom(word, tone) {
     if (said.endsWith("는")) return plainEnd(said.slice(0, -1), tone);
     return finalOf(said.at(-1)) === FINAL.ㄴ ? plainEnd(said.slice(0, -1) + withFinal(said.at(-1), ""), tone) : plainEnd(said, tone, true);
   }
-  if (word.endsWith("는")) return plainEnd(stemFromNeun(word), tone);
+  if (word.endsWith("는")) {
+    const stem = stemFromNeun(word);
+    return stem && plainEnd(stem, tone);
+  }
   // "고른"은 "품질이 고른"일 수도 "내가 고른"일 수도 있다.
   if (!endsInNieun(word) || word === "고른") return null;
   if (isAdjective(word)) return plainEnd(stemFromN(word), tone, true);
@@ -231,18 +234,38 @@ const JOSA = [
 ];
 /** 숫자는 읽는 소리로 끝소리를 안다. 영(ㅇ) 일(ㄹ) 이 삼(ㅁ) 사 오 육(ㄱ) 칠(ㄹ) 팔(ㄹ) 구 */
 const DIGIT = [21, 8, 0, 16, 0, 0, 1, 8, 8, 0];
-/** 낱말 끝소리에 맞는 조사를 고른다. 닫는 따옴표는 건너뛰고 본다. josa("값", "는") → "은", josa("4.5", "은") → "는", josa("‘또한’", "는") → "은" */
+/** 낱말 끝소리에 맞는 조사를 고른다. 닫는 따옴표와 문장 부호는 건너뛰고 본다. josa("값", "는") → "은", josa("4.5", "은") → "는", josa("‘또한’", "는") → "은" */
 export function josa(word, particle) {
   const pair = JOSA.find((p) => p.includes(particle));
   if (!pair) return particle;
-  const last = word.replace(/["'”’)\]]+$/, "").at(-1) ?? "";
+  const last = word.replace(/["'”’)\]….,!?:;·]+$/, "").at(-1) ?? "";
   const final = /\d/.test(last) ? DIGIT[last] : finalOf(last);
   if (pair[0] === "으로") return final === 0 || final === FINAL.ㄹ ? "로" : "으로";
   return final ? pair[0] : pair[1];
 }
+/**
+ * 이름 뒤에 붙일 "은"이나 "는". 괄호는 빼고 읽는다. 기생충 (2019) → 은, 장윤정, 김연자 → 는
+ * 로마자는 끝소리가 뚜렷할 때만 고르고, 모르면 null 을 준다. Notion → 은, YouTube Music → null
+ */
+export function topicOf(name) {
+  // 90% 는 ‘구십 퍼센트’로 읽는다.
+  if (/%$/.test(name)) return "는";
+  const word = name.replace(/\s*\([^)]*\)\s*$/, "").replace(/[^가-힣A-Za-z0-9]+$/, "");
+  if (/[가-힣0-9]$/.test(word)) return josa(word, "는");
+  // 19L, 500ml 은 리터, 밀리리터로 읽는다.
+  if (/\d ?(?:[Ll]|m[Ll]|k?g|[ckm]?m)$/.test(word)) return null;
+  // WEB, APP, HUB, POP 은 글자 이름이 아니라 낱말로 읽는다.
+  if (/(?:^|[^A-Z])(?:[^AEIOU][AEIOU][BP]|APP)$/.test(word)) return null;
+  // 세 글자까지의 머리글자는 글자 이름대로 읽는다. FM → 에프엠은, KT → 케이티는, NordVPN → 노드브이피엔은
+  if (/(?:^|[^A-Z])[A-Z]{1,3}$/.test(word)) return /[LMNR]$/.test(word) ? "은" : "는";
+  // 네 글자가 넘으면 ASMR 처럼 글자대로도, POWER 처럼 낱말로도 읽는다.
+  if (/[^AEIOU]R$/.test(word)) return null;
+  // b 는 웹은, 클럽은처럼도 깃허브는, 에어비앤비는처럼도 읽는다.
+  return /[lmn]$/i.test(word) ? "은" : /[aiouywrsxzfhd]$/i.test(word) ? "는" : null;
+}
 /** "병원을 방문하다"를 "가다"로 바꾸면 앞 토씨도 "병원에"가 된다. 돌려주는 값은 [앞에서 더 바꿀 글자 수, 그 자리에 넣을 말] */
 export function repairLead(before, old, word) {
-  const lead = old.startsWith("방문") && /^가(?:세요|시면|면|는|도) ?/.test(word) && /[을를]((?: (?:직접|꼭|반드시|먼저|미리|자주))?) $/.exec(before);
+  const lead = old.startsWith("방문") && /^[가오](?:세요|시면|면|는|도) ?/.test(word) && /[을를]((?: (?:직접|꼭|반드시|먼저|미리|자주|다시|일찍|한번|혼자|함께|같이|(?:평일|주말|주중|아침|점심|저녁|오전|오후|새벽|낮|밤|봄|여름|가을|겨울)에)){0,2}) $/.exec(before);
   return lead ? [lead[0].length, `에${lead[1]} `] : [0, ""];
 }
 /** 낱말을 바꾼 뒤 바로 뒤따르는 조사까지 맞춘다. 돌려주는 값은 [바뀐 조사, 원래 조사 길이] */

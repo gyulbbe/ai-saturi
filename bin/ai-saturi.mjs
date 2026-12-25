@@ -90,10 +90,14 @@ function read(name, text) {
     const { share, human } = desk.words[h.id];
     const top = share.indexOf(Math.max(...share));
     const before = text.slice(0, h.from);
+    const cures = fixes(text, h);
+    // "있으니 참고하시기 바랍니다"를 "있습니다"로 고칠 때처럼 앞말까지 바뀌면 바뀌는 자리를 모두 보인다.
+    const [first] = cures;
+    const said = first?.kind === "바꾸기" ? text.slice(Math.min(first.from, h.from), Math.max(first.to, h.to)) : h.text;
     return {
-      id: h.id, head: h.entry.head, text: h.text, line: before.split("\n").length, column: h.from - before.lastIndexOf("\n"),
+      id: h.id, head: h.entry.head, text: h.text, said, line: before.split("\n").length, column: h.from - before.lastIndexOf("\n"),
       ai: { name: LANDS[top].name, share: share[top] }, human,
-      fixes: fixes(text, h).map((f) => (f.only ? `${f.label}(${f.only})` : f.label)), ask: h.entry.ask ?? query(text, h),
+      fixes: cures.map((f) => (f.only ? `${f.label}(${f.only})` : f.label)), ask: h.entry.ask ?? query(text, h),
     };
   });
   return { name, words, red: hits.length, per100: Number(per100.toFixed(1)), rare: rarity(per100, desk.curve), land: hits.length && sure && best !== "saram" ? nameOf(best) : null, ri, note: noteOn(prose(text), words), marks };
@@ -110,7 +114,7 @@ else {
     console.log(`${bold(r.name)}  ${r.words}어절에 빨간 줄 ${red(`${r.red}곳`)}${r.ri ? `, 사람 말까지 ${r.ri}리${r.land ? ` (${r.land} 말씨에 가깝다)` : ""}` : ""}`);
     for (const m of r.marks) {
       const cure = m.fixes.length ? `→ ${m.fixes.join(" / ")}` : m.ask;
-      console.log(`  ${dim(`${m.line}:${m.column}`.padEnd(7))} ${red(m.text.replace(/\s+/g, " ").trim())}  ${cure}  ${dim(`${m.ai.name} ${per(m.ai.share)}편${m.human === null ? "" : `, 사람 ${per(m.human)}편`}`)}`);
+      console.log(`  ${dim(`${m.line}:${m.column}`.padEnd(7))} ${red(m.said.replace(/\s+/g, " ").trim())}  ${cure}  ${dim(`${m.ai.name} ${per(m.ai.share)}편${m.human === null ? "" : `, 사람 ${per(m.human)}편`}`)}`);
     }
     if (r.note) console.log(dim(`  ${r.note}`));
     if (r.red) console.log(dim(r.rare < 1 ? "  사람 글 1,000편을 재도 빨간 줄이 이만큼 촘촘한 글은 한 편 있을까 말까 하다." : `  사람 글 1,000편을 재면 빨간 줄이 이만큼 촘촘한 글은 ${Math.round(r.rare)}편 나온다.`));

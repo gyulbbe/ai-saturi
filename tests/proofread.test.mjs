@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { applyFix, between, bundle, fixes, HUMAN, inQuote, mend, RUMORS, scan, sentenceAt, sureFix, track, WORDS } from "../engine/index.mjs";
+import { applyFix, between, bundle, fixes, HUMAN, inQuote, mend, RUMORS, scan, scanHuman, sentenceAt, sureFix, track, WORDS } from "../engine/index.mjs";
 
 /** 첫 번째로 권하는 고침을 적용한 글 */
 const fixed = (text, id, nth = 0) => {
@@ -44,7 +45,9 @@ const cases = [
   ["anjeon", "광고가 아니라고 보는 게 정확합니다.", "광고가 아니라고 봐야 합니다."],
   ["yuri", "털이 짧은 견종이 유리합니다.", "털이 짧은 견종이 낫습니다."],
   ["yuri", "연습할 때 유리해요.", "연습할 때 좋아요."],
-  ["jeokhap", "소규모 모임에 적합합니다.", "소규모 모임에 괜찮습니다."],
+  ["jeokhap", "소규모 모임에 적합합니다.", "소규모 모임에 좋습니다."],
+  ["jeokhap", "당일치기 여행지로 적합합니다.", "당일치기 여행지로 좋습니다."],
+  ["jeokhap", "아이와 가기에 적합합니다.", "아이와 가기에 괜찮습니다."],
   ["jeokhap", "민감한 피부에 적합한 제품", "민감한 피부에 맞는 제품"],
   ["jeokhap", "상추에 적합한 흙", "상추에 맞는 흙"],
   ["jeokhap", "이 자리에 가장 적합한 분", "이 자리에 제일 맞는 분"],
@@ -55,6 +58,9 @@ const cases = [
   ["jarang", "치열한 접수 경쟁률을 자랑합니다.", "접수 경쟁률이 치열합니다."],
   ["jarang", "세계 최대 규모를 자랑합니다.", "세계 최대 규모입니다."],
   ["jegong", "무료 음료를 제공합니다.", "무료 음료가 있습니다."],
+  ["jegong", "무료로 강의를 제공합니다.", "강의가 무료입니다."],
+  ["jegong", "앱으로 예약하는 기능을 제공합니다.", "앱으로 예약하는 기능이 있습니다."],
+  ["jegong", "합리적인 가격으로 음료를 제공합니다.", "합리적인 가격으로 음료를 줍니다."],
   ["jegong", "추가 할인을 제공하며 포인트도 쌓입니다.", "추가 할인을 해 주며 포인트도 쌓입니다."],
   ["jegong", "회원님께 무료 상담을 제공합니다.", "회원님께 무료 상담을 해 드립니다."],
   ["jegong", "손님께는 물수건을 제공합니다.", "손님께는 물수건을 드립니다."],
@@ -140,7 +146,14 @@ const cases = [
   ["bonyeon", "재료 본연의 맛이 난다.", "재료 맛이 난다."],
   ["geurim-geulja", "☕️ 커피 한 잔", "커피 한 잔"],
   ["geurim-geulja", "- 🧑‍🍳 직접 만든 소스", "- 직접 만든 소스"],
-  ["label", "- **좌석**: 창가에 여섯 자리가 있다.", "- 창가에 여섯 자리가 있다."],
+  ["label", "- **좌석**: 창가에 여섯 자리가 있다.", "- 좌석은 창가에 여섯 자리가 있다."],
+  ["label", "- **특징**: 창가에 여섯 자리가 있다.", "- 창가에 여섯 자리가 있다."],
+  ["label", "**간단히 고르면**: 창가 자리가 낫다.", "간단히 고르면 창가 자리가 낫다."],
+  ["hwasalpyo", "조용한 데가 좋다면 → 도서관", "조용한 데가 좋다면 도서관"],
+  ["hwasalpyo", "소리에 민감하다 → 도서관", "소리에 민감하다면 도서관"],
+  ["bonyeon", "춘장 본연의 고소함이 난다.", "춘장의 고소함이 난다."],
+  ["chamgo-haseyo", "월요일은 쉰다는 점을 참고하세요.", "월요일은 쉽니다."],
+  ["teukjeong", "특정 지역을 알려 주세요.", "지역을 알려 주세요."],
   ["daepyojeogin", "동네의 대표적인 빵집입니다.", "동네의 빵집입니다."],
   ["dayanghan", "다양한 빵이 있다.", "여러 가지 빵이 있다."],
   ["dayanghan", "다양한 분야에서 쓰인다.", "여러 분야에서 쓰인다."],
@@ -197,6 +210,46 @@ const cases = [
   ["goryeo", "체형을 고려한 의자", "체형에 맞는 의자"],
   ["e-matchwo", "취향에 맞춰 고른다.", "취향대로 고른다."],
   ["yereul", "예를 들어 국수를 먹는다.", "국수를 먹는다."],
+  ["chucheon", "저희 매장은 주말에 붐벼요. 평일 방문을 추천드려요.", "저희 매장은 주말에 붐벼요. 평일에 오세요."],
+  ["chucheon", "저희 가게에 방문하시는 것을 추천드립니다.", "저희 가게에 오세요."],
+  ["bonyeon", "감자를 푹 쪄서 본연의 단맛을 낸다.", "감자를 푹 쪄서 단맛을 낸다."],
+  ["bonyeon", "튀기지 않아도 본연의 고소함이 산다.", "튀기지 않아도 고소함이 산다."],
+  ["teukjeong", "특정 한 곳만 다니지 않는다.", "어느 한 곳만 다니지 않는다."],
+  ["teukjeong", "특정 음식을 먹지 않는 사람도 온다.", "어떤 음식을 먹지 않는 사람도 온다."],
+  ["teukjeong", "특정 브랜드 하나만 쓴다.", "어떤 브랜드 하나만 쓴다."],
+  ["hwasalpyo", "가격이 올랐다 → 손님이 줄었다", "가격이 올랐다, 손님이 줄었다"],
+  ["hwasalpyo", "설정 화면 → 알림", "설정 화면, 알림"],
+  ["hwasalpyo", "하루 30분이 목표면 → 아침에 한다", "하루 30분이 목표면 아침에 한다"],
+  ["label", "- **화면**: 14인치라 가방에 들어간다.", "- 화면은 14인치라 가방에 들어간다."],
+  ["label", "- **SUV라면**: 금호 타이어가 낫다.", "- SUV라면 금호 타이어가 낫다."],
+  ["label", "- **보증서**: 상자 안에 들어 있다.", "- 보증서는 상자 안에 들어 있다."],
+  ["label", "- **BambooHR**: 중소기업이 쓴다.", "- BambooHR은 중소기업이 쓴다."],
+  // 끝 글자가 머리말이나 이음꼴 같아도 이름이면 토씨를 붙인다.
+  ["label", "- 가평: 계곡이 깊다.", "- 가평은 계곡이 깊다."],
+  ["label", "- 방탄소년단: 새 노래를 냈다.", "- 방탄소년단은 새 노래를 냈다."],
+  ["label", "- 양지은: 제주 출신 가수다.", "- 양지은은 제주 출신 가수다."],
+  ["label", "- 까르띠에: 시계가 유명하다.", "- 까르띠에는 시계가 유명하다."],
+  ["label", "- 육아서: 처음 부모가 된 사람이 읽는다.", "- 육아서는 처음 부모가 된 사람이 읽는다."],
+  ["label", "- 도면: 두 장이다.", "- 도면은 두 장이다."],
+  ["label", "- 습도 50%: 곰팡이가 줄어든다.", "- 습도 50%는 곰팡이가 줄어든다."],
+  ["label", "- 제 선택은: 창가 자리다.", "- 제 선택은 창가 자리다."],
+  ["hwasalpyo", "주문 관리가 중심이다 → 엑셀", "주문 관리가 중심이라면 엑셀"],
+  ["hwasalpyo", "해외 판매가 목표다 → 영어 누리집", "해외 판매가 목표라면 영어 누리집"],
+  // 딴 곳에 가라는 말이면 손님을 맞는 쪽이 쓴 글이라도 "오세요"가 아니다.
+  ["chucheon", "우리 숙소에서 걸어서 10분인 박물관 방문을 추천합니다.", "우리 숙소에서 걸어서 10분인 박물관에 가세요."],
+  ["chucheon", "우리 병원 진료가 끝나면 근처 카페 방문을 추천합니다.", "우리 병원 진료가 끝나면 근처 카페에 가세요."],
+  ["jossumnida", "저희 매장은 주차가 어려우니 대중교통으로 방문하시는 것이 좋습니다.", "저희 매장은 주차가 어려우니 대중교통으로 오세요."],
+  ["jossumnida", "고객 여러분, 관할 구청을 직접 방문하는 것이 좋습니다.", "고객 여러분, 관할 구청에 직접 가세요."],
+  ["chucheon", "저희 숙소 근처 해변을 아침에 방문하는 것을 추천합니다.", "저희 숙소 근처 해변에 아침에 가세요."],
+  ["chucheon", "저희 가게를 주말에 꼭 방문하는 것을 추천합니다.", "저희 가게에 주말에 꼭 오세요."],
+  ["jegong", "저희 식당은 무료 주차를 제공합니다.", "저희 식당은 주차가 무료입니다."],
+  ["jegong", "이 앱은 회원 정보를 제공합니다.", "이 앱은 회원 정보를 줍니다."],
+  ["jegong", "지도와 함께 길 정보를 제공합니다.", "지도와 함께 길 정보를 줍니다."],
+  ["teukjeong", "특정 업체를 \"최고\"라고 단정할 수는 없다.", "어느 한 업체를 \"최고\"라고 단정할 수는 없다."],
+  ["teukjeong", "이는 특정 업체의 안내다.", "이는 어느 한 업체의 안내다."],
+  ["teukjeong", "특정 지역(예: 마포, 종로, 강남, 송파, 여의도, 잠실)이나 음식을 알려 주시면 고른다.", "지역(예: 마포, 종로, 강남, 송파, 여의도, 잠실)이나 음식을 알려 주시면 고른다."],
+  ["teukjeong", "특정 성분에 탈이 난다면 어떤 제품이든 조심한다.", "몇몇 성분에 탈이 난다면 어떤 제품이든 조심한다."],
+  ["teukjeong", "특정 지점 한두 곳만 다닌다.", "지점 한두 곳만 다닌다."],
 ];
 for (const [id, before, after] of cases) test(`${id}: ${before}`, () => assert.equal(fixed(before, id), after));
 
@@ -207,8 +260,88 @@ const caught = [
 ];
 for (const [id, text] of caught) test(`긋는다: ${text}`, () => assert.ok(scan(text).some((h) => h.id === id)));
 
+test("어떻게 읽을지 모르는 이름과 토막말 앞에서는 ‘은, 는’을 붙이라고 권하지 않는다", () => {
+  for (const line of ["- **Club**: 밤에 연다.", "- **물티슈 500ml**: 두 달을 쓴다.", "- **LANDR**: 노래를 다듬는다.", "- **WEB**: 창에서 쓴다.", "- **자리**: 룸 있음"]) {
+    const hit = scan(line).find((h) => h.id === "label");
+    assert.ok(hit && fixes(line, hit).every((f) => !/[은는]$/.test(f.label)), line);
+  }
+});
+test("이름에 든 쌍점, 뒷말과 어긋나는 이름표에는 ‘은, 는’을 붙이라고 하지 않는다", () => {
+  for (const line of ["- 젤다의 전설: 티어스 오브 더 킹덤: 넓은 땅을 누빈다.", "- 도라에몽: 스탠바이미 2 (2020): 할머니가 나온다.", "주의할 점: 처음에 드는 돈이 많다.", "좋았던 점: 창가가 넓었어요.", "창구 환전은 비추천: 은행이 더 싸다."]) {
+    const hit = scan(line).find((h) => h.id === "label");
+    assert.ok(hit && fixes(line, hit).every((f) => !/[은는]$/.test(f.label)), line);
+  }
+  for (const line of ["하나만 고르라면 《젤다의 전설: 시간의 오카리나》가 좋다.", "연극 〈식당: 매일이 크리스마스〉를 봤다."]) assert.ok(!scan(line).some((h) => h.id === "label"), line);
+});
+test("떼면 무엇을 두고 한 말인지 모르는 고침에는 언제 떼도 되는지를 적는다", () => {
+  const first = (line, id) => fixes(line, scan(line).find((h) => h.id === id))[0];
+  assert.equal(first("- 핵심 내용: 창가에 여섯 자리가 있다.", "label").only, undefined);
+  assert.ok(first("- 예약 방법: 전화로 한다.", "label").only);
+  assert.match(first("캐나다 → 미국", "hwasalpyo").only, /차례나 목록/);
+});
+test("앞말을 받을 풀이말이 없어지는 고침은 내놓지 않는다", () => {
+  const line = "한 곳은 2주 무료 체험을, 다른 곳은 1주 무료 체험을 제공해요.";
+  assert.ok(fixes(line, scan(line).find((h) => h.id === "jegong")).every((f) => !/있어요/.test(f.label)));
+});
+test("밑에 줄을 쌓은 소제목은 빼라고 하지 않는다", () => {
+  const text = "노트북을 한 달 썼다.\n\n좋은 점\n- 가볍다.\n\n아쉬운 점\n- 소리가 작다.";
+  assert.deepEqual(fixes(text, scan(text).find((h) => h.id === "jangdanjeom")).filter((f) => f.kind === "빼기"), []);
+  for (const other of ["단점", "**단점(주의할 점)**", "주의점", "약점", "고려할 점"]) {
+    const pair = `장점: 값이 싸다.\n${other}: 자리가 좁다.`;
+    assert.ok(fixes(pair, scan(pair).find((h) => h.id === "jangdanjeom"))[0].only, `장점만 떼면 ${other}과 짝이 안 맞는다`);
+  }
+});
+test("나고 드는 ‘나다’와 ‘-다’로 끝나는 이름은 사람 말로 세지 않는다", () => {
+  const said = (text) => scanHuman(text).map((h) => h.id);
+  for (const text of ["소리가 나도 괜찮다", "향기 나는 비누", "땀이 잘 나는 여름", "혼다가 조용하다", "아만다가 온다", "밖에서 나는 소리", "바다가 보인다"]) assert.ok(!said(text).some((id) => id === "naneun" || id === "daga"), text);
+  for (const text of ["나도 그 집에 가 봤다", "그리고 나도 샀다", "마침내 나는 집에 왔다"]) assert.ok(said(text).includes("naneun"), text);
+  assert.ok(said("읽다가 잤다").includes("daga"));
+  // ‘게다가, 거기다가, 추운 데다가’는 하던 일이 넘어간다는 말이 아니고, ‘아까운’은 조금 전이 아니다.
+  for (const [id, text] of [["daga", "게다가 비까지 왔다"], ["daga", "거기다가 바람도 불었다"], ["daga", "추운 데다가 비도 왔다"], ["geunal", "버리기 아까운 신발"], ["janayo", "머잖아 봄이 온다"]]) assert.ok(!said(text).includes(id), text);
+  for (const [id, text] of [["daga", "옷을 당기다가 뜯었다"], ["geunal", "아까 산 빵"], ["geunal", "아까와 같은 자리"], ["janayo", "춥잖아요."]]) assert.ok(said(text).includes(id), text);
+});
+test("먹거나 들러 본 말로 고치라는 귀띔은 남에게 권하는 문장에 내지 않는다", () => {
+  for (const line of ["처음이라면 창가 자리를 추천합니다.", "입문자분들께 이 책을 추천합니다."]) {
+    const hit = scan(line).find((h) => h.id === "chucheon");
+    assert.ok(hit && !fixes(line, hit).some((f) => /좋았/.test(f.label)), line);
+  }
+});
+test("글자만 같고 다른 말에는 긋지 않는다", () => {
+  for (const [id, line] of [["injido", "배송비가 포함된 금액인지도 적어 주세요."], ["jossumnida", "차를 마시면 목이 따뜻해지는 게 좋습니다."], ["manseumnida", "광고가 너무 많아요."]]) {
+    assert.ok(!scan(line).some((h) => h.id === id), line);
+  }
+});
+test("뜻이 다른 말, 거꾸로인 말, 이름의 토막에는 긋지 않는다", () => {
+  const apart = [
+    ["gi-joeun", "분위기 좋은 곳이다.", "배우기 쉬운 악기다."], ["gi-joeun", "계약서에서 놓치기 쉬운 줄이다.", "혼자 가기 좋은 곳이다."],
+    ["useon", "이 회사에 지원하면서 세 번 고쳐 썼다.", "조용한 자리를 원하면 이 층이다."], ["wonhasineun", "이 제도를 어떻게 생각하시는지 묻는다.", "생각하시는 예산을 적는다."],
+    ["eoullim", "새 친구들과 잘 어울리는 아이다.", "흰 벽과 잘 어울리는 의자다."], ["jiwon", "재단은 대학생 장학금을 지원합니다.", "이 앱은 자동 저장을 지원합니다."],
+    ["gyunhyeong", "체형 불균형을 재 봤다.", "균형 잡힌 식단이다."], ["gyunhyeong", "두 나라의 균형이 깨졌다.", "맛의 균형이 좋다."],
+    ["chegam", "사진에 입체감이 없다.", "체감 온도가 낮다."], ["hamnijeok", "비합리적인 요금이다.", "합리적인 요금이다."],
+    ["silpae", "준비가 없으면 실패할 확률이 높다.", "실패 없는 선물이다."], ["gabyeopge", "결코 가볍게 볼 수 없는 일이다.", "가볍게 볼 영화다."],
+    ["moripgam", "직무 몰입도를 물었다.", "몰입감이 뛰어나다."], ["eul-neomeo", "국경을 넘어 왔다.", "취미를 넘어 일이 됐다."],
+    ["healing", "어제 힐링캠프를 봤다.", "숲에서 힐링 시간을 갖는다."], ["wiju", "권위주의를 싫어한다.", "실용 위주로 골랐다."],
+    ["jeopgeunseong", "의료 접근성을 조사했다.", "역에서 가까워 접근성이 좋다."], ["choesin", "최신 정보통신 기술이다.", "최신 정보를 본다."],
+    ["gijuneuro", "어떤 기준으로 골랐는지 적었다.", "12월 기준으로 적었다."], ["bunkke", "많은 분들께 죄송하다.", "혼자 사는 분께 맞다."],
+    ["bunkke", "이 책을 보내 주신 분께서 전화했다.", "처음 쓰는 분에게 맞다."], ["buteo", "값은 2만 9,900원부터 확인됩니다.", "공식 안내부터 확인하세요."],
+    ["e-ttara", "협약에 따라 나눈다.", "사람에 따라 다르다."], ["e-ttara", "수요가 늘어남에 따라 값이 올랐다.", "취향에 따라 고른다."],
+    ["jul-pyo", "아래는 예시다.\n————————————", "가격 — 3만 원이다."],
+  ];
+  const drawn = (id, text) => scan(text).some((h) => h.id === id);
+  for (const [id, other, real] of apart) {
+    assert.ok(!drawn(id, other), `${id}: ${other}`);
+    assert.ok(drawn(id, real), `${id}: ${real}`);
+  }
+});
 test("사람이 흔히 쓰는 안내문에는 이름표 줄을 긋지 않는다", () => {
   assert.deepEqual(scan("- 휴무일: 12월 31일(목)\n주소: 서울 마포구 연남동\n영업시간: 11:00~20:00").filter((h) => h.id === "label"), []);
+});
+test("골라 주겠다면서 되묻는 말에는 긋는다", () => {
+  const ids = (text) => scan(text).map((h) => h.id);
+  for (const text of ["더 딱 맞는 앱을 골라드릴 수 있도록 아래 내용을 알려주시겠어요?", "더 잘 맞는 곳을 추천해 드릴 수 있게 지역을 알려주시겠어요?"]) {
+    assert.ok(ids(text).includes("deurilgeyo"), text);
+    assert.ok(ids(text).includes("allyeojusimyeon"), text);
+  }
 });
 test("겪은 말로 쓴 글에는 긋지 않는다", () => {
   const text = "어제 친구랑 갔는데 줄이 진짜 길더라고요. 그런데 회전이 빨라서 이십 분쯤 섰나. 국물이 좀 짜긴 했는데 밥 말아 먹으니까 괜찮네요. 아무튼 또 갈 것 같아요.";
@@ -229,6 +362,8 @@ const innocent = [
   "확정되는 대로 다시 안내해 드리겠습니다.", "이건 내가 아니라 동생 것입니다.", "웹 접근성 지침을 지켰다.", "제가 요리를 해 줍니다.",
   "부직포가 남아서, 필요하시면 문고리에 걸어 둘게요.", "제가 한 선택입니다.",
   "버스 시간에 맞춰 뛰었다.", "음악에 맞춰 춤을 췄다.", "주차는 한 번에 깔끔하게 들어간 건 아니에요.", "그날은 분위기가 너무 좋았어요.",
+  "어제 추천하신 책 제목을 알려주시겠어요?", "선물로 드릴 건데 받는 분 주소를 알려주시겠어요?", "친구가 골라 준 색이 뭐였는지 말씀해 주시겠어요?", "환불을 도와드릴 수 있게 주문 번호를 알려주시겠어요?", "다음 내용을 종이에 적어 주시겠어요?",
+  "부모님께 좋은 음식점을 추천해 드릴 수 있게 미리 가 봤다.", "잃어버린 물건을 찾아 드릴 수 있도록 분실물 센터에 적어 두었다.", "바지통을 좁혀 드릴 수 있도록 치수를 쟀습니다.", "빠르게 안내해 드릴 수 있도록 주문 번호를 알려 주세요.",
 ];
 for (const text of innocent) test(`긋지 않는다: ${text}`, () => assert.deepEqual(scan(text).map((h) => `${h.id} ${h.text}`), []));
 
@@ -349,6 +484,12 @@ test("큰따옴표 안의 말은 줄만 긋고, 고칠지는 글쓴이가 정한
   const text = "점장은 \"매우 좋다\"고 했다. 매우 좋다.";
   assert.deepEqual(scan(text).map((hit) => [hit.id, inQuote(text, hit)]), [["maeu", true], ["maeu", false]]);
   assert.equal(mend(text).text, "점장은 \"매우 좋다\"고 했다. 아주 좋다.");
+});
+test("누구에게, 얼마에, 무엇으로 주는지 적혀 있으면 ‘있습니다’로 바꾸지 않고 묻는다", () => {
+  for (const text of ["합리적인 가격으로 다양한 메뉴를 제공합니다.", "초보자에게 직관적인 화면 기능을 제공합니다.", "앱을 통해 맞춤 식단 프로그램을 제공합니다.", "교재를 활용하여 단계별 과정을 제공합니다."]) {
+    const hit = scan(text).find((h) => h.id === "jegong");
+    assert.equal(sureFix(text, hit), null, text);
+  }
 });
 test("그대로 두기로 한 줄은 한꺼번에 고치지 않는다", () => {
   const text = "직접 만드는 것이 좋습니다. 예산을 먼저 정하는 것이 중요합니다.";
@@ -474,4 +615,17 @@ test("적을 장면이 없을 때는 꾸밈말만 덜어 낼 수 있고, 빼면 
     "여기가 가장 탄탄한 원목 가구 공방입니다.", // 하나를 가리는 말이다
     "압도적인 국내 레시피 모음", // 풀이말이 없다
   ]) assert.equal(spared(text), null, text);
+});
+
+test("글이 낱말 가운데서 잘려도 멈추지 않는다", () => {
+  // 손으로 쓰는 동안이나 글의 한 토막만 붙였을 때는 “는 편입니다.”처럼 앞이 없는 말이 남는다.
+  const read = (text) => scan(text).forEach((hit) => fixes(text, hit));
+  for (const text of ["는 편입니다.", "는 것이 필요합니다.", "는 분께 추천합니다.", "을 제공합니다."]) assert.doesNotThrow(() => read(text), text);
+  const { quotes } = JSON.parse(readFileSync(new URL("../data/stats/quotes.json", import.meta.url), "utf8"));
+  for (const { text, from, to } of Object.values(quotes).flat()) {
+    for (let at = Math.max(0, from - 2); at < to; at++) {
+      assert.doesNotThrow(() => read(text.slice(at)), text.slice(at));
+      assert.doesNotThrow(() => read(text.slice(0, at)), text.slice(0, at));
+    }
+  }
 });
