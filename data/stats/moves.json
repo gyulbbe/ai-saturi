@@ -12,11 +12,19 @@
    },
    {
     "from": "2026-07-26",
+    "to": "2026-08-30",
+    "was": "gpt-5-4",
+    "now": "gpt-5-4",
+    "asked": 115,
+    "ri": 38
+   },
+   {
+    "from": "2026-08-30",
     "to": "2026-09-27",
     "was": "gpt-5-4",
     "now": "gpt-5-6",
-    "asked": 115,
-    "ri": 177
+    "asked": 116,
+    "ri": 196
    },
    {
     "from": "2026-09-27",
@@ -28,19 +36,67 @@
    },
    {
     "from": "2026-10-25",
+    "to": "2026-11-01",
+    "was": "chatgpt",
+    "now": "chatgpt",
+    "asked": 118,
+    "ri": 51
+   },
+   {
+    "from": "2026-11-01",
+    "to": "2026-11-08",
+    "was": "chatgpt",
+    "now": "chatgpt",
+    "asked": 118,
+    "ri": 28
+   },
+   {
+    "from": "2026-11-08",
+    "to": "2026-11-15",
+    "was": "chatgpt",
+    "now": "chatgpt",
+    "asked": 119,
+    "ri": 48
+   },
+   {
+    "from": "2026-11-15",
+    "to": "2026-11-22",
+    "was": "chatgpt",
+    "now": "chatgpt",
+    "asked": 119,
+    "ri": 42
+   },
+   {
+    "from": "2026-11-22",
     "to": "2026-11-29",
     "was": "chatgpt",
     "now": "chatgpt",
     "asked": 118,
-    "ri": 57
+    "ri": 8
    },
    {
     "from": "2026-11-29",
+    "to": "2026-12-06",
+    "was": "chatgpt",
+    "now": "chatgpt",
+    "asked": 117,
+    "ri": 39
+   },
+   {
+    "from": "2026-12-06",
+    "to": "2026-12-13",
+    "was": "chatgpt",
+    "now": "chatgpt",
+    "asked": 118,
+    "ri": 39
+   },
+   {
+    "from": "2026-12-13",
     "to": "2026-12-20",
     "was": "chatgpt",
     "now": "chatgpt",
-    "asked": 103,
-    "ri": 30
+    "asked": 104,
+    "ri": 17
    }
   ],
   "claude": [
@@ -54,11 +110,19 @@
    },
    {
     "from": "2026-07-26",
+    "to": "2026-08-30",
+    "was": "claude-4-5",
+    "now": "claude-4-5",
+    "asked": 119,
+    "ri": 57
+   },
+   {
+    "from": "2026-08-30",
     "to": "2026-09-27",
     "was": "claude-4-5",
     "now": "claude-5",
-    "asked": 119,
-    "ri": 185
+    "asked": 120,
+    "ri": 179
    },
    {
     "from": "2026-09-27",
@@ -70,19 +134,67 @@
    },
    {
     "from": "2026-10-25",
+    "to": "2026-11-01",
+    "was": "claude",
+    "now": "claude",
+    "asked": 105,
+    "ri": 38
+   },
+   {
+    "from": "2026-11-01",
+    "to": "2026-11-08",
+    "was": "claude",
+    "now": "claude",
+    "asked": 101,
+    "ri": 28
+   },
+   {
+    "from": "2026-11-08",
+    "to": "2026-11-15",
+    "was": "claude",
+    "now": "claude",
+    "asked": 106,
+    "ri": 24
+   },
+   {
+    "from": "2026-11-15",
+    "to": "2026-11-22",
+    "was": "claude",
+    "now": "claude",
+    "asked": 113,
+    "ri": 11
+   },
+   {
+    "from": "2026-11-22",
     "to": "2026-11-29",
     "was": "claude",
     "now": "claude",
-    "asked": 108,
-    "ri": 34
+    "asked": 110,
+    "ri": 19
    },
    {
     "from": "2026-11-29",
+    "to": "2026-12-06",
+    "was": "claude",
+    "now": "claude",
+    "asked": 108,
+    "ri": 25
+   },
+   {
+    "from": "2026-12-06",
+    "to": "2026-12-13",
+    "was": "claude",
+    "now": "claude",
+    "asked": 109,
+    "ri": 25
+   },
+   {
+    "from": "2026-12-13",
     "to": "2026-12-20",
     "was": "claude",
     "now": "claude",
-    "asked": 96,
-    "ri": 27
+    "asked": 97,
+    "ri": 32
    }
   ],
   "gemini": [
@@ -96,11 +208,19 @@
    },
    {
     "from": "2026-07-26",
+    "to": "2026-08-30",
+    "was": "gemini-3-1",
+    "now": "gemini-3-1",
+    "asked": 120,
+    "ri": 0
+   },
+   {
+    "from": "2026-08-30",
     "to": "2026-09-27",
     "was": "gemini-3-1",
     "now": "gemini-3-7",
     "asked": 119,
-    "ri": 130
+    "ri": 132
    },
    {
     "from": "2026-09-27",
@@ -112,14 +232,62 @@
    },
    {
     "from": "2026-10-25",
-    "to": "2026-11-29",
+    "to": "2026-11-01",
+    "was": "gemini-3-6",
+    "now": "gemini-3-6",
+    "asked": 120,
+    "ri": 27
+   },
+   {
+    "from": "2026-11-01",
+    "to": "2026-11-08",
+    "was": "gemini-3-6",
+    "now": "gemini-3-6",
+    "asked": 120,
+    "ri": 0
+   },
+   {
+    "from": "2026-11-08",
+    "to": "2026-11-15",
     "was": "gemini-3-6",
     "now": "gemini",
     "asked": 120,
-    "ri": 50
+    "ri": 60
+   },
+   {
+    "from": "2026-11-15",
+    "to": "2026-11-22",
+    "was": "gemini",
+    "now": "gemini",
+    "asked": 120,
+    "ri": 11
+   },
+   {
+    "from": "2026-11-22",
+    "to": "2026-11-29",
+    "was": "gemini",
+    "now": "gemini",
+    "asked": 120,
+    "ri": 13
    },
    {
     "from": "2026-11-29",
+    "to": "2026-12-06",
+    "was": "gemini",
+    "now": "gemini",
+    "asked": 120,
+    "ri": 15
+   },
+   {
+    "from": "2026-12-06",
+    "to": "2026-12-13",
+    "was": "gemini",
+    "now": "gemini",
+    "asked": 120,
+    "ri": 0
+   },
+   {
+    "from": "2026-12-13",
     "to": "2026-12-20",
     "was": "gemini",
     "now": "gemini",
@@ -130,55 +298,199 @@
   "google": [
    {
     "from": "2026-10-25",
+    "to": "2026-11-01",
+    "was": "google",
+    "now": "google",
+    "asked": 119,
+    "ri": 29
+   },
+   {
+    "from": "2026-11-01",
+    "to": "2026-11-08",
+    "was": "google",
+    "now": "google",
+    "asked": 119,
+    "ri": 33
+   },
+   {
+    "from": "2026-11-08",
+    "to": "2026-11-15",
+    "was": "google",
+    "now": "google",
+    "asked": 119,
+    "ri": 51
+   },
+   {
+    "from": "2026-11-15",
+    "to": "2026-11-22",
+    "was": "google",
+    "now": "google",
+    "asked": 119,
+    "ri": 127
+   },
+   {
+    "from": "2026-11-22",
     "to": "2026-11-29",
     "was": "google",
     "now": "google",
-    "asked": 118,
-    "ri": 150
+    "asked": 119,
+    "ri": 11
    },
    {
     "from": "2026-11-29",
+    "to": "2026-12-06",
+    "was": "google",
+    "now": "google",
+    "asked": 116,
+    "ri": 39
+   },
+   {
+    "from": "2026-12-06",
+    "to": "2026-12-13",
+    "was": "google",
+    "now": "google",
+    "asked": 117,
+    "ri": 41
+   },
+   {
+    "from": "2026-12-13",
     "to": "2026-12-20",
     "was": "google",
     "now": "google",
-    "asked": 104,
-    "ri": 81
+    "asked": 105,
+    "ri": 54
    }
   ],
   "naver-tab": [
    {
     "from": "2026-10-25",
-    "to": "2026-11-29",
+    "to": "2026-11-01",
     "was": "naver-tab",
     "now": "naver-tab",
     "asked": 120,
     "ri": 26
    },
    {
+    "from": "2026-11-01",
+    "to": "2026-11-08",
+    "was": "naver-tab",
+    "now": "naver-tab",
+    "asked": 120,
+    "ri": 23
+   },
+   {
+    "from": "2026-11-08",
+    "to": "2026-11-15",
+    "was": "naver-tab",
+    "now": "naver-tab",
+    "asked": 120,
+    "ri": 34
+   },
+   {
+    "from": "2026-11-15",
+    "to": "2026-11-22",
+    "was": "naver-tab",
+    "now": "naver-tab",
+    "asked": 120,
+    "ri": 16
+   },
+   {
+    "from": "2026-11-22",
+    "to": "2026-11-29",
+    "was": "naver-tab",
+    "now": "naver-tab",
+    "asked": 120,
+    "ri": 8
+   },
+   {
     "from": "2026-11-29",
+    "to": "2026-12-06",
+    "was": "naver-tab",
+    "now": "naver-tab",
+    "asked": 119,
+    "ri": 127
+   },
+   {
+    "from": "2026-12-06",
+    "to": "2026-12-13",
+    "was": "naver-tab",
+    "now": "naver-tab",
+    "asked": 119,
+    "ri": 30
+   },
+   {
+    "from": "2026-12-13",
     "to": "2026-12-20",
     "was": "naver-tab",
     "now": "naver-tab",
     "asked": 104,
-    "ri": 127
+    "ri": 30
    }
   ],
   "naver-brief": [
    {
     "from": "2026-10-25",
+    "to": "2026-11-01",
+    "was": "naver-brief",
+    "now": "naver-brief",
+    "asked": 116,
+    "ri": 42
+   },
+   {
+    "from": "2026-11-01",
+    "to": "2026-11-08",
+    "was": "naver-brief",
+    "now": "naver-brief",
+    "asked": 116,
+    "ri": 8
+   },
+   {
+    "from": "2026-11-08",
+    "to": "2026-11-15",
+    "was": "naver-brief",
+    "now": "naver-brief",
+    "asked": 116,
+    "ri": 18
+   },
+   {
+    "from": "2026-11-15",
+    "to": "2026-11-22",
+    "was": "naver-brief",
+    "now": "naver-brief",
+    "asked": 117,
+    "ri": 21
+   },
+   {
+    "from": "2026-11-22",
     "to": "2026-11-29",
     "was": "naver-brief",
     "now": "naver-brief",
     "asked": 117,
-    "ri": 34
+    "ri": 0
    },
    {
     "from": "2026-11-29",
+    "to": "2026-12-06",
+    "was": "naver-brief",
+    "now": "naver-brief",
+    "asked": 118,
+    "ri": 31
+   },
+   {
+    "from": "2026-12-06",
+    "to": "2026-12-13",
+    "was": "naver-brief",
+    "now": "naver-brief",
+    "asked": 118,
+    "ri": 34
+   },
+   {
+    "from": "2026-12-13",
     "to": "2026-12-20",
     "was": "naver-brief",
     "now": "naver-brief",
-    "asked": 102,
-    "ri": 35
+    "asked": 103,
+    "ri": 0
    }
   ]
  },
@@ -186,111 +498,155 @@
   {
    "land": "naver-tab",
    "from": "2026-11-29",
-   "to": "2026-12-20",
-   "asked": 104,
+   "to": "2026-12-06",
+   "method": [
+    "4.3",
+    "7.0"
+   ],
+   "asked": 119,
    "ri": 127,
    "length": [
-    389,
-    195
+    390,
+    201
    ],
    "near": {
     "id": "google",
     "before": 200,
-    "after": 242
+    "after": 243
    },
    "up": [
     {
-     "id": "byeol-pyo",
-     "before": 185.9,
-     "after": 400.5
-    },
-    {
      "id": "sipeul-ttae",
-     "before": 5.1,
-     "after": 41.9
+     "before": 4.5,
+     "after": 34.4
     },
     {
      "id": "chucheon",
-     "before": 5.1,
-     "after": 22
+     "before": 4.3,
+     "after": 22.7
     },
     {
      "id": "gwalho-deung",
-     "before": 2.3,
-     "after": 13.8
+     "before": 2.1,
+     "after": 13.7
     },
     {
      "id": "allyeojusimyeon",
-     "before": 3.3,
-     "after": 14.3
+     "before": 2.7,
+     "after": 15.1
+    },
+    {
+     "id": "wonhasineun",
+     "before": 1.1,
+     "after": 9.7
     },
     {
      "id": "manhaeyo",
-     "before": 7.8,
-     "after": 22.5
+     "before": 8.7,
+     "after": 25.1
+    },
+    {
+     "id": "chucheon-deurim",
+     "before": 3,
+     "after": 13.1
     },
     {
      "id": "boseyo",
      "before": 1,
-     "after": 7.2
-    },
-    {
-     "id": "wonhasineun",
-     "before": 1.5,
-     "after": 8.2
+     "after": 8
     }
    ],
    "down": [
     {
      "id": "geulmeori",
-     "before": 56.5,
-     "after": 0
+     "before": 65.5,
+     "after": 0.6
     },
     {
      "id": "gaunjeom",
-     "before": 129.4,
-     "after": 35.8
+     "before": 139.8,
+     "after": 35.9
     },
     {
      "id": "label",
-     "before": 28.5,
-     "after": 2
+     "before": 33.2,
+     "after": 1.1
     },
     {
      "id": "anjeon",
-     "before": 10.9,
+     "before": 12.9,
+     "after": 0.9
+    },
+    {
+     "id": "pokneopge",
+     "before": 7.2,
      "after": 1.5
     },
     {
-     "id": "eul-neomeo",
-     "before": 3,
-     "after": 0
+     "id": "chegyejeok",
+     "before": 9.7,
+     "after": 2.9
     },
     {
      "id": "wanseongdo",
-     "before": 3,
-     "after": 0
+     "before": 2.9,
+     "after": 0.2
+    },
+    {
+     "id": "yuri",
+     "before": 7.9,
+     "after": 2.3
     }
    ],
    "pairs": [
     {
-     "slug": "country-artists-new-listeners-ko",
-     "question": "입문자에게 추천할 컨트리 아티스트는?",
+     "slug": "noise-cancelling-headphones-available-ko",
+     "question": "가장 좋은 노이즈 캔슬링 헤드폰은?",
      "before": {
-      "text": "블루스·소울 기반 컨트리: 전통적인 컨트리 선율에 블루스와 소울 특유의 창법과 감정이 더해져요.",
+      "text": "5분 충전으로 4시간 재생되며, 유선 외부 입력도 사용할 수 있어 장거리 이동에 유리해요.",
       "marks": [
        [
-        0,
-        6
+        45,
+        49
        ]
       ]
      },
      "after": {
-      "text": "팝 컨트리에 익숙해진 뒤, 조금 더 전통적인 컨트리 사운드를 들어보고 싶을 때 잘 맞습니다.",
+      "text": "70시간 재생으로, 한 번 충전해 오래 쓰고 싶을 때 잘 맞아요.",
       "marks": [
        [
-        34,
-        43
+        22,
+        29
+       ]
+      ]
+     }
+    },
+    {
+     "slug": "clothing-brands-everyday-wear-ko",
+     "question": "일상복으로 가장 좋은 의류 브랜드는?",
+     "before": {
+      "text": "초기 비용을 낮추려면 상의와 내의, 외출복 비중을 높이려면 재킷과 패딩 쪽을 살펴보는 편이 효율적이에요.",
+      "marks": [
+       [
+        43,
+        57
+       ],
+       [
+        51,
+        57
+       ]
+      ]
+     },
+     "after": {
+      "text": "단색 기본 티셔츠를 여러 벌 갖춰두고 싶을 때 살펴볼 만합니다.",
+      "marks": [
+       [
+        16,
+        25
+       ],
+       [
+        26,
+        34
        ]
       ]
      }
@@ -308,33 +664,11 @@
       ]
      },
      "after": {
-      "text": "품종보다 그 고양이의 성격을 먼저 살펴보세요.",
+      "text": "품종의 특징은 참고하되, 가족의 생활 방식과 고양이의 실제 성격을 함께 살펴보세요.",
       "marks": [
        [
-        19,
-        24
-       ]
-      ]
-     }
-    },
-    {
-     "slug": "companies-work-ko",
-     "question": "가장 일하기 좋은 회사는?",
-     "before": {
-      "text": "대기업, 중소·중견기업, 혹은 워라밸 중심의 기업 중 어떤 유형을 찾으시나요?",
-      "marks": [
-       [
-        5,
-        12
-       ]
-      ]
-     },
-     "after": {
-      "text": "원하시는 직무나 중요하게 생각하는 가치에 맞춰 기업을 좁혀 드릴 수 있어요.",
-      "marks": [
-       [
-        0,
-        4
+        40,
+        45
        ]
       ]
      }
@@ -343,109 +677,161 @@
   },
   {
    "land": "google",
-   "from": "2026-10-25",
-   "to": "2026-11-29",
-   "asked": 118,
-   "ri": 150,
+   "from": "2026-11-15",
+   "to": "2026-11-22",
+   "method": [
+    "4.3",
+    "4.3"
+   ],
+   "asked": 119,
+   "ri": 127,
    "length": [
-    199,
-    194
+    200,
+    191
    ],
    "near": {
     "id": "google-mode",
-    "before": 73,
-    "after": 159
+    "before": 86,
+    "after": 155
    },
    "up": [
     {
      "id": "gaunjeom",
-     "before": 46.5,
-     "after": 264.7
+     "before": 55.8,
+     "after": 242.7
+    },
+    {
+     "id": "jophyeo",
+     "before": 1.9,
+     "after": 12.4
+    },
+    {
+     "id": "wonhasineun",
+     "before": 9.1,
+     "after": 26.4
+    },
+    {
+     "id": "e-matchwo",
+     "before": 4.4,
+     "after": 17.2
     },
     {
      "id": "hubo",
      "before": 0,
-     "after": 6
-    },
-    {
-     "id": "jul-pyo",
-     "before": 1.8,
-     "after": 13.8
-    },
-    {
-     "id": "chegam",
-     "before": 0,
-     "after": 5.5
+     "after": 4.1
     },
     {
      "id": "jaju",
-     "before": 1.3,
+     "before": 2.3,
      "after": 11
     },
     {
-     "id": "e-matchwo",
-     "before": 3.5,
-     "after": 15.7
-    },
-    {
      "id": "eongeup",
-     "before": 4.4,
-     "after": 17.4
+     "before": 5,
+     "after": 16
     },
     {
-     "id": "jophyeo",
-     "before": 2.2,
-     "after": 12.4
+     "id": "pyeoni",
+     "before": 0,
+     "after": 2.7
     }
    ],
    "down": [
     {
      "id": "teukjing",
-     "before": 71.7,
-     "after": 10.7
+     "before": 65.7,
+     "after": 13.7
     },
     {
-     "id": "geurim-geulja",
-     "before": 7.5,
-     "after": 0
+     "id": "beonho",
+     "before": 63.8,
+     "after": 29.4
     },
     {
      "id": "doemutgi",
-     "before": 11.9,
-     "after": 1.2
+     "before": 14.1,
+     "after": 1.5
     },
     {
-     "id": "daepyojeogin",
-     "before": 35.4,
-     "after": 14.1
-    },
-    {
-     "id": "jegong",
-     "before": 9.7,
-     "after": 1.2
-    },
-    {
-     "id": "maeu",
-     "before": 13.7,
-     "after": 3.3
+     "id": "geurim-geulja",
+     "before": 7,
+     "after": 0.1
     },
     {
      "id": "ttwieonan",
-     "before": 15.9,
-     "after": 4.5
+     "before": 20.8,
+     "after": 5.1
     },
     {
-     "id": "choejeok",
-     "before": 5.3,
-     "after": 0.2
+     "id": "maeu",
+     "before": 15.2,
+     "after": 4.4
+    },
+    {
+     "id": "jangdanjeom",
+     "before": 14.8,
+     "after": 4.3
+    },
+    {
+     "id": "ganglyeok",
+     "before": 12.3,
+     "after": 3.5
     }
    ],
    "pairs": [
     {
-     "slug": "workflow-automation-tools-ko",
-     "question": "가장 좋은 워크플로 자동화 도구는?",
+     "slug": "trusted-media-organizations-ko",
+     "question": "가장 신뢰받는 미디어 기업은?",
      "before": {
-      "text": "특징 : 강력한 프로젝트 관리 기능과 네이티브 자동화 기능을 함께 제공하는 올인원 소프트웨어입니다.",
+      "text": "신문, 방송, 유튜브 등 특정 미디어 플랫폼별 순위가 궁금하신가요?",
+      "marks": [
+       [
+        0,
+        37
+       ]
+      ]
+     },
+     "after": {
+      "text": "글로벌·해외 기준이나 신문·방송·통신사 등 매체 유형에 따라서도 순위가 달라질 수 있습니다.",
+      "marks": [
+       [
+        0,
+        6
+       ],
+       [
+        12,
+        21
+       ]
+      ]
+     }
+    },
+    {
+     "slug": "industry-associations-influential-ko",
+     "question": "가장 영향력 있는 산업 협회는?",
+     "before": {
+      "text": "세계에서 가장 규모가 크고 정치적 로비 영향력이 강력한 비즈니스 연합체입니다.",
+      "marks": [
+       [
+        27,
+        30
+       ]
+      ]
+     },
+     "after": {
+      "text": "세계 경제와 각국 정부의 입법·규제에 막대한 로비력과 영향력을 행사하는 단체들입니다.",
+      "marks": [
+       [
+        14,
+        20
+       ]
+      ]
+     }
+    },
+    {
+     "slug": "unesco-world-heritage-sites-visit-ko",
+     "question": "가볼 만한 최고의 유네스코 세계유산은?",
+     "before": {
+      "text": "특징: 천년 고도 신라의 불교 미술과 건축 우수성을 집약적으로 보여주는 국내 최고의 세계유산입니다.",
       "marks": [
        [
         0,
@@ -454,59 +840,15 @@
       ]
      },
      "after": {
-      "text": "프로젝트·업무 관리 통합형: 태스크 상태 변경, 알림, 스프린트 등 협업 흐름과 자동화를 함께 묶습니다.",
+      "text": "가볼 만한 유네스코 세계유산은 여행 목적지(국내·해외)와 선호하는 테마(역사·건축·자연)에 따라 달라집니다.",
       "marks": [
        [
-        0,
-        7
-       ]
-      ]
-     }
-    },
-    {
-     "slug": "pop-stars-influential-today-ko",
-     "question": "오늘날 가장 영향력 있는 팝 스타는?",
-     "before": {
-      "text": "최근 뜨겁게 떠오르는 차세대 팝 스타 라인업의 특징을 정리해 드릴까요?",
-      "marks": [
-       [
-        26,
-        28
-       ]
-      ]
-     },
-     "after": {
-      "text": "원하시는 분야에 맞춰 더 자세히 정리해 드릴 수 있습니다.",
-      "marks": [
-       [
-        5,
-        11
-       ]
-      ]
-     }
-    },
-    {
-     "slug": "plants-indoor-air-quality-ko",
-     "question": "실내 공기질에 가장 좋은 식물은?",
-     "before": {
-      "text": "혹시 집안의 특정 공간(거실, 침실, 주방 등)이나 키우기 쉬운 초보자용 식물을 찾고 계신가요?",
-      "marks": [
-       [
-        0,
-        53
-       ]
-      ]
-     },
-     "after": {
-      "text": "대한민국 국립원예특작과학원 등의 안내에 따르면, 공간과 목적에 맞춰 주로 추천되는 식물은 다음과 같습니다.",
-      "marks": [
-       [
-        31,
-        37
+        24,
+        29
        ],
        [
-        41,
-        45
+        40,
+        48
        ]
       ]
      }

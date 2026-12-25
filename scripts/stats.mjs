@@ -109,8 +109,12 @@ const ids = [...WORDS, ...HUMAN].map((e) => e.id);
 const before = existsSync(join(OUT, "weeks.json")) ? await load("weeks.json") : { ids: [], blank: {}, weeks: {} };
 const history = {};
 const blank = {};
+/** 그 주를 잰 GenRank.com 방법론의 판. 두 주 사이에 판이 바뀌었으면 화면에서 밝힌다. */
+const method = { ...before.method };
 for (const w of [...new Set([...Object.keys(before.weeks), ...disk])].sort()) {
   if (disk.includes(w)) {
+    const dir = join(RAW, "results", w);
+    method[w] = (await readJsonGz(join(dir, (await readdir(dir)).find((f) => f.endsWith(".json.gz"))))).methodology_version;
     // 이름 차례로 적는다. 읽힌 차례대로 적으면 숫자가 같아도 파일이 바뀐다.
     history[w] = Object.fromEntries(Object.entries(await tallyEach(w, panel)).filter(([, rows]) => Object.keys(rows).length >= 20).sort(([a], [b]) => (a < b ? -1 : 1)));
     continue;
@@ -126,7 +130,7 @@ for (const w of [...new Set([...Object.keys(before.weeks), ...disk])].sort()) {
 const { questions: titles } = await readJsonGz(join(RAW, "index", "questions.json.gz"));
 const said = new Map(titles.map((q) => [q.slug, q.text]));
 const lines = (map, write) => `{${Object.entries(map).map(([k, v]) => `\n${JSON.stringify(k)}:${write(v)}`).join(",")}}`;
-await writeFile(join(OUT, "weeks.json"), `{"panel":${panel.length},"asked":${JSON.stringify(panel.map((slug) => [slug, said.get(slug)]))},"ids":${JSON.stringify(ids)},"blank":${JSON.stringify(blank)},"weeks":${lines(history, (models) => lines(models, JSON.stringify))}}\n`);
+await writeFile(join(OUT, "weeks.json"), `{"panel":${panel.length},"asked":${JSON.stringify(panel.map((slug) => [slug, said.get(slug)]))},"ids":${JSON.stringify(ids)},"blank":${JSON.stringify(blank)},"method":${JSON.stringify(method)},"weeks":${lines(history, (models) => lines(models, JSON.stringify))}}\n`);
 
 // ── 섬마다 1만 어절에 몇 번 (지도와 말투 맞히기에 쓴다) ────────────────────
 const rates = Object.fromEntries(live.map((m) => {

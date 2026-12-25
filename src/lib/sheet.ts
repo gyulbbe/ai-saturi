@@ -11,7 +11,7 @@ import type { Answer } from "./samples";
 
 export type LandId = "chatgpt" | "claude" | "gemini" | "google" | "naver-tab" | "naver-brief";
 /** human 이 null 인 말은 사람 글과 견줄 수 없는 서식이다. top 은 글 길이를 맞추었을 때 가장 자주 쓰는 AI 와, 사람의 몇 배인지다. */
-type Word = { share: number[]; human: number | null; top: [land: number, times: number]; grade: "red" | "pencil" | "none"; quote?: [LandId, string, number, number, string, string] };
+type Word = { share: number[]; human: number | null; top: [land: number, times: number]; grade: "red" | "pencil" | "none"; also?: string[]; quote?: [LandId, string, number, number, string, string] };
 type Entry = { id: string; head: string; kind: string; mean: string; ask?: string; pen?: string; or?: string; pair?: string; form?: boolean; all?: string };
 /** 글의 from~to 를 insert 로 바꾸는 일 하나. quiet 는 자국을 남기지 않는다. */
 export type Step = { from: number; to: number; insert: string; quiet?: boolean };
@@ -346,7 +346,6 @@ export function bars(share: number[], human: number | null, { wide = false, at =
     .join("")}</dl>`;
 }
 
-
 export const UNFAIR = "서식은 누리집 글을 글자로 옮길 때 지워져서 사람 글과 견주지 않았다";
 
 /** 이런 말을 가장 자주 쓰는 AI 와 사람이 저마다 100편에 몇 편에서 쓰는지. 쌓은 문장 바로 밑에 적는다. */
@@ -359,6 +358,9 @@ function odds({ id }: Mark): string {
   return `${name}${josa(name, "는")} 이런 말을 답 100편에 ${count(most)}꼴로 쓴다. ${human < 0.05 ? "사람 글에서는 거의 찾지 못했다." : human < 0.1 ? "사람 글에서는 100편에 0.1편도 안 된다." : `사람은 글 100편에 ${count(human)}꼴이다.`}`;
 }
 
+/** 사람의 몇 배로 쓰는지. 100배가 넘는 말은 사람 글에 몇 번 나오지 않은 것이라 끝자리까지 적지 않는다. */
+export const folds = (times: number) => (times > 100 ? "사람의 100배가 넘는다" : `사람의 ${n1(times)}배다`);
+
 /** 왜 그었는지. 카드 맨 아래에 놓인다. paired 면 AI 의 문장을 카드에 이미 쌓아 보였으니 따로 옮기지 않는다. */
 export function evidence(r: Reading, active: number, paired = false): string {
   const m = r.marks[active];
@@ -367,10 +369,10 @@ export function evidence(r: Reading, active: number, paired = false): string {
   const w = desk.words[id];
   const [who, times] = w.top;
   const name: string = LANDS[who].name;
-  const lead = w.human === null ? `${UNFAIR}.` : w.human < 0.05 ? "사람 글에서는 거의 찾지 못했다." : `1만 어절에 몇 번 쓰는지로 다시 세면 ${name}${josa(name, "가")} 가장 심해서 사람의 ${n1(times)}배다.`;
-  // 글에 있는 말과 사전에 올린 꼴이 다르면 무엇을 세었는지 밝힌다.
+  const lead = w.human === null ? `${UNFAIR}.` : w.human < 0.05 ? "사람 글에서는 거의 찾지 못했다." : `1만 어절에 몇 번 쓰는지로 다시 세면 ${name}${josa(name, "가")} 가장 심해서 ${folds(times)}.`;
+  // 글에 있는 말과 사전에 올린 꼴이 다르거나, 사전이 다른 말까지 묶어 세었으면 무엇을 세었는지 밝힌다.
   const title = titleOf(m);
-  const kin = title === m.entry.head ? "" : `‘${esc(title)}’${josa(title, "는")} 사전의 ‘${esc(m.entry.head)}’에 든다. 숫자는 그 갈래를 모두 센 것이다. `;
+  const kin = title === m.entry.head ? (w.also ? `숫자는 ${w.also.map((s) => `‘${esc(s)}’`).join(", ")}까지 함께 센 것이다. ` : "") : `‘${esc(title)}’${josa(title, "는")} 사전의 ‘${esc(m.entry.head)}’에 든다. 숫자는 그 갈래를 모두 센 것이다. `;
   const [land, text, from, to, slug, question] = w.quote ?? [];
   const quote = slug && !paired
     ? `<figure class="text-[0.95rem]"><blockquote class="font-serif leading-7">“${esc(text!.slice(0, from))}<mark class="pencil-line bg-transparent text-inherit">${esc(text!.slice(from, to))}</mark>${esc(text!.slice(to))}”</blockquote><figcaption class="text-pencil mt-1 text-sm">${landName(land!)}, ‘${esc(question!)}’에 한 답. <a class="text-ink hover:text-pen underline underline-offset-4" href="${questionUrl(slug)}" target="_blank" rel="noopener">GenRank.com에서 이 질문 보기</a></figcaption></figure>`

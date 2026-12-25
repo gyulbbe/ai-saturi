@@ -262,7 +262,8 @@ for (const [name, size] of [["휴대폰", PHONE], ["컴퓨터", DESK]]) {
     assert.match(flat(await title.innerText()), /트로트 가수 질문에 AI가 한 답/);
     await page.locator("[data-shelf] [data-thing=sofa]").click();
     assert.match(flat(await title.innerText()), /가구 질문에 AI가 한 답/);
-    assert.equal(await page.locator("[data-held] blockquote").count(), 3);
+    const proofs = await page.locator("[data-held] blockquote").count();
+    assert.ok(proofs >= 1 && proofs <= 3, `보기 문장 ${proofs}개`);
     await page.locator("[data-title] [data-do=against]").click();
     assert.equal(await laid(), "off");
     // 줄을 누르거나 내 글을 붙이면 고치는 화면으로 돌아온다.
@@ -564,7 +565,9 @@ test("자바스크립트를 꺼도 줄 그은 글과 숫자를 읽는다", async
   assert.ok((await reds(page)) > 5);
   const words = await page.locator("body").innerText();
   for (const need of ["AI가 아무 데나 쓰는 말에 빨간 줄을 긋는다", "카페 후기에 쓴 ‘", "낱말만 바꿔", "모바일 게임 질문에 AI가 한 답", "제미나이", "출처: GenRank.com"]) assert.ok(flat(words).includes(need), need);
-  assert.equal(await page.locator("[data-scene] ol a[href*='genrank.com/ko-kr/q/']").count(), 3, "맞댄 문장마다 물은 질문으로 가는 링크가 있다");
+  // 맨 윗줄은 내 문장이라 물은 질문이 없다. 새 주에는 맞댄 문장이 셋보다 적을 수 있다.
+  const [rows, links] = await Promise.all(["li", "a[href*='genrank.com/ko-kr/q/']"].map((what) => page.locator(`[data-scene] ol ${what}`).count()));
+  assert.ok(rows > 1 && links === rows - 1, `맞댄 문장 ${rows - 1}개에 물은 질문으로 가는 링크 ${links}개`);
   const doors = await page.locator("main a[href*='genrank.com/ko-kr/q/'], main a[href*='genrank.com/ko-kr/c/']").count();
   assert.ok(doors >= 30, `숫자 옆에서 질문과 업종 쪽으로 가는 링크 ${doors}개`);
 });

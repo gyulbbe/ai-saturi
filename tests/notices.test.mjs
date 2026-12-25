@@ -15,10 +15,17 @@ test("때마다 이름과 뜨는 말이 다르다", () => {
 });
 
 test("README의 표에는 화면에 뜨는 말이 그대로 있다", () => {
-  // 날짜는 새 주를 받을 때마다 바뀌므로 빼고 견준다.
+  // 날짜는 새 주를 받을 때마다 바뀌므로 빼고 견준다. 새 주를 못 받았을 때는 앞뒤 말이 같아서, 표에는 까닭만 적고 앞뒤는 표 위에 한 번 적었다.
   const undated = (s) => s.replace(/\d{4}년 \d{1,2}월 \d{1,2}일/g, "그날");
   const readme = undated(readFileSync(new URL("../README.md", import.meta.url), "utf8"));
-  for (const c of list) assert.ok(readme.includes(undated(`| \`${c.id}\` | ${c.when} | ${c.said} |`)), `${c.id}: ${c.said}`);
+  const [head, tail] = ["그날에 새 주의 답을 받지 못했다.", "그래서 그날 주의 숫자를 보인다."];
+  assert.ok(readme.includes(`“${head}”`) && readme.includes(`“${tail}”`));
+  const api = undated(list.find((c) => c.id === "api").said);
+  assert.ok(api.startsWith(head) && api.endsWith(tail));
+  for (const c of list) {
+    const said = undated(c.said).replace(/^그날에 새 주의 답을 (?:받지|받았지만 세지) 못했다\. /, "").replace(` ${tail}`, "");
+    assert.ok(readme.includes(`| \`${c.id}\` | ${undated(c.when)} | ${said} |`), `${c.id}: ${said}`);
+  }
 });
 
 test("연습 글은 저마다 그때를 만든다", () => {

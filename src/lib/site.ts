@@ -12,6 +12,7 @@ import movesFile from "../../data/stats/moves.json";
 import statusFile from "../../data/status.json";
 import quizFile from "../../data/stats/quiz.json";
 import quotesFile from "../../data/stats/quotes.json";
+import formsFile from "../../data/stats/forms.json";
 import seenFile from "../../data/stats/seen.json";
 import weeksFile from "../../data/stats/weeks.json";
 import { HUMAN, josa, RUMORS, WORDS } from "../../engine/index.mjs";
@@ -34,7 +35,7 @@ export type Step = { from: string; to: string; was: string; now: string; asked: 
 export type Shift = { id: string; before: number; after: number };
 type Said = { text: string; marks: [number, number][] };
 /** 이름은 그대로인데 말투가 크게 옮겨 간 때 */
-export type Turn = { land: LandId; from: string; to: string; asked: number; ri: number; length: [number, number]; near: { id: string; before: number; after: number }; up: Shift[]; down: Shift[]; pairs: { slug: string; question: string; before: Said; after: Said }[] };
+export type Turn = { land: LandId; from: string; to: string; method: [string | null, string | null]; asked: number; ri: number; length: [number, number]; near: { id: string; before: number; after: number }; up: Shift[]; down: Shift[]; pairs: { slug: string; question: string; before: Said; after: Said }[] };
 
 const models = renamed({ models: {}, lands: LANDS, retired: RETIRED }, turnsFile as []);
 export const lands = models.lands as Land[];
@@ -49,6 +50,8 @@ export const wordOf = (id: string) => [...WORDS, ...HUMAN, ...RUMORS].find((w) =
 export const latest = latestFile as unknown as { week: string; questions: { asked: number | null; read: number }; answers: number; lands: Record<LandId, { answers: number; words: number; per100: number[] }>; entries: Record<string, Entry> };
 export const human = humanFile as unknown as { source: string; pieces: number; advicePieces: number; words: number; curve: [number, number][]; entries: Record<string, { share: number; adviceShare: number; per10k: number; advicePer10k: number }> };
 export const quotes = quotesFile.quotes as unknown as Record<string, Quote[]>;
+/** 한 표제어로 함께 센 꼴. kinds 는 모두 몇 가지인지, top 은 [꼴, 그 꼴이 든 답의 수]를 잦은 차례로 적은 것이다. 한 꼴뿐인 말에는 없다. */
+export const formsOf = (id: string) => (formsFile.forms as unknown as Record<string, { kinds: number; top: [string, number][]; also?: string[] }>)[id] ?? null;
 /** 그 섬이 그 말을 쓴 답의 질문. 숫자를 누르면 GenRank.com 의 그 질문 쪽이 열린다. */
 export function seenAt(id: string, land: string): { slug: string; question: string } | null {
   const slug = (seenFile.seen as Record<string, Record<string, string>>)[id]?.[land];
@@ -79,8 +82,9 @@ export function headline(t: Turn): string[] {
   const [was, now] = t.length;
   if (Math.abs(was - now) / Math.max(was, now) >= 0.3) return [`답이 ${was}어절에서`, `${now}어절로 ${now < was ? "짧아졌다" : "길어졌다"}`];
   // 기호와 짜임은 소리 내어 읽을 수 없어 뺀다.
-  const first = (list: Shift[]) => list.map((s) => wordOf(s.id)).find((w) => !["짜임", "기호"].includes(w.kind))!.head;
-  return [`${j(`‘${first(t.down)}’`, "가")} 줄고`, `${j(`‘${first(t.up)}’`, "가")} 늘었다`];
+  const first = (list: Shift[]) => list.map((s) => wordOf(s.id)).find((w) => !["짜임", "기호"].includes(w.kind))?.head;
+  const [down, up] = [first(t.down), first(t.up)];
+  return down && up ? [`${j(`‘${down}’`, "가")} 줄고`, `${j(`‘${up}’`, "가")} 늘었다`] : ["말투가", `${t.ri}리를 옮겨 갔다`];
 }
 /** 옛 모델까지 아우른 모델 이름 */
 export const modelOf = (id: string) => retired.find((r) => r.id === id)?.name ?? landOf(id).model;
@@ -184,21 +188,26 @@ export const j = (word: string, particle: string) => word + josa(word, particle)
 export const per = (n: number) => (n >= 10 ? String(Math.round(n)) : n >= 1 ? n.toFixed(1).replace(/\.0$/, "") : n < 0.05 ? "0" : n.toFixed(1));
 export const day = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); return `${y}년 ${m}월 ${d}일`; };
 export const shortDay = (iso: string) => { const [, m, d] = iso.split("-").map(Number); return `${m}.${d}`; };
+/** 두 주 사이에 흐른 동안. 잇단 주면 ‘한 주’다. */
+export const lapse = ({ from, to }: { from: string; to: string }) => { const n = Math.round((Date.parse(to) - Date.parse(from)) / 6048e5); return n === 1 ? "한 주" : `${n}주`; };
 export const monthDay = (iso: string) => { const [, m, d] = iso.split("-").map(Number); return `${m}월 ${d}일`; };
+/** 앞에 적은 날과 해가 다르면 해까지 적는다. */
+export const dayAfter = (from: string, to: string) => (from.slice(0, 4) === to.slice(0, 4) ? monthDay(to) : day(to));
 
 // ── 근거로 단 곳 ─────────────────────────────────────────────────────
 import loopFile from "../../data/stats/loop.json";
 type NaverId = "naver-brief" | "naver-tab";
 /** 단 쪽의 갈래. own 은 바로 그 질문, question 은 다른 질문, entity 는 브랜드나 인물 하나, other 는 업종과 소식 쪽이다. */
 export type Cited = "own" | "question" | "entity" | "other";
-/** 답에 붙은 근거 주소에서 GenRank.com 을 센 것. same 은 잰 모든 주에 답이 있는 질문만 견준 것이고, said 는 [그 말이 나온 답, 모든 답]이다. */
+/** 답에 붙은 근거 주소에서 GenRank.com 을 센 것. same 은 잰 모든 주에 답이 있는 질문만 견준 것이고, said 는 [그 말이 나온 답, 모든 답]이다. based 는 어디든 근거가 붙은 답, named 는 본문에 GenRank 이름을 적은 답이다. */
 export const loop = loopFile as unknown as {
   week: string;
-  same: Record<NaverId, { asked: number; weeks: [string, number][] }>;
+  same: Record<NaverId | "copilot", { asked: number; weeks: [string, number][] }>;
   last: {
     lands: Record<NaverId, { kinds: Record<Cited, number>; hosts: [string, number][]; said: { id: string; cited: [number, number]; rest: [number, number] } }>;
     examples: { slug: string; question: string; land: NaverId; kind: Cited }[];
+    quote: { slug: string; question: string; land: LandId; text: string } | null;
   };
-  weeks: Record<string, Record<string, { answers: number; cited: number; panel: string }>>;
+  weeks: Record<string, Record<string, { answers: number; based: number; cited: number; named: number; panel: string }>>;
   panel: string[];
 };

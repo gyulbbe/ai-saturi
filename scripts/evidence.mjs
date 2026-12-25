@@ -1,4 +1,4 @@
-// 근거. 표제어마다 실제 답에서 한 문장씩 짧게 따오고(질문 링크와 함께), 섬마다 그 말을 쓴 질문 하나, 첫마디와 끝마디,
+// 근거. 표제어마다 실제 답에서 한 문장씩 짧게 따오고(질문 링크와 함께), 함께 센 꼴, 섬마다 그 말을 쓴 질문 하나, 첫마디와 끝마디,
 // 업종마다 유난히 자주 나오는 말을 뽑는다. 답 전체를 옮기지 않는다. 한 번에 따오는 말은 60자를 넘기지 않는다.
 //
 //   npm run evidence
@@ -20,6 +20,41 @@ const quotable = await quotableIn(week);
 /** 답마다 어떤 말이 몇 번 나오는지. 짜임과 기호는 글머리표와 굵은 글씨가 남아 있는 원문에서 센다. */
 const isForm = (entry) => entry.kind === "짜임" || entry.kind === "기호";
 const counts = new Map(answers.map((doc) => [doc, new Map([...WORDS, ...RUMORS, ...HUMAN].map((w) => [w.id, findAll(w, isForm(w) ? doc.marked : doc.text).length]).filter(([, n]) => n))]));
+
+// ── 함께 센 꼴 ───────────────────────────────────────────────────────
+// 표제어 하나에 비슷한 말을 묶어 센다. ‘세련된’에는 ‘트렌디한’과 ‘감성적인’도 든다. 무엇을 묶었는지 보이도록, 답에서 실제로 잡힌 꼴과 그 꼴이 든 답의 수를 남긴다.
+const tidy = (s) => s.replace(/\s+/g, " ").trim().replace(/[.,!?]+$/, "");
+const forms = {};
+for (const entry of WORDS) {
+  if (isForm(entry)) continue;
+  const names = entry.head.split(", ").map((h) => h.replace(/^-/, ""));
+  /** 잡힌 그대로와, 어절 가운데서 잡힌 것을 그 어절의 처음까지 넓힌 것. ‘계를 넘어’는 ‘한계를 넘어’가 된다. */
+  const [bare, wide] = [new Map(), new Map()];
+  let docs = 0;
+  for (const doc of answers) {
+    if (!counts.get(doc).has(entry.id)) continue;
+    docs++;
+    const hits = findAll(entry, doc.text).map((m) => {
+      const from = m.index + (m[0].length - m[0].trimStart().length);
+      const before = /[가-힣A-Za-z0-9]*$/.exec(doc.text.slice(0, from))[0];
+      // 어절 가운데서 끝났으면 그 어절 끝까지 읽는다. ‘고려하’는 ‘고려하는’이 된다. ‘가성비’처럼 표제어 그대로면 뒤에 붙은 토씨는 떼어 둔다.
+      const s = names.includes(tidy(m[0])) ? tidy(m[0]) : tidy(m[0] + (/[가-힣]$/.test(m[0]) ? /^[가-힣]*/.exec(doc.text.slice(m.index + m[0].length))[0] : ""));
+      return { bare: before.endsWith("에") && s.startsWith("서 ") ? `에${s}` : s, wide: before + s };
+    });
+    for (const [map, key] of [[bare, "bare"], [wide, "wide"]]) for (const s of new Set(hits.map((h) => h[key]))) map.set(s, (map.get(s) ?? 0) + 1);
+  }
+  const map = names.some((h) => bare.has(h)) ? bare : wide;
+  // 괄호가 잘린 것은 말이 아니다.
+  const list = [...map].filter(([s, n]) => n >= 3 && !/[()[\]“”"‘’'*#|/]/.test(s)).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  if (map.size < 2 || list.length < 2) continue;
+  // 표제어와 뿌리가 다른 말이 열에 하나 넘게 들었으면 따로 적어 둔다. ‘잘 맞습니다’는 ‘잘 맞아요’와 같은 말이고, ‘최적의’는 ‘최고의’와 다른 말이다.
+  const noun = entry.kind === "꾸밈말" || entry.kind === "단골말";
+  const roots = names.map((h) => { const t = h.split(" ").find((t) => t.length > 1 && t !== "으로") ?? h; return t.slice(0, noun && t.length > 2 ? 2 : 1); });
+  const other = list.filter(([s, n]) => n >= docs / 10 && !s.replace(/^(?:더|꼭|먼저|가장|매우|아주) /, "").split(" ").slice(0, 2).some((t) => roots.some((r) => t.startsWith(r)))).map(([s]) => s);
+  const also = other.filter((s, i) => other.findIndex((x) => x.slice(0, 2) === s.slice(0, 2)) === i).slice(0, 2);
+  forms[entry.id] = { kinds: map.size, top: list.slice(0, 5), ...(also.length && { also }) };
+}
+await writeFile(join(OUT, "forms.json"), JSON.stringify({ week, forms }) + "\n");
 
 const sentences = answers.map((doc) => ({ doc, list: splitSentences(plain(doc.marked)) }));
 const byLand = Object.fromEntries(LIVE.map((land) => [land, sentences.filter(({ doc }) => doc.model === land && !GRAVE.test(doc.question))]));

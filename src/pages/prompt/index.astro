@@ -42,7 +42,7 @@ const rowOf = (kind: "plain" | "asked") => polish[kind].rows.find((r) => r.id ==
       ))}
     </section>
     <p class="mt-5">교정지에 내 글을 몇 편 붙였다면 <a href={to("/#ledger")} class="hover:text-pen underline underline-offset-4">내 장부</a>에서 내 글에 자꾸 묻어 온 말로 부탁 문구를 만들 수 있다.</p>
-    <Source class="mt-3" what={`괄호 안 숫자는 그 AI의 답 100편 가운데 몇 편에 나왔는지다. 여섯 AI의 답 ${num(latest.answers)}편을 세었다.`} from={quotes.daman[0]} />
+    <Source class="mt-3" what={`괄호 안 숫자는 비슷한 말까지 묶어 세어, 그 AI의 답 100편 가운데 몇 편에 나왔는지 적은 것이다. 여섯 AI의 답 ${num(latest.answers)}편을 세었다.`} from={quotes.daman[0]} />
 
     <section class="mt-20">
       <h2 class="font-serif text-3xl leading-snug font-black md:text-4xl">정말 줄어드나 시험해 보았다</h2>

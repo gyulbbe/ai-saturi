@@ -6,6 +6,10 @@ const steps = lands.map((l) => ({ land: l, own: moves.steps[l.id].filter((s) => 
 const weeks = [...new Set(steps.flatMap(({ own }) => own.flatMap((s) => [s.from, s.to])))].sort();
 const top = Math.max(...steps.flatMap(({ own }) => own.map((s) => s.ri!)));
 const spans = weeks.length - 1;
+/** 이 주부터는 매주 쟀다. 받지 못해 한두 주 거른 것은 매주로 친다. */
+const steady = Math.max(0, weeks.findLastIndex((w, i) => i > 0 && Date.parse(w) - Date.parse(weeks[i - 1]) > 21 * 864e5));
+/** 날짜가 서로 닿지 않게 most 개 안쪽으로 솎는다. 처음과 끝은 늘 적는다. */
+const skip = (i: number, most: number) => { const every = Math.ceil(weeks.length / most); return i > 0 && (i < every || (spans - i) % every > 0); };
 const short = (week: string) => week.slice(5).split("-").map(Number).join(".");
 const look = (s: Step) => (s.was !== s.now ? "swap" : s.ri! >= JUMP ? "turn" : "still");
 const BAR = { swap: "bg-ink", turn: "bg-pen", still: "border-pencil border border-b-0" };
@@ -32,12 +36,13 @@ const tell = (s: Step) => `${day(s.from)}부터 ${day(s.to)}까지 ${s.ri}리${s
     })}
   </ul>
   <div class="text-pencil mt-1 text-sm md:pl-[19rem]" aria-hidden="true">
-    <p class="relative h-6">{weeks.map((w, i) => <span class:list={["absolute whitespace-nowrap tabular-nums", i === 0 ? "" : i === spans ? "-translate-x-full" : "-translate-x-1/2", weeks.length > 8 && i % 2 === 1 && i !== spans && "max-md:hidden"]} style={`left:${(i / spans) * 100}%`}>{short(w)}</span>)}</p>
+    <p class="relative h-6">{weeks.map((w, i) => <span class:list={["absolute whitespace-nowrap tabular-nums", i > 0 && (i < spans ? "-translate-x-1/2" : "-translate-x-full md:-translate-x-1/2"), skip(i, 5) && "max-md:hidden", skip(i, 7) && "md:max-[72rem]:hidden", skip(i, 15) && "min-[72rem]:hidden"]} style={`left:${(i / spans) * 100}%`}>{short(w)}</span>)}</p>
+    {steady > 0 && <p class="flex text-center"><span class="border-hair mr-2 border-t pt-1" style={`flex:${steady}`}>한 달에 한 번꼴</span><span class="border-hair border-t pt-1" style={`flex:${spans - steady}`}>매주</span></p>}
   </div>
   <p class="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[0.95rem]">
     <span class="flex items-center gap-2"><i class="bg-ink inline-block h-3.5 w-2.5 rounded-t-xs"></i>모델이 바뀐 때</span>
     <span class="flex items-center gap-2"><i class="bg-pen inline-block h-3.5 w-2.5 rounded-t-xs"></i>이름은 그대로인데 {JUMP}리 넘게 옮겨 간 때</span>
     <span class="flex items-center gap-2"><i class="border-pencil inline-block h-3.5 w-2.5 rounded-t-xs border border-b-0"></i>그 밖</span>
   </p>
-  <p class="text-pencil mt-2 text-sm">숫자는 옮겨 간 거리이고 단위는 리다. 답마다 말이 조금씩 다른 만큼은 빼고 잰다. 0이면 그 흔들림보다 크게 움직이지 않았다는 뜻이다.</p>
+  <p class="text-pencil mt-2 text-sm">숫자는 옮겨 간 거리이고 단위는 리다. 답마다 말이 조금씩 다른 만큼은 빼고 잰다. 그보다 크게 움직이지 않았으면 0리다.</p>
 </div>

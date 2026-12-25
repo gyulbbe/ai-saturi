@@ -120,7 +120,7 @@ else {
     if (r.red) console.log(dim(r.rare < 1 ? "  사람 글 1,000편을 재도 빨간 줄이 이만큼 촘촘한 글은 한 편 있을까 말까 하다." : `  사람 글 1,000편을 재면 빨간 줄이 이만큼 촘촘한 글은 ${Math.round(r.rare)}편 나온다.`));
   }
   const [y, m, d] = desk.week.split("-").map(Number);
-  console.log(dim(`숫자는 100편 가운데 몇 편. 출처: GenRank.com, ${y}년 ${m}월 ${d}일 주`));
+  console.log(dim(`숫자는 100편 가운데 몇 편. 비슷한 말까지 묶어 셌다. 출처: GenRank.com, ${y}년 ${m}월 ${d}일 주`));
 }
 if (values.max !== undefined) {
   const over = results.filter((r) => r.per100 > Number(values.max));

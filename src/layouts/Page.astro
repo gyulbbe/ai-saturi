@@ -128,7 +128,7 @@ const about = JSON.stringify({ "@context": "https://schema.org", name: title, de
         <div class="max-w-[40rem]">
           <p class="font-semibold">출처: <a class="hover:text-pen underline underline-offset-4" href={GENRANK}>GenRank.com</a></p>
           <p class="text-pencil mt-1">AI 답은 GenRank.com 공개 API로 받은 {day(latest.week)} 주의 원문을 셌고, 새 주가 나왔는지는 {day(status.checked)}에 확인했다. 받지 못하면 까닭이 쪽 맨 위에 뜬다(<a class="hover:text-pen decoration-hair underline underline-offset-4" href={to("/method/#trouble")}>안 될 때 뜨는 말</a>). 사람 글은 2013~2020년 웹 글 모음 mC4 한국어판(ODC-BY)이다. 많이 나온다는 말이지 틀렸다는 말이 아니다.</p>
-          <p class="text-pencil mt-2">많이 센 업종은 {sources.map((f, i) => <>{i > 0 && ", "}<a class="hover:text-pen decoration-hair whitespace-nowrap underline underline-offset-4" href={categoryUrl(f.key)}>{f.name}</a> {num(f.answers)}편</>)}이다.</p>
+          {sources.length > 0 && <p class="text-pencil mt-2">많이 센 업종은 {sources.map((f, i) => <>{i > 0 && ", "}<a class="hover:text-pen decoration-hair whitespace-nowrap underline underline-offset-4" href={categoryUrl(f.key)}>{f.name}</a> {num(f.answers)}편</>)}이다.</p>}
         </div>
         <ul class="grid grid-cols-2 gap-x-10 gap-y-1 print:hidden">
           {menu.map(({ name, href }) => <li><a class="hover:text-pen inline-block py-1" href={to(href)}>{name}</a></li>)}

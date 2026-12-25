@@ -57,7 +57,7 @@ const top3 = list.filter((r) => r.word.kind !== "짜임" && r.word.kind !== "기
             ))}
           </tbody>
         </table>
-        <Source class="mt-3" what={`${l.name} 숫자를 누르면 그 말이 나온 답의 질문이 GenRank.com에서 열린다. 다른 다섯은 나머지 섬의 평균이다.${list.some((r) => r.human === null) ? ` ${UNFAIR}.` : ""}`} from={voices[id].open[0]} />
+        <Source class="mt-3" what={`${l.name} 숫자를 누르면 그 말이 나온 답의 질문이 GenRank.com에서 열린다. 말을 누르면 어떤 꼴을 함께 세었는지 나온다. 다른 다섯은 나머지 섬의 평균이다.${list.some((r) => r.human === null) ? ` ${UNFAIR}.` : ""}`} from={voices[id].open[0]} />
       </section>
 
       <div class="space-y-10">

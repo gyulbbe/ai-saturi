@@ -30,12 +30,14 @@ const steps = Object.fromEntries(LANDS.map(({ id }) => [id, stepsOf(history, cha
 
 /** 바뀌기 전과 뒤에 가장 크게 달라진 말. 표본의 흔들림으로 볼 수 없는 것만(표준편차의 네 배) 고른다. */
 function changed(before, after, same) {
-  const [a, b] = [before, after].map((list) => rateOf(list, history, history.ids, same));
+  const [a, b] = [before, after].map((list) => sumOf(list, history.ids.length, same));
   const rows = history.ids.map((id, i) => {
-    const [x, y] = [a.per10k[i], b.per10k[i]];
-    return { id, before: round(x), after: round(y), z: (2 * (Math.sqrt(y) - Math.sqrt(x))) / Math.sqrt(1e4 / a.words + 1e4 / b.words) };
-  }).filter((r) => Math.abs(r.z) >= 4 && Math.max(r.before, r.after) >= 2 * Math.min(r.before, r.after));
-  const strip = ({ z, ...r }) => r;
+    const [x, y] = [a, b].map((s) => (s.tf[i] / s.words) * 1e4);
+    // 답이 반으로 짧아지면 한 편에 쓴 수가 그대로여도 1만 어절에 나온 수는 두 배가 된다. 한 편으로 세어도 같은 쪽으로 움직인 말만 남긴다.
+    const [p, q] = [a, b].map((s) => s.tf[i] / s.answers);
+    return { id, before: round(x), after: round(y), z: (2 * (Math.sqrt(y) - Math.sqrt(x))) / Math.sqrt(1e4 / a.words + 1e4 / b.words), too: y > x ? q > 1.3 * p : p > 1.3 * q };
+  }).filter((r) => r.too && Math.abs(r.z) >= 4 && Math.max(r.before, r.after) >= 2 * Math.min(r.before, r.after));
+  const strip = ({ z, too, ...r }) => r;
   return {
     up: rows.filter((r) => r.z > 0).sort((p, q) => q.z - p.z).slice(0, 8).map(strip),
     down: rows.filter((r) => r.z < 0).sort((p, q) => p.z - q.z).slice(0, 8).map(strip),
@@ -56,6 +58,11 @@ async function pairs(land, from, to, { up, down }) {
       if (doc.model !== land || !inPanel.has(doc.slug) || RISKY.test(doc.question)) continue;
       const lines = splitSentences(plain(doc.marked)).flatMap((text) => {
         if (text.length < 18 || !/[.!?]$/.test(text) || !quotable(text, doc.slug)) return [];
+        // 괄호가 잘린 토막은 문장이 아니다.
+        if (text.split("(").length !== text.split(")").length) return [];
+        // 앞에 붙은 이름표가 상표나 사람 이름일 수 있다. 표제어인 이름표(‘특징:’)만 남긴다.
+        const label = text.match(/^[^:]{1,20}:/)?.[0];
+        if (label && !list.some((e) => findAll(e, label).length)) return [];
         // 반대쪽 말이 함께 든 문장은 바뀐 것을 보여 주지 못한다.
         if (others.some((e) => findAll(e, text).length)) return [];
         const hits = list.flatMap((e, rank) => findAll(e, text).map((m) => ({ id: e.id, rank, from: m.index + (m[0].length - m[0].trimStart().length), to: m.index + m[0].trimEnd().length }))).sort((p, q) => p.from - q.from);
@@ -97,7 +104,8 @@ for (const { id: land } of LANDS) {
     // 앞뒤 어느 주를 모으든 바뀌기 직전 주와 바뀐 주에 다 답이 있는 질문만 센다.
     const same = shared(history.weeks[from][land], history.weeks[to][land]);
     const [before, after] = [span(start, from), span(to, end)];
-    const length = [before, after].map((list) => sumOf(list, history.ids.length, same)).map((s) => Math.round(s.length / s.answers));
+    // 말의 빈도는 바뀌기 전과 뒤의 모든 주를 모아 세고, 답 길이는 바뀐 두 주만으로 잰다.
+    const length = [from, to].map((w) => sumOf([history.weeks[w][land]], history.ids.length, same)).map((s) => Math.round(s.length / s.answers));
     // 바뀌기 직전 주에 가장 가까웠던 이웃과, 바뀐 뒤 그 이웃까지의 거리
     const to_ = (week, other) => {
       const [own, near] = [history.weeks[week][land], history.weeks[week][other]];
@@ -108,7 +116,7 @@ for (const { id: land } of LANDS) {
     const near = others.reduce((a, b) => (to_(from, b) < to_(from, a) ? b : a));
     const words = changed(before, after, same);
     const old = kept.find((t) => t.land === land && t.to === to);
-    turns.push({ land, from, to, asked: same.size, ri: ri(moved), length, near: { id: near, before: ri(to_(from, near)), after: ri(to_(to, near)) }, ...words, pairs: disk.has(from) && disk.has(to) ? await pairs(land, from, to, words) : old?.pairs ?? [] });
+    turns.push({ land, from, to, method: [from, to].map((w) => history.method?.[w] ?? null), asked: same.size, ri: ri(moved), length, near: { id: near, before: ri(to_(from, near)), after: ri(to_(to, near)) }, ...words, pairs: disk.has(from) && disk.has(to) ? await pairs(land, from, to, words) : old?.pairs ?? [] });
   }
 }
 turns.sort((a, b) => (a.to < b.to ? 1 : a.to > b.to ? -1 : b.ri - a.ri));

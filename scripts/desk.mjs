@@ -10,7 +10,7 @@ import { saramRows } from "./lib/saram.mjs";
 
 const OUT = join(dirname(dirname(fileURLToPath(import.meta.url))), "data", "stats");
 const load = async (name) => JSON.parse(await readFile(join(OUT, name), "utf8"));
-const [latest, human, profile, map, { quotes }, cures] = await Promise.all(["latest.json", "human.json", "profile.json", "map.json", "quotes.json", "cures.json"].map(load));
+const [latest, human, profile, map, { quotes }, cures, { forms }] = await Promise.all(["latest.json", "human.json", "profile.json", "map.json", "quotes.json", "cures.json", "forms.json"].map(load));
 const lands = LANDS.map((l) => l.id);
 
 const entry = (w) => ({
@@ -27,7 +27,9 @@ await writeFile(join(OUT, "desk.json"), JSON.stringify({
   human: [human.pieces, human.advicePieces],
   words: Object.fromEntries(WORDS.map((w) => {
     const [q] = quotes[w.id] ?? [];
-    return [w.id, { ...entry(w), grade: latest.entries[w.id].grade, ...(q && { quote: [q.land, q.text, q.from, q.to, q.slug, q.question] }) }];
+    // also 는 표제어와 다른 말인데 함께 센 것. ‘체계적인’의 숫자에는 ‘안정적인’도 들어 있다.
+    const also = forms[w.id]?.also;
+    return [w.id, { ...entry(w), grade: latest.entries[w.id].grade, ...(also && { also }), ...(q && { quote: [q.land, q.text, q.from, q.to, q.slug, q.question] }) }];
   })),
   // 사람이 여섯 AI 어느 쪽보다 두 배 넘게 쓰는 말과, 가장 자주 쓰는 AI 가 답 100편에 몇 편에서 쓰는지
   saram: Object.fromEntries(saramRows(HUMAN, latest, human).filter((r) => r.times >= 2).map((r) => [r.id, r.share])),
