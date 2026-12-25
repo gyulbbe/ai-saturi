@@ -1,7 +1,7 @@
 // 교정 엔진. 글을 받아 AI 말투가 있는 자리를 찾고, 고칠 말을 내고, 얼마나 짙은지 잰다.
 // 브라우저와 Node 에서 똑같이 돌며, 글을 어디로도 보내지 않는다.
 
-import { repairJosa } from "./hangul.mjs";
+import { repairJosa, repairLead } from "./hangul.mjs";
 import { CUT, DROP, HUMAN, WORDS } from "./lexicon.mjs";
 import { countWords, flatten } from "./normalize.mjs";
 
@@ -155,7 +155,8 @@ export function fixes(text, hit) {
       // 문장 부호로 바꿀 때는 둘레의 빈칸까지 삼킨다. "가게 — 주인" → "가게, 주인"
       if (/^[,.: ]/.test(insert)) while (text[from - 1] === " ") from--;
       if (/\s$/.test(insert)) while (text[end] === " ") end++;
-      const fix = { kind: label ? "빼기" : "바꾸기", label: label ?? (insert.trim() || insert), from, to: end, insert: insert + particle, ...(only && { only }) };
+      const [lead, head] = repairLead(text.slice(0, from), hit.text, insert);
+      const fix = { kind: label ? "빼기" : "바꾸기", label: label ?? (insert.trim() || insert), from: from - lead, to: end, insert: head + insert + particle, ...(only && { only }) };
       if (label || !breeds(text, hit, fix)) add(fix);
     }
   }

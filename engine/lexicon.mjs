@@ -95,6 +95,13 @@ const must = (stem, tone) => eo(stem) + "야 " + ["합니다", "해요"][tone];
 const alone = (m) => /^$|^(?:직접|꼭|반드시|미리|먼저|항상|늘|따로|바로|다시)$|(?:[은는이가도로서면고며만히게니,]|므로)$/.test(lastWord(m)) && !isAdjective(lastWord(m));
 /** "예약이 필요합니다, 예약은 필수입니다" → "예약해야 합니다" */
 const mustDo = (m, noun, tone) => (alone(m) ? must(noun + "하", tone) : `${noun}${josa(noun, "을")} ${must("하", tone)}`);
+/** "각별한 주의가 필요합니다" → "각별히 주의해야 합니다". 앞이 이름씨를 꾸미는 말이면("계약서에 대한 꼼꼼한 확인") 어찌씨로 바꿀 수 없다. */
+const HOWLY = { 각별한: "각별히", 세심한: "세심하게", 꼼꼼한: "꼼꼼히", 철저한: "철저히", 꾸준한: "꾸준히", 신중한: "신중히", 충분한: "충분히", 정확한: "정확히" };
+function mustHowly(m, stem, tone) {
+  const how = lastWord(m);
+  const before = prior(m).trimEnd().split(/\s+/).at(-2) ?? "";
+  return HOWLY[how] && /^$|^(?:전|후|뒤|매일|매주|항상|늘|더|꼭|반드시)$|(?:[은는이가도서면만니,에]|므로|으로|때|시)$/.test(before) && !isAdjective(before) ? { to: `${HOWLY[how]} ${must(stem, tone)}`, back: how.length + 1 } : null;
+}
 /** "방문 예약을 추천합니다" → "방문 예약을 하세요", "빠른 문의를 추천드립니다" → "빨리 문의하세요" */
 function doIt(m, noun, tone) {
   const how = lastWord(m);
@@ -359,8 +366,12 @@ export const WORDS = [
     fix: [(m) => {
       const tone = toneOf(m[0]);
       if (m[1] === "시간") return { to: "시간이 " + ["걸립니다", "걸려요"][tone], only: "걸리는 시간 얘기일 때만" };
-      if (m[1] === "휴식") return must("쉬", tone);
-      return DOING.test(m[1]) && mustDo(m, m[1], tone);
+      const last = lastWord(m);
+      // "초보자에게 연습이 필요합니다"를 "초보자에게 연습해야 합니다"로 바꾸면 말이 안 된다.
+      if (/(?:에게|한테|께|마음에|몸에|피부에)(?:는|도|만)?(?:\s+\S+)?\s*$/.test(prior(m))) return null;
+      if (m[1] === "휴식") return mustHowly(m, "쉬", tone) ?? (/^(?:|잠깐|잠시|푹|좀|조금)$|(?:[은는이가도면니,서에]|때|뒤|후|므로)$/.test(last) && !isAdjective(last) && must("쉬", tone));
+      if (m[1] === "것" && last.endsWith("는")) return { to: must(stemFromNeun(last), tone), back: last.length + 1 };
+      return DOING.test(m[1]) && (mustHowly(m, m[1] + "하", tone) ?? mustDo(m, m[1], tone));
     }],
     ask: "없으면 어떻게 되나?",
   },
@@ -485,8 +496,11 @@ export const WORDS = [
       const give = /저희|(?:께|고객|손님|회원|여러분|분들|방문객|입주민|어르신|선착순)/.test(said) || /(?:^|\s)저희\s/.test(m.input) ? { 합니다: "드립니다", 해요: "드려요", 하며: "드리며" } : { 합니다: "줍니다", 해요: "줘요", 하며: "주며" };
       if (lastWord(m) === "무료" && /^(?:주차|와이파이|배송|입장|픽업|발렛|발레파킹|설치|반품|교환)$/.test(m[1]) && m[4] !== "하며") return { to: `${m[1]}${josa(m[1], "은")} ${["무료입니다", "무료예요"][toneOf(m[0])]}`, back: 3 };
       if (/(?:할인|상담|보증|교육|배송|설치|수리|대여)$/.test(m[1])) return `${m[1]}${m[2]} ${how}해 ${give[m[4]]}`;
+      // "청소 서비스를 제공합니다"는 청소를 해 준다는 말이다.
+      const work = lastWord(m);
+      if (m[1] === "서비스" && !how && /^(?:청소|배송|수리|설치|상담|픽업|대여|포장|세탁|운반|번역|수선|정리|보관|교육)$/.test(work)) return { to: `${work}${josa(work, "을")} 해 ${give[m[4]]}`, back: work.length + 1 };
       // 임자말이 따로 있거나 앞에 다른 움직임이 이어지면 "기능이 있다"로 바꿀 수 없다.
-      if (HAVE.test(m[1]) && !how && !/[가-힣A-Za-z0-9)](?:이|가|께서|에서)\s|[가-힣][고며]\s/.test(said)) return `${m[1]}${josa(m[1], "가")} ${{ 합니다: "있습니다", 해요: "있어요", 하며: "있고" }[m[4]]}`;
+      if (HAVE.test(m[1]) && !how && !/[가-힣A-Za-z0-9)](?:이|가|께서|에서)\s|(?:^|\s)(?:저희|우리|저|당사|[가-힣]*(?:회사|업체))[은는]\s|[가-힣][고며]\s/.test(said)) return `${m[1]}${josa(m[1], "가")} ${{ 합니다: "있습니다", 해요: "있어요", 하며: "있고" }[m[4]]}`;
       return GIVE.test(m[1]) ? `${m[1]}${m[2]} ${how}${give[m[4]]}` : null;
     }],
     ask: "누가 무엇을 해 주나?",
@@ -1361,7 +1375,7 @@ export const WORDS = [
     id: "pyeonhage", head: "편하게", kind: "꾸밈말",
     find: /(?<![가-힣])편하게(?= (?!되|된|될|돼|됐|만들|만드|느끼|느낄|생각|해 ))/, test: (m) => !/(?:[이가]|^속|^마음|^맘)$/.test(lastWord(m)) && !/^\s*\S+고 싶/.test(rest(m)) && !/[·,]$/.test(lastWord(m)),
     mean: "무엇이 편한지는 말하지 않고 마음부터 놓으란다.",
-    fix: [(m) => (/^(?:이용|사용|즐[기길겨]|시작|주문|예약|문의|연락|말씀|물어|질문|상담|신청|관리|비교|확인)/.test(nextWord(m)) ? CUT : CUT_IF_SAME)],
+    fix: [(m) => (/^(?:이용|사용|즐[기길겨]|시작|주문|예약|문의|연락|말씀|물어|질문|상담|신청|관리|비교|확인)/.test(nextWord(m)) && !lastWord(m).endsWith("도") ? CUT : CUT_IF_SAME)],
     ask: "무엇이 편했나?",
   },
   {

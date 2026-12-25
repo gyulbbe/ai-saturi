@@ -229,6 +229,11 @@ export function josa(word, particle) {
   if (pair[0] === "으로") return final === 0 || final === FINAL.ㄹ ? "로" : "으로";
   return final ? pair[0] : pair[1];
 }
+/** "병원을 방문하다"를 "가다"로 바꾸면 앞 토씨도 "병원에"가 된다. 돌려주는 값은 [앞에서 더 바꿀 글자 수, 그 자리에 넣을 말] */
+export function repairLead(before, old, word) {
+  const lead = old.startsWith("방문") && /^가(?:세요|시면|면|는|도) ?/.test(word) && /[을를]((?: (?:직접|꼭|반드시|먼저|미리|자주))?) $/.exec(before);
+  return lead ? [lead[0].length, `에${lead[1]} `] : [0, ""];
+}
 /** 낱말을 바꾼 뒤 바로 뒤따르는 조사까지 맞춘다. 돌려주는 값은 [바뀐 조사, 원래 조사 길이] */
 export function repairJosa(word, following) {
   for (const pair of [...JOSA].sort((a, b) => b[0].length - a[0].length)) {
