@@ -111,6 +111,17 @@ for (const [name, size] of [["휴대폰", PHONE], ["컴퓨터", DESK]]) {
     assert.equal(await heard.textContent(), "", "카드가 바뀌면 지난 알림은 지운다");
   });
 
+  test(`${name}: 글머리표만 두고 마치면 뭍에 닿았다고 한다`, async (t) => {
+    const page = await visit(t, "", size);
+    await paste(page, `${PLAIN}\n\n- 순댓국 한 그릇을 먹고 나왔다\n- 깍두기를 두 번 더 달라고 했다\n- 소주는 옆 자리에서만 마셨다`);
+    await page.locator("[data-mirror] [data-i]").first().click();
+    await page.locator("[data-card] [data-do=keep]").click();
+    const end = await page.locator("[data-body]").innerText();
+    assert.match(end, /그대로 두었다/);
+    assert.match(end, /배는 뭍에 닿았다/);
+    assert.doesNotMatch(end, /0리/);
+  });
+
   test(`${name}: 고친 자리를 누르면 앞 글을 보이고 그 자리만 되돌린다`, async (t) => {
     const page = await visit(t, "", size);
     const spots = page.locator("[data-mirror] [data-s]");
@@ -221,6 +232,15 @@ for (const [name, size] of [["휴대폰", PHONE], ["컴퓨터", DESK]]) {
     assert.match(await held(page), /듣기평가 \d\/8/);
   });
 }
+
+test("마우스가 카드 위에 있어도 바퀴로 쪽을 굴린다", async (t) => {
+  const page = await visit(t, "", DESK);
+  const card = await page.locator("[data-card]").boundingBox();
+  await page.mouse.move(card.x + card.width / 2, Math.min(card.y + 40, DESK.height - 20));
+  // 카드 안에서 굴릴 것을 다 굴린 다음에는 쪽이 움직여야 한다.
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 400);
+  await page.waitForFunction(() => scrollY > 300, null, { timeout: 3000 });
+});
 
 test("자판만으로 줄을 고르고 고치고 되돌린다", async (t) => {
   const page = await visit(t, "");

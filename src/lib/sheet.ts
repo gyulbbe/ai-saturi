@@ -406,7 +406,7 @@ export function finished(r: Reading, start: Outset, { changed = false, noted = f
     : !start.red
       ? `사전에 있는 AI 말투가 하나도 나오지 않았다. ${BLIND}`
       : r.kept
-        ? `${mended ? `${mended}곳을 고치고 ${r.kept}곳은 그대로 두었다` : `빨간 줄 ${r.kept}곳을 고치지 않았다`}.${sails ? ` 뭍까지 ${r.ri}리 남은 자리다.` : ""} 내가 늘 쓰는 말이어서 두었으면 그걸로 됐다.`
+        ? `${mended ? `${mended}곳을 고치고 ${r.kept}곳은 그대로 두었다` : `빨간 줄 ${r.kept}곳을 고치지 않았다`}.${!sails ? "" : r.ri ? ` 뭍까지 ${r.ri}리 남은 자리다.` : " 배는 뭍에 닿았다."} 내가 늘 쓰는 말이어서 두었으면 그걸로 됐다.`
         : `빨간 줄 ${start.red}곳을 ${sails ? `지우고 ${start.ri ? `${start.ri}리를 건너 ` : ""}뭍에 닿았다` : "지웠다"}. 사전에 있는 말은 다 봤다. 사전에 없는 상투어는 남아 있을 수 있다.`;
   const heads = r.saram.slice(0, 6).map((s) => `<span class="whitespace-nowrap">‘${esc(s.head)}’</span>`).join(", ");
   const own = r.saram.length
